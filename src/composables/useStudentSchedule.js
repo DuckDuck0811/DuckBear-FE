@@ -116,12 +116,24 @@ export function useStudentSchedule({
   assignments,
   manualAssignments,
   classes,
+  calendarEvents,
+  activityDays,
   now = () => new Date(),
 }) {
   const viewMode = ref("week");
   const anchorDate = ref(startOfLocalDay(now()));
   const selectedClassId = ref(null);
+  const selectedType = ref("ALL");
   const events = computed(() => {
+    const fromCalendar = unref(calendarEvents);
+    if (Array.isArray(fromCalendar)) {
+      return fromCalendar.map((ev) => ({
+        ...ev,
+        deadlineDate: ev.time
+          ? new Date(`${ev.date}T${ev.time}:00+07:00`)
+          : new Date(`${ev.date}T23:59:59+07:00`),
+      }));
+    }
     const quizzes = (unref(assignments) || []).map((assignment) => ({
       ...assignment,
       type: "quiz",
@@ -150,9 +162,13 @@ export function useStudentSchedule({
   const visibleEvents = computed(() =>
     events.value.filter(
       (event) =>
-        selectedClassId.value === null ||
-        Number(event.classId || event.class?.id) ===
-          Number(selectedClassId.value),
+        (selectedClassId.value === null ||
+          Number(event.classId || event.class?.id || event.meta?.classId) ===
+            Number(selectedClassId.value)) &&
+        (selectedType.value === "ALL" ||
+          (selectedType.value === "ASSIGNMENT"
+            ? ["ONLINE_ASSIGNMENT", "MANUAL_ASSIGNMENT"].includes(event.type)
+            : event.type === selectedType.value)),
     ),
   );
   const upcoming = computed(() =>
@@ -202,6 +218,7 @@ export function useStudentSchedule({
     viewMode,
     anchorDate,
     selectedClassId,
+    selectedType,
     events,
     visibleEvents,
     upcoming,

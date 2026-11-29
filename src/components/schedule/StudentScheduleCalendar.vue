@@ -23,22 +23,33 @@
       >
         <header class="calendar-day-header">
           <strong>{{ day.date.getDate() }}</strong>
-          <span v-if="day.isToday" class="today-mark">{{
-            t("schedule.today")
-          }}</span>
+          <div class="d-flex align-center ga-1">
+            <span
+              v-if="day.activity && (day.activity.xp > 0 || day.activity.lessonsCompleted > 0)"
+              class="activity-dot"
+              :title="t('schedule.activityTooltip', { xp: day.activity.xp, lessons: day.activity.lessonsCompleted })"
+              :aria-label="t('schedule.activityTooltip', { xp: day.activity.xp, lessons: day.activity.lessonsCompleted })"
+            />
+            <span v-if="day.isToday" class="today-mark">{{
+              t("schedule.today")
+            }}</span>
+          </div>
         </header>
         <div class="calendar-day-events">
           <StudentScheduleEvent
-            v-for="event in day.events"
+            v-for="event in day.events.slice(0, 3)"
             :key="event.id"
             :event="event"
             compact
             @open="emit('open-event', $event)"
           />
+          <span v-if="day.events.length > 3" class="calendar-day-more">
+            {{ t("schedule.moreEvents", { count: day.events.length - 3 }) }}
+          </span>
           <span
             v-if="mode === 'week' && !day.events.length"
             class="calendar-day-empty"
-            >{{ t("schedule.noDayEvents") }}</span
+            >{{ t("schedule.noDayEventsFree") }}</span
           >
         </div>
       </section>
