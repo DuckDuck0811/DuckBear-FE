@@ -47,15 +47,66 @@
           {{ loadError }}
         </v-alert>
 
-        <!-- Thanh FilterChips Khối Lớp -->
-        <div class="mb-8">
+        <!-- Thanh tìm kiếm & FilterChips -->
+        <div class="mb-6 d-flex flex-column ga-4">
+          <v-text-field
+            v-model="searchQuery"
+            :placeholder="t('library.searchPlaceholder')"
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            rounded="pill"
+            density="comfortable"
+            bg-color="white"
+            clearable
+            hide-details
+            style="max-width: 480px"
+            @update:model-value="onSearchInput"
+          />
+
           <FilterChips
             :model-value="selectedGrade"
             :items="gradeOptions"
             :title="t('booksPage.gradeFilter')"
             @change="handleGradeChange"
           />
+
+          <FilterChips
+            v-if="dbSubjects.length > 0"
+            :model-value="selectedSubject"
+            :items="subjectFilterOptions"
+            :title="t('library.subjectFilter')"
+            @change="handleSubjectChange"
+          />
         </div>
+
+        <!-- Kết quả tìm bài học (nếu có searchQuery >= 2 ký tự) -->
+        <v-card
+          v-if="lessonResults.length > 0"
+          rounded="xl"
+          elevation="0"
+          border
+          class="mb-6 pa-4 bg-white"
+        >
+          <div class="text-subtitle-2 font-weight-bold text-primary mb-2">
+            {{ t("library.searchLessonsTitle") }}
+          </div>
+          <v-list density="compact" class="pa-0">
+            <v-list-item
+              v-for="item in lessonResults"
+              :key="item.id"
+              rounded="lg"
+              :to="`/lessons/${item.id}`"
+              prepend-icon="mdi-book-open-page-variant-outline"
+            >
+              <v-list-item-title class="font-weight-medium">
+                {{ item.title }}
+              </v-list-item-title>
+              <v-list-item-subtitle class="text-caption">
+                {{ item.chapter?.book?.title }} · {{ item.chapter?.title }}
+              </v-list-item-subtitle>
+            </v-list-item>
+          </v-list>
+        </v-card>
 
         <!-- Trạng thái Skeleton Loading -->
         <v-row v-if="isLoading && books.length === 0">
@@ -71,20 +122,30 @@
 
         <!-- Trạng thái EmptyState -->
         <EmptyState
-          v-else-if="!isLoading && books.length === 0"
+          v-else-if="!isLoading && books.length === 0 && lessonResults.length === 0"
           :title="
-            selectedGrade
-              ? t('booksPage.noGradeBooks', { grade: selectedGrade })
-              : t('booksPage.noBooks')
+            searchQuery
+              ? t('library.noSearchResults', { query: searchQuery })
+              : selectedGrade
+                ? t('booksPage.noGradeBooks', { grade: selectedGrade })
+                : t('booksPage.noBooks')
           "
           :description="
-            selectedGrade
-              ? t('booksPage.noGradeBooksHint', { grade: selectedGrade })
-              : t('booksPage.noBooksHint')
+            searchQuery || selectedSubject
+              ? t('library.noSearchResultsHint')
+              : selectedGrade
+                ? t('booksPage.noGradeBooksHint', { grade: selectedGrade })
+                : t('booksPage.noBooksHint')
           "
-          :action-text="authStore.isTeacher ? t('booksPage.createNow') : ''"
-          action-icon="mdi-plus"
-          @action="openCreateDialog"
+          :action-text="
+            searchQuery || selectedSubject || selectedGrade
+              ? t('library.clearFilters')
+              : authStore.isTeacher
+                ? t('booksPage.createNow')
+                : ''
+          "
+          :action-icon="searchQuery || selectedSubject || selectedGrade ? 'mdi-filter-remove' : 'mdi-plus'"
+          @action="searchQuery || selectedSubject || selectedGrade ? clearAllFilters() : openCreateDialog()"
         />
 
         <!-- Lưới Thẻ Sách BookCard Responsive -->
@@ -291,6 +352,16 @@ const pagedBooks = computed(() =>
 const isLoading = ref(false);
 const loadError = ref("");
 const selectedGrade = ref(null);
+const selectedSubject = ref(null);
+const searchQuery = ref("");
+const dbSubjects = ref([]);
+const lessonResults = ref([]);
+let searchTimer = null;
+
+const subjectFilterOptions = computed(() => [
+  { label: t("library.allSubjects"), value: null },
+  ...dbSubjects.value.map((s) => ({ label: s, value: s })),
+]);
 const baseSubjects = [
   "Toán",
   "Tiếng Việt",
@@ -411,10 +482,12 @@ async function fetchBooks() {
   isLoading.value = true;
   loadError.value = "";
   try {
-    const path = selectedGrade.value
-      ? `/books?gradeLevel=${selectedGrade.value}`
-      : "/books";
-    books.value = await api(path);
+    const params = new URLSearchParams();
+    if (selectedGrade.value) params.set("gradeLevel", String(selectedGrade.value));
+    if (selectedSubject.value) params.set("subject", selectedSubject.value);
+    if (searchQuery.value?.trim()) params.set("search", searchQuery.value.trim());
+    const qs = params.toString();
+    books.value = await api(qs ? `/books?${qs}` : "/books");
   } catch (err) {
     loadError.value =
       err.status === 403
@@ -426,8 +499,54 @@ async function fetchBooks() {
   }
 }
 
+async function fetchSubjects() {
+  try {
+    dbSubjects.value = await api("/books/subjects");
+  } catch {
+    dbSubjects.value = [];
+  }
+}
+
+async function fetchLessonSearch(q) {
+  if (!q || q.trim().length < 2) {
+    lessonResults.value = [];
+    return;
+  }
+  try {
+    lessonResults.value = await api(
+      `/books/search-lessons?q=${encodeURIComponent(q.trim())}`,
+    );
+  } catch {
+    lessonResults.value = [];
+  }
+}
+
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    booksPage.value = 1;
+    fetchBooks();
+    fetchLessonSearch(searchQuery.value);
+  }, 300);
+}
+
 function handleGradeChange(val) {
   selectedGrade.value = val;
+  booksPage.value = 1;
+  fetchBooks();
+}
+
+function handleSubjectChange(val) {
+  selectedSubject.value = val;
+  booksPage.value = 1;
+  fetchBooks();
+}
+
+function clearAllFilters() {
+  selectedGrade.value = null;
+  selectedSubject.value = null;
+  searchQuery.value = "";
+  lessonResults.value = [];
   booksPage.value = 1;
   fetchBooks();
 }
@@ -523,6 +642,7 @@ function goToDetail(book) {
 }
 
 onMounted(() => {
+  fetchSubjects();
   fetchBooks();
 });
 </script>
