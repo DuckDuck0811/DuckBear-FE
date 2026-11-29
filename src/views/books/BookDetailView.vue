@@ -104,6 +104,42 @@
               {{ t("bookDetail.addChapter") }}
             </v-btn>
           </div>
+
+          <!-- Thanh tiến độ học cho STUDENT -->
+          <div
+            v-if="authStore.user?.role === 'STUDENT' && bookProgress"
+            class="mt-5 pt-4 border-t"
+          >
+            <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-2">
+              <span class="text-body-2 font-weight-bold text-primary">
+                {{
+                  t("library.bookProgress", {
+                    completed: bookProgress.completedLessons,
+                    total: bookProgress.totalLessons,
+                    percent: bookProgress.percent,
+                  })
+                }}
+              </span>
+              <v-btn
+                v-if="bookProgress.nextLessonId"
+                color="primary"
+                size="small"
+                rounded="pill"
+                class="font-weight-bold text-none px-4"
+                append-icon="mdi-arrow-right"
+                :to="`/lessons/${bookProgress.nextLessonId}`"
+              >
+                {{ t("library.continueLearning") }}
+              </v-btn>
+            </div>
+            <v-progress-linear
+              :model-value="bookProgress.percent"
+              color="success"
+              bg-color="grey-lighten-3"
+              height="10"
+              rounded
+            />
+          </div>
         </v-card>
 
         <!-- Danh sách Cây Chương Mục & Bài Học -->
@@ -245,8 +281,14 @@
                             1
                           }}
                         </v-avatar>
-                        <div class="text-body-2 font-weight-bold text-primary">
-                          {{ lesson.title }}
+                        <div class="text-body-2 font-weight-bold text-primary d-flex align-center ga-2">
+                          <span>{{ lesson.title }}</span>
+                          <v-icon
+                            v-if="completedLessonSet.has(lesson.id)"
+                            icon="mdi-check-circle"
+                            size="18"
+                            color="success"
+                          />
                         </div>
                       </div>
 
@@ -625,6 +667,10 @@ const subjectTranslationKeys = {
 
 const bookId = route.params.id;
 const book = ref(null);
+const bookProgress = ref(null);
+const completedLessonSet = computed(
+  () => new Set(bookProgress.value?.completedLessonIds || []),
+);
 const chaptersPage = ref(1);
 const lessonPages = ref({});
 const pageSize = 10;
@@ -918,8 +964,18 @@ function getChapterColor(index) {
   return chapterColorPalette[index % chapterColorPalette.length];
 }
 
+async function fetchBookProgress() {
+  if (authStore.user?.role !== "STUDENT") return;
+  try {
+    bookProgress.value = await api(`/books/${bookId}/progress`);
+  } catch {
+    bookProgress.value = null;
+  }
+}
+
 onMounted(() => {
   fetchBookDetail();
+  fetchBookProgress();
 });
 </script>
 

@@ -274,10 +274,12 @@
 
                 <!-- Đánh dấu hoàn thành bài học -->
                 <v-btn
+                  v-if="authStore.user?.role === 'STUDENT'"
                   :color="isCompleted ? 'success' : 'grey-lighten-2'"
                   :variant="isCompleted ? 'flat' : 'outlined'"
                   rounded="pill"
                   size="small"
+                  :loading="completingLoading"
                   class="font-weight-bold text-none px-3"
                   @click="toggleCompleted"
                 >
@@ -289,7 +291,7 @@
                     "
                     class="mr-1"
                   />
-                  {{ isCompleted ? "Đã hoàn thành" : "Đánh dấu đã học" }}
+                  {{ isCompleted ? t("library.completed") : t("library.markCompleted") }}
                 </v-btn>
               </div>
             </div>
@@ -451,6 +453,38 @@
               Soạn nội dung ngay
             </v-btn>
           </div>
+
+          <!-- KHỐI KIỂM TRA NHANH CUỐI BÀI (chỉ hiện cho STUDENT) -->
+          <v-card
+            v-if="authStore.user?.role === 'STUDENT' && quizAvailable"
+            class="rounded-xl pa-5 bg-white mt-6 border"
+            elevation="0"
+          >
+            <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between ga-3">
+              <div class="d-flex align-center ga-3">
+                <v-avatar color="primary" variant="tonal" size="44">
+                  <v-icon icon="mdi-lightning-bolt" color="primary" />
+                </v-avatar>
+                <div>
+                  <div class="text-subtitle-1 font-weight-black text-primary">
+                    {{ t("library.quickQuizTitle") }}
+                  </div>
+                  <div class="text-caption text-secondary">
+                    {{ t("library.quickQuizSubtitle") }}
+                  </div>
+                </div>
+              </div>
+              <v-btn
+                color="primary"
+                rounded="pill"
+                class="btn-shub-primary font-weight-bold text-none px-5"
+                prepend-icon="mdi-play-circle-outline"
+                @click="showQuizDialog = true"
+              >
+                {{ t("library.startQuickQuiz") }}
+              </v-btn>
+            </div>
+          </v-card>
 
           <!-- THANH CHUYỂN BÀI HỌC CUỐI TRANG (Bottom Lesson Pager) -->
           <v-card
@@ -689,6 +723,13 @@
         </v-card>
       </v-dialog>
 
+      <LessonQuickQuizDialog
+        v-model="showQuizDialog"
+        :lesson-id="lessonId"
+        :next-lesson-id="nextLesson?.id || null"
+        @go-lesson="goToLesson"
+      />
+
       <!-- Snackbar Thông Báo -->
       <v-snackbar
         v-model="snackbar.show"
@@ -724,19 +765,25 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
+import { useGamificationStore } from "../../stores/gamification";
 import AppHeader from "../../components/shared/AppHeader.vue";
 import TeacherSidebar from "../../components/shared/TeacherSidebar.vue";
 import StudentSidebar from "../../components/shared/StudentSidebar.vue";
 import DuckBearMascot from "../../components/shared/DuckBearMascot.vue";
+import LessonQuickQuizDialog from "../../components/lessons/LessonQuickQuizDialog.vue";
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const gamificationStore = useGamificationStore();
 const { t } = useI18n();
 
 const lessonId = computed(() => route.params.id);
 const lesson = ref(null);
 const isLoading = ref(false);
+const completingLoading = ref(false);
+const showQuizDialog = ref(false);
+const quizAvailable = ref(true);
 
 // Kích thước chữ đọc ('sm' | 'md' | 'lg')
 const fontSize = ref("md");
@@ -1024,6 +1071,35 @@ function isLessonSubheading(line) {
   return letters.length >= 4 && line === line.toLocaleUpperCase("vi-VN");
 }
 
+// Đồng bộ localStorage cũ lên server một lần
+async function syncLegacyProgressOnce() {
+  if (authStore.user?.role !== "STUDENT") return;
+  const keys = [];
+  const lessonIds = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("duckbear_completed_lesson_")) {
+      keys.push(k);
+      if (localStorage.getItem(k) === "true") {
+        const id = Number(k.replace("duckbear_completed_lesson_", ""));
+        if (Number.isInteger(id) && id > 0) lessonIds.push(id);
+      }
+    }
+  }
+  if (!keys.length) return;
+  try {
+    if (lessonIds.length) {
+      await api("/lessons/progress/sync", {
+        method: "POST",
+        body: { lessonIds },
+      });
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // Giữ lại localStorage để thử lại lần sau
+  }
+}
+
 // Lấy thông tin bài học
 async function fetchLesson() {
   stopSpeech();
@@ -1031,12 +1107,16 @@ async function fetchLesson() {
   try {
     const data = await api(`/lessons/${lessonId.value}`);
     lesson.value = data;
-    // Kiểm tra trạng thái hoàn thành từ localStorage
-    const saved = localStorage.getItem(
-      `duckbear_completed_lesson_${lessonId.value}`,
-    );
-    isCompleted.value = saved === "true";
     challengeCompleted.value = false;
+    if (authStore.user?.role === "STUDENT") {
+      await syncLegacyProgressOnce();
+      try {
+        const prog = await api(`/lessons/${lessonId.value}/progress`);
+        isCompleted.value = Boolean(prog.completed);
+      } catch {
+        isCompleted.value = false;
+      }
+    }
   } catch (err) {
     showNotice(err.message, "error");
   } finally {
@@ -1051,14 +1131,28 @@ function goToLesson(id) {
 }
 
 // Bật/tắt trạng thái hoàn thành
-function toggleCompleted() {
-  isCompleted.value = !isCompleted.value;
-  localStorage.setItem(
-    `duckbear_completed_lesson_${lessonId.value}`,
-    String(isCompleted.value),
-  );
-  if (isCompleted.value) {
-    showNotice("Chúc mừng! Bạn đã hoàn thành bài học này 🎉");
+async function toggleCompleted() {
+  if (completingLoading.value) return;
+  completingLoading.value = true;
+  try {
+    if (isCompleted.value) {
+      await api(`/lessons/${lessonId.value}/complete`, { method: "DELETE" });
+      isCompleted.value = false;
+    } else {
+      const res = await api(`/lessons/${lessonId.value}/complete`, {
+        method: "POST",
+      });
+      isCompleted.value = true;
+      showNotice(t("library.completedToast"));
+      if (res?.xpAwarded > 0 || res?.newBadges?.length) {
+        gamificationStore.notifyXp(res.xpAwarded, res.newBadges);
+        gamificationStore.loadMe();
+      }
+    }
+  } catch (err) {
+    showNotice(err?.message || "Error", "error");
+  } finally {
+    completingLoading.value = false;
   }
 }
 
@@ -1082,16 +1176,18 @@ function toggleSpeech() {
   // Thu thập nội dung bài giảng để đọc
   const speechText = `${lesson.value.title}. ${lesson.value.content || ""}`;
   const utterance = new SpeechSynthesisUtterance(speechText);
-  utterance.lang = "vi-VN";
+  const subj = (book.value?.subject || "").toLowerCase();
+  const isEnglish = subj.includes("tiếng anh") || subj.includes("english");
+  utterance.lang = isEnglish ? "en-US" : "vi-VN";
   utterance.rate = 0.95;
 
-  // Tìm giọng tiếng Việt nếu có
+  // Tìm giọng phù hợp nếu có (fallback mặc định nếu không có)
   const voices = window.speechSynthesis.getVoices();
-  const viVoice = voices.find(
-    (v) => v.lang.includes("vi") || v.lang.includes("VN"),
-  );
-  if (viVoice) {
-    utterance.voice = viVoice;
+  const matchedVoice = isEnglish
+    ? voices.find((v) => v.lang.toLowerCase().startsWith("en"))
+    : voices.find((v) => v.lang.includes("vi") || v.lang.includes("VN"));
+  if (matchedVoice) {
+    utterance.voice = matchedVoice;
   }
 
   utterance.onend = () => {
