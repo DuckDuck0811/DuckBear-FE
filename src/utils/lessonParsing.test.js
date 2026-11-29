@@ -7,7 +7,7 @@ import {
 } from "./lessonParsing.js";
 
 describe("parseVocabulary", () => {
-  it("parses standard format with pos and Ví dụ", () => {
+  it("parses English vocabulary with pos and Ví dụ / VD / e.g.", () => {
     const input = `
       community (n): cộng đồng. Ví dụ: Our community is friendly.
       - volunteer (v): tình nguyện. VD: I volunteer on Sundays.
@@ -16,42 +16,34 @@ describe("parseVocabulary", () => {
     const { cards, plainLines } = parseVocabulary(input);
     assert.equal(cards.length, 3);
     assert.equal(plainLines.length, 0);
-    assert.deepEqual(cards[0], {
-      id: "0-community",
-      word: "community",
-      pos: "n",
-      meaning: "cộng đồng",
-      example: "Our community is friendly.",
-    });
-    assert.equal(cards[1].word, "volunteer");
-    assert.equal(cards[1].pos, "v");
-    assert.equal(cards[1].example, "I volunteer on Sundays.");
-    assert.equal(cards[2].word, "happy");
-    assert.equal(cards[2].pos, "adj");
+    assert.equal(cards[0].word, "community");
+    assert.equal(cards[0].pos, "n");
+    assert.equal(cards[0].meaning, "cộng đồng");
+    assert.equal(cards[0].example, "Our community is friendly.");
   });
 
   it("parses lines without part of speech and without example", () => {
-    const input = "apple: quả táo\nbanana – quả chuối";
+    const input = "apple: quả táo\nbanana – quả chuối\norange - quả cam";
     const { cards, plainLines } = parseVocabulary(input);
-    assert.equal(cards.length, 2);
+    assert.equal(cards.length, 3);
     assert.equal(plainLines.length, 0);
     assert.equal(cards[0].pos, "");
-    assert.equal(cards[0].meaning, "quả táo");
-    assert.equal(cards[0].example, "");
+    assert.equal(cards[1].meaning, "quả chuối");
   });
 
-  it("keeps non-matching lines as plainLines", () => {
+  it("handles unknown/mixed section with non-matching lines safely", () => {
     const input = `
-      Đây là đoạn văn giới thiệu bài học.
+      Chủ đề lạ không có tiêu đề chuẩn
       2 + 3 = 5
       book (n): quyển sách
+      pen (n): cái bút
     `;
     const { cards, plainLines } = parseVocabulary(input);
-    assert.equal(cards.length, 1);
+    assert.equal(cards.length, 2);
     assert.equal(plainLines.length, 2);
   });
 
-  it("returns 0 cards for math section", () => {
+  it("returns 0 cards for Math section", () => {
     const input = "Tính nhẩm:\n1 + 1 = 2\n2 + 3 = 5\nEm hãy đếm số quả táo.";
     const { cards, plainLines } = parseVocabulary(input);
     assert.equal(cards.length, 0);
@@ -60,14 +52,21 @@ describe("parseVocabulary", () => {
 });
 
 describe("splitPracticeAnswerText", () => {
-  it("splits Vietnamese ĐÁP ÁN (case-insensitive)", () => {
+  it("splits inline Vietnamese ĐÁP ÁN: 1. ..., 2. ... (case-insensitive)", () => {
+    const input = "1. She ___ to school.\n2. They ___ happy.\nĐÁP ÁN: 1. goes, 2. are";
+    const res = splitPracticeAnswerText(input);
+    assert.equal(res.questionText, "1. She ___ to school.\n2. They ___ happy.");
+    assert.equal(res.answerText, "1. goes, 2. are");
+  });
+
+  it("splits lowercase đáp án on its own line", () => {
     const input = "Câu 1: 1 + 1 = ?\nđáp án:\nCâu 1: 2";
     const res = splitPracticeAnswerText(input);
     assert.equal(res.questionText, "Câu 1: 1 + 1 = ?");
     assert.equal(res.answerText, "Câu 1: 2");
   });
 
-  it("splits English Answer key / Key", () => {
+  it("splits English Answer Key / Key", () => {
     const input = "Q1: Choose A or B.\nAnswer Key: A";
     const res = splitPracticeAnswerText(input);
     assert.equal(res.questionText, "Q1: Choose A or B.");

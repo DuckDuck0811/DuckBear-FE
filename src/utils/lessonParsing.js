@@ -1,15 +1,37 @@
 /**
- * Pure helpers for parsing lesson vocabulary, practice answer keys, and TTS voice selection.
+ * Pure structural helpers for parsing lesson vocabulary, answer keys, and TTS voice selection.
+ * All keywords/separators come from `src/config/lessonParsing.config.js`.
  */
+import {
+  ANSWER_CONFIG,
+  TTS_SUBJECT_LANGS,
+  VOCAB_CONFIG,
+} from "../config/lessonParsing.config.js";
 
-const VOCAB_LINE_RE =
-  /^(?:[-*•▪–]\s+)?([A-Za-zÀ-ỹ0-9'’\-\s]{1,60}?)(?:\s*\(([^)]{1,20})\))?\s*(?::|–|-)\s*(.+)$/;
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-const EXAMPLE_SPLIT_RE = /\s*(?:\.\s*)?(?:Ví dụ|VD|e\.g\.|Example)\s*[:：]\s*/i;
+const sepPattern = VOCAB_CONFIG.separators.map(escapeRegExp).join("|");
+const VOCAB_LINE_RE = new RegExp(
+  `^(?:[-*•▪–]\\s+)?([A-Za-zÀ-ỹ0-9'’\\-\\s]{1,60}?)(?:\\s*\\(([^)]{1,20})\\))?\\s*(?:${sepPattern})\\s*(.+)$`,
+);
+
+const examplePattern = VOCAB_CONFIG.exampleLabels.map(escapeRegExp).join("|");
+const EXAMPLE_SPLIT_RE = new RegExp(
+  `\\s*(?:\\.\\s*)?(?:${examplePattern})\\s*[:：]\\s*`,
+  "i",
+);
+
+const answerLabelPattern = ANSWER_CONFIG.labels.map(escapeRegExp).join("|");
+const ANSWER_HEADER_RE = new RegExp(
+  `^(?:${answerLabelPattern})\\s*(?::|：)?\\s*(.*)$`,
+  "i",
+);
 
 /**
  * Parse a text block into vocabulary card items + remaining plain lines.
- * Only lines matching "word (pos): meaning. Ví dụ: example" (with variations) become cards.
+ * Works regardless of section title; only lines matching the structural pattern become cards.
  */
 export function parseVocabulary(text) {
   if (!text || typeof text !== "string") {
@@ -66,11 +88,10 @@ export function parseVocabulary(text) {
   return { cards, plainLines };
 }
 
-const ANSWER_HEADER_RE = /^(?:ĐÁP ÁN|ANSWER\s*KEY|KEY)\s*(?::|：)?\s*(.*)$/i;
-
 /**
- * Split practice section raw text into questionPart and answerPart.
- * Returns { questionText, answerText } where answerText is null if no answer header is found.
+ * Split any section's text into questionText and answerText by detecting
+ * a structural answer-key line (e.g. "ĐÁP ÁN: 1. ...", "Answer Key: ...").
+ * Returns { questionText, answerText } where answerText is null if not found.
  */
 export function splitPracticeAnswerText(text) {
   if (!text || typeof text !== "string") {
@@ -103,8 +124,10 @@ export function splitPracticeAnswerText(text) {
  */
 export function getTtsLangForSubject(subject) {
   const s = (subject || "").toLowerCase();
-  if (s.includes("tiếng anh") || s.includes("english")) {
-    return "en-US";
+  for (const entry of TTS_SUBJECT_LANGS) {
+    if (entry.keywords.some((kw) => s.includes(kw))) {
+      return entry.lang;
+    }
   }
   return "vi-VN";
 }
