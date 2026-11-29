@@ -5,6 +5,22 @@
     <StudentSidebar />
 
     <v-main class="pb-16" style="background-color: #f4f8ff">
+      <!-- Thanh tiến độ đọc cố định ở đầu vùng nội dung -->
+      <div
+        v-if="lesson && lesson.content"
+        class="reading-progress-bar-wrap"
+        role="progressbar"
+        :aria-label="t('library.reading.progressLabel')"
+        :aria-valuenow="readingPercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="reading-progress-bar-fill"
+          :style="{ width: `${readingPercent}%` }"
+        />
+      </div>
+
       <v-progress-linear
         v-if="isLoading"
         indeterminate
@@ -12,7 +28,9 @@
         height="3"
       />
 
-      <v-container class="py-6 px-4 px-md-8" style="max-width: 960px">
+      <v-container class="py-6 px-4 px-md-8" style="max-width: 1120px">
+        <div class="lesson-layout-grid">
+          <div class="lesson-main-column">
         <!-- Top Breadcrumbs & Điều hướng trên cùng -->
         <div
           class="lesson-navigation d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center ga-3 mb-4"
@@ -189,24 +207,20 @@
             <div
               class="d-flex flex-wrap align-center justify-space-between ga-3 pt-1"
             >
-              <!-- Nhóm công cụ bên trái: Giọng đọc & Ước tính thời gian -->
+              <!-- Nhóm công cụ bên trái: Ước tính thời gian & Mục lục mobile -->
               <div class="d-flex flex-wrap align-center ga-2">
-                <!-- Nút Nghe đọc bài giảng Web Speech API -->
+                <!-- Nút Mục lục cho Mobile/Tablet (< 1280px) -->
                 <v-btn
-                  :color="isPlayingSpeech ? 'error' : 'primary'"
-                  :variant="isPlayingSpeech ? 'flat' : 'tonal'"
+                  v-if="tocItems.length > 1"
+                  color="primary"
+                  variant="tonal"
                   rounded="pill"
                   size="small"
-                  class="font-weight-bold text-none px-3"
-                  @click="toggleSpeech"
+                  prepend-icon="mdi-format-list-bulleted"
+                  class="font-weight-bold text-none px-3 d-xl-none"
+                  @click="showMobileToc = true"
                 >
-                  <v-icon
-                    :icon="
-                      isPlayingSpeech ? 'mdi-stop-circle' : 'mdi-volume-high'
-                    "
-                    class="mr-1"
-                  />
-                  {{ isPlayingSpeech ? "Dừng đọc" : "Nghe bài học" }}
+                  {{ t("library.reading.tocTitle") }}
                 </v-btn>
 
                 <!-- Thời gian đọc ước tính -->
@@ -297,15 +311,40 @@
             </div>
           </v-card>
 
+          <!-- Banner Tiếp tục từ chỗ đang đọc (chỉ STUDENT) -->
+          <v-alert
+            v-if="resumePrompt && !isCompleted"
+            type="info"
+            variant="tonal"
+            rounded="xl"
+            class="mb-5"
+          >
+            <div class="d-flex align-center justify-space-between flex-wrap ga-2">
+              <span class="font-weight-bold text-body-2">
+                {{ t("library.reading.resumeTitle", { percent: resumePrompt.scrollPercent }) }}
+              </span>
+              <div class="d-flex ga-2">
+                <v-btn size="small" variant="text" @click="dismissResume">
+                  {{ t("library.reading.restartAction") }}
+                </v-btn>
+                <v-btn size="small" color="primary" variant="flat" rounded="pill" @click="applyResume">
+                  {{ t("library.reading.resumeAction") }}
+                </v-btn>
+              </div>
+            </div>
+          </v-alert>
+
           <!-- KHU VỰC HIỂN THỊ NỘI DUNG BÀI HỌC THEO THẺ SƯ PHẠM (Cardified Pedagogical Content) -->
           <div
             v-if="lesson.content"
+            ref="lessonContentRef"
             class="lesson-cards-container"
             :class="`font-size-${fontSize}`"
           >
             <!-- Render từng khối nội dung sư phạm đã phân tích -->
             <div
               v-for="(section, sIdx) in parsedSections"
+              :id="section.id"
               :key="sIdx"
               class="pedagogical-card mb-5"
               :class="`section-${section.type}`"
@@ -339,10 +378,134 @@
 
               <!-- Nội dung khối -->
               <div class="section-card-body text-body-1">
-                <template
-                  v-for="(block, pIdx) in section.paragraphs"
-                  :key="pIdx"
+                <!-- Giao diện Thẻ từ vựng (khi >= 3 mục khớp và không ở chế độ danh sách) -->
+                <template v-if="section.vocabCards && section.vocabCards.length >= 3 && !vocabListMode[sIdx]">
+                  <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
+                    <div class="d-flex align-center ga-2">
+                      <v-chip
+                        size="x-small"
+                        :color="vocabFilterUnmastered[sIdx] ? 'grey' : 'primary'"
+                        :variant="vocabFilterUnmastered[sIdx] ? 'tonal' : 'flat'"
+                        class="cursor-pointer font-weight-bold"
+                        @click="vocabFilterUnmastered[sIdx] = false"
+                      >
+                        {{ t("library.reading.vocabFilterAll") }}
+                      </v-chip>
+                      <v-chip
+                        size="x-small"
+                        :color="vocabFilterUnmastered[sIdx] ? 'primary' : 'grey'"
+                        :variant="vocabFilterUnmastered[sIdx] ? 'flat' : 'tonal'"
+                        class="cursor-pointer font-weight-bold"
+                        @click="vocabFilterUnmastered[sIdx] = true"
+                      >
+                        {{ t("library.reading.vocabFilterUnmastered") }}
+                      </v-chip>
+                    </div>
+                    <v-btn
+                      size="x-small"
+                      variant="text"
+                      color="primary"
+                      prepend-icon="mdi-format-list-bulleted"
+                      @click="vocabListMode[sIdx] = true"
+                    >
+                      {{ t("library.reading.vocabViewList") }}
+                    </v-btn>
+                  </div>
+
+                  <v-row dense class="mb-3">
+                    <v-col
+                      v-for="card in filteredVocabCards(sIdx, section.vocabCards)"
+                      :key="card.id"
+                      cols="12"
+                      sm="6"
+                    >
+                      <div
+                        class="vocab-card"
+                        :class="{ 'vocab-card--flipped': flippedCards[cardKey(sIdx, card.id)] }"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="`${card.word} - ${t('library.reading.vocabFlipHint')}`"
+                        @click="toggleFlipCard(sIdx, card.id)"
+                        @keydown.enter.prevent="toggleFlipCard(sIdx, card.id)"
+                        @keydown.space.prevent="toggleFlipCard(sIdx, card.id)"
+                      >
+                        <div class="vocab-card-inner">
+                          <!-- Mặt trước -->
+                          <div class="vocab-card-face vocab-card-front pa-4">
+                            <div class="d-flex align-start justify-space-between w-100">
+                              <div>
+                                <div class="text-subtitle-1 font-weight-black text-primary">
+                                  {{ card.word }}
+                                </div>
+                                <span v-if="card.pos" class="text-caption text-secondary font-weight-bold">
+                                  ({{ card.pos }})
+                                </span>
+                              </div>
+                              <v-btn
+                                v-if="hasVocabVoice"
+                                icon="mdi-volume-high"
+                                size="x-small"
+                                variant="tonal"
+                                color="primary"
+                                :aria-label="t('library.reading.vocabSpeak')"
+                                @click.stop="speakWord(card.word)"
+                              />
+                            </div>
+                            <div class="d-flex align-center justify-space-between w-100 mt-3">
+                              <span class="text-caption text-medium-emphasis">
+                                {{ t("library.reading.vocabFlipHint") }}
+                              </span>
+                              <v-btn
+                                size="x-small"
+                                :color="masteredCards[cardKey(sIdx, card.id)] ? 'success' : 'grey'"
+                                :variant="masteredCards[cardKey(sIdx, card.id)] ? 'flat' : 'text'"
+                                @click.stop="toggleMasteredCard(sIdx, card.id)"
+                              >
+                                {{ t("library.reading.vocabMarkMastered") }}
+                              </v-btn>
+                            </div>
+                          </div>
+
+                          <!-- Mặt sau -->
+                          <div class="vocab-card-face vocab-card-back pa-4">
+                            <div class="text-subtitle-2 font-weight-bold text-primary mb-1">
+                              {{ card.meaning }}
+                            </div>
+                            <div v-if="card.example" class="text-caption text-secondary">
+                              <span class="font-weight-bold">{{ t("library.reading.vocabExamplePrefix") }}</span>
+                              {{ card.example }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </v-col>
+                  </v-row>
+                </template>
+
+                <!-- Nút quay lại dạng thẻ nếu đang ở chế độ danh sách -->
+                <div
+                  v-else-if="section.vocabCards && section.vocabCards.length >= 3 && vocabListMode[sIdx]"
+                  class="d-flex justify-end mb-2"
                 >
+                  <v-btn
+                    size="x-small"
+                    variant="text"
+                    color="primary"
+                    prepend-icon="mdi-cards-outline"
+                    @click="vocabListMode[sIdx] = false"
+                  >
+                    {{ t("library.reading.vocabViewCards") }}
+                  </v-btn>
+                </div>
+
+                <!-- Nội dung văn bản chuẩn (khi không dùng thẻ, hoặc phần plainLines, hoặc chế độ danh sách) -->
+                <template
+                  v-if="!section.vocabCards || section.vocabCards.length < 3 || vocabListMode[sIdx]"
+                >
+                  <template
+                    v-for="(block, pIdx) in section.paragraphs"
+                    :key="pIdx"
+                  >
                   <p
                     v-if="block.type === 'text'"
                     class="section-paragraph mb-2"
@@ -389,7 +552,47 @@
                     />
                     <figcaption v-if="block.alt">{{ block.alt }}</figcaption>
                   </figure>
+                  </template>
                 </template>
+
+                <!-- Phần ĐÁP ÁN ẩn sau nút "Xem đáp án" -->
+                <div v-if="section.answerBlocks && section.answerBlocks.length" class="mt-4">
+                  <v-btn
+                    size="small"
+                    variant="tonal"
+                    color="purple"
+                    rounded="pill"
+                    :prepend-icon="revealedAnswers[sIdx] ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                    @click="revealedAnswers[sIdx] = !revealedAnswers[sIdx]"
+                  >
+                    {{ revealedAnswers[sIdx] ? t("library.reading.hideAnswer") : t("library.reading.showAnswer") }}
+                  </v-btn>
+
+                  <v-card
+                    v-if="revealedAnswers[sIdx]"
+                    variant="tonal"
+                    color="purple"
+                    rounded="lg"
+                    class="pa-4 mt-3"
+                  >
+                    <div class="text-caption font-weight-black mb-2">
+                      {{ t("library.reading.answerTitle") }}
+                    </div>
+                    <template v-for="(block, aIdx) in section.answerBlocks" :key="aIdx">
+                      <p v-if="block.type === 'text'" class="mb-1 text-body-2">{{ block.content }}</p>
+                      <ul v-else-if="block.type === 'bullet-list'" class="lesson-list lesson-bullet-list text-body-2">
+                        <li v-for="(item, iIdx) in block.items" :key="iIdx">{{ item }}</li>
+                      </ul>
+                      <div v-else-if="block.type === 'steps'" class="lesson-steps">
+                        <div v-for="(item, iIdx) in block.items" :key="iIdx" class="lesson-step text-body-2">
+                          <span class="lesson-step-number">{{ iIdx + 1 }}</span>
+                          <span class="lesson-step-text">{{ item }}</span>
+                        </div>
+                      </div>
+                      <p v-else-if="block.content" class="mb-1 text-body-2">{{ block.content }}</p>
+                    </template>
+                  </v-card>
+                </div>
 
                 <!-- Checkbox tương tác đặc biệt cho phần TỰ THỬ / THỬ THÁCH -->
                 <div
@@ -547,7 +750,57 @@
             </div>
           </v-card>
         </div>
+          </div><!-- /.lesson-main-column -->
+
+          <!-- Cột Mục lục sticky bên phải cho Desktop (>= 1280px) -->
+          <aside
+            v-if="tocItems.length > 1"
+            class="lesson-toc-column d-none d-xl-block"
+            :aria-label="t('library.reading.tocAriaLabel')"
+          >
+            <v-card rounded="xl" elevation="0" border class="pa-4 bg-white lesson-toc-sticky">
+              <div class="text-caption font-weight-black text-secondary mb-3 text-uppercase">
+                {{ t("library.reading.tocTitle") }}
+              </div>
+              <nav>
+                <ul class="toc-list">
+                  <li v-for="item in tocItems" :key="item.id">
+                    <a
+                      :href="`#${item.id}`"
+                      class="toc-link"
+                      :class="{ 'toc-link--active': activeSectionId === item.id }"
+                      @click.prevent="scrollToSection(item.id)"
+                    >
+                      {{ item.title }}
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </v-card>
+          </aside>
+        </div><!-- /.lesson-layout-grid -->
       </v-container>
+
+      <!-- Bottom sheet Mục lục cho Mobile/Tablet (< 1280px) -->
+      <v-bottom-sheet v-model="showMobileToc">
+        <v-card rounded="t-xl" class="pa-5">
+          <div class="text-subtitle-1 font-weight-black text-primary mb-3">
+            {{ t("library.reading.tocTitle") }}
+          </div>
+          <v-list density="compact" class="pa-0">
+            <v-list-item
+              v-for="item in tocItems"
+              :key="item.id"
+              rounded="lg"
+              :active="activeSectionId === item.id"
+              color="primary"
+              @click="scrollToSection(item.id); showMobileToc = false"
+            >
+              <v-list-item-title class="font-weight-medium">{{ item.title }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-card>
+      </v-bottom-sheet>
 
       <!-- Dialog Chỉnh Sửa Bài Học Cho Giáo Viên -->
       <v-dialog v-model="showEditDialog" max-width="720" persistent>
@@ -760,12 +1013,18 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
 import { useGamificationStore } from "../../stores/gamification";
+import {
+  parseVocabulary,
+  splitPracticeAnswerText,
+  getTtsLangForSubject,
+  findTtsVoice,
+} from "../../utils/lessonParsing";
 import AppHeader from "../../components/shared/AppHeader.vue";
 import TeacherSidebar from "../../components/shared/TeacherSidebar.vue";
 import StudentSidebar from "../../components/shared/StudentSidebar.vue";
@@ -785,6 +1044,57 @@ const completingLoading = ref(false);
 const showQuizDialog = ref(false);
 const quizAvailable = ref(true);
 
+// Reading UX state
+const lessonContentRef = ref(null);
+const readingPercent = ref(0);
+const activeSectionId = ref("");
+const showMobileToc = ref(false);
+const vocabListMode = ref({});
+const vocabFilterUnmastered = ref({});
+const flippedCards = ref({});
+const masteredCards = ref({});
+const revealedAnswers = ref({});
+const resumePrompt = ref(null);
+const availableVoices = ref([]);
+
+const hasVocabVoice = computed(() => {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  const lang = getTtsLangForSubject(book.value?.subject);
+  return Boolean(findTtsVoice(availableVoices.value, lang));
+});
+
+function speakWord(word) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window) || !word) return;
+  window.speechSynthesis.cancel();
+  const lang = getTtsLangForSubject(book.value?.subject);
+  const voice = findTtsVoice(window.speechSynthesis.getVoices(), lang);
+  if (!voice) return;
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = lang;
+  u.voice = voice;
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function cardKey(sIdx, cardId) {
+  return `${sIdx}:${cardId}`;
+}
+
+function toggleFlipCard(sIdx, cardId) {
+  const k = cardKey(sIdx, cardId);
+  flippedCards.value = { ...flippedCards.value, [k]: !flippedCards.value[k] };
+}
+
+function toggleMasteredCard(sIdx, cardId) {
+  const k = cardKey(sIdx, cardId);
+  masteredCards.value = { ...masteredCards.value, [k]: !masteredCards.value[k] };
+}
+
+function filteredVocabCards(sIdx, cards) {
+  if (!vocabFilterUnmastered.value[sIdx]) return cards;
+  return cards.filter((c) => !masteredCards.value[cardKey(sIdx, c.id)]);
+}
+
 // Kích thước chữ đọc ('sm' | 'md' | 'lg')
 const fontSize = ref("md");
 
@@ -793,9 +1103,6 @@ const isCompleted = ref(false);
 
 // Trạng thái thử thách tự thử
 const challengeCompleted = ref(false);
-
-// Trạng thái phát âm thanh Web Speech API
-const isPlayingSpeech = ref(false);
 
 // Snackbar thông báo
 const snackbar = ref({
@@ -886,7 +1193,7 @@ const parsedSections = computed(() => {
   if (!text) return [];
 
   const headerRegex =
-    /(?:^|\n+)(YÊU CẦU CẦN ĐẠT|NỘI DUNG BÀI HỌC|MỤC TIÊU(?: BÀI HỌC)?|CÙNG HỌC|KHÁM PHÁ|LÝ THUYẾT|KIẾN THỨC MỚI|VÍ DỤ(?: MINH HỌA)?|EM GHI NHỚ|GHI NHỚ|TRỌNG TÂM|TỰ THỬ|LUYỆN TẬP|THỰC HÀNH|BÀI TẬP|VẬN DỤNG)(?:\n+|$)/gi;
+    /(?:^|\n+)(YÊU CẦU CẦN ĐẠT|NỘI DUNG BÀI HỌC|MỤC TIÊU(?: BÀI HỌC)?|OBJECTIVES|TỪ VỰNG(?: CẦN BIẾT)?|VOCABULARY|CÙNG HỌC|KHÁM PHÁ|LÝ THUYẾT|KIẾN THỨC MỚI|VÍ DỤ(?: MINH HỌA)?|EM GHI NHỚ|GHI NHỚ|TRỌNG TÂM|TỰ THỬ|LUYỆN TẬP|THỰC HÀNH|BÀI TẬP|VẬN DỤNG|PRACTICE)(?:\n+|$)/gi;
 
   const matches = [...text.matchAll(headerRegex)];
 
@@ -894,6 +1201,7 @@ const parsedSections = computed(() => {
     // Không có tiêu đề khối chuẩn -> hiển thị đoạn văn bài báo
     return [
       {
+        id: "section-0",
         type: "theory",
         title: "Nội dung bài học",
         icon: "mdi-book-open-page-variant-outline",
@@ -912,6 +1220,7 @@ const parsedSections = computed(() => {
     const intro = text.substring(0, firstIndex).trim();
     if (intro) {
       sections.push({
+        id: "section-intro",
         type: "theory",
         title: "Giới thiệu bài học",
         icon: "mdi-information-outline",
@@ -938,7 +1247,8 @@ const parsedSections = computed(() => {
 
     if (
       rawHeader.includes("MỤC TIÊU") ||
-      rawHeader.includes("YÊU CẦU CẦN ĐẠT")
+      rawHeader.includes("YÊU CẦU CẦN ĐẠT") ||
+      rawHeader.includes("OBJECTIVES")
     ) {
       type = "target";
       title = rawHeader.includes("YÊU CẦU CẦN ĐẠT")
@@ -947,6 +1257,15 @@ const parsedSections = computed(() => {
       icon = "mdi-target";
       badgeColor = "info";
       tag = "MỤC TIÊU";
+    } else if (
+      rawHeader.includes("TỪ VỰNG") ||
+      rawHeader.includes("VOCABULARY")
+    ) {
+      type = "vocab";
+      title = t("library.reading.vocabSectionTitle");
+      icon = "mdi-cards-outline";
+      badgeColor = "teal";
+      tag = t("library.reading.vocabTag");
     } else if (rawHeader.includes("VÍ DỤ")) {
       type = "example";
       title = "Ví dụ minh họa";
@@ -966,7 +1285,8 @@ const parsedSections = computed(() => {
       rawHeader.includes("TỰ THỬ") ||
       rawHeader.includes("LUYỆN TẬP") ||
       rawHeader.includes("THỰC HÀNH") ||
-      rawHeader.includes("BÀI TẬP")
+      rawHeader.includes("BÀI TẬP") ||
+      rawHeader.includes("PRACTICE")
     ) {
       type = "practice";
       title = "Thử thách & Tự thử";
@@ -975,18 +1295,49 @@ const parsedSections = computed(() => {
       tag = "THỰC HÀNH";
     }
 
+    let vocabCards = null;
+    let questionBody = body;
+    let answerBlocks = null;
+
+    if (type === "vocab" && body) {
+      const parsedVocab = parseVocabulary(body);
+      if (parsedVocab.cards.length >= 3) {
+        vocabCards = parsedVocab.cards;
+      }
+    } else if (type === "practice" && body) {
+      const split = splitPracticeAnswerText(body);
+      if (split.answerText) {
+        questionBody = split.questionText;
+        answerBlocks = parseContentBlocks(split.answerText);
+      }
+    }
+
     sections.push({
+      id: `section-${i}`,
       type,
       title,
       icon,
       badgeColor,
       tag,
-      paragraphs: body ? parseContentBlocks(body) : [],
+      vocabCards,
+      answerBlocks,
+      paragraphs: questionBody ? parseContentBlocks(questionBody) : [],
     });
   }
 
   return sections;
 });
+
+const tocItems = computed(() =>
+  parsedSections.value.map((s) => ({ id: s.id, title: s.title })),
+);
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
 
 function parseContentBlocks(text) {
   const lines = text
@@ -1102,8 +1453,11 @@ async function syncLegacyProgressOnce() {
 
 // Lấy thông tin bài học
 async function fetchLesson() {
-  stopSpeech();
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
   isLoading.value = true;
+  resumePrompt.value = null;
   try {
     const data = await api(`/lessons/${lessonId.value}`);
     lesson.value = data;
@@ -1116,7 +1470,20 @@ async function fetchLesson() {
       } catch {
         isCompleted.value = false;
       }
+      if (!isCompleted.value) {
+        try {
+          const pos = await api(`/lessons/${lessonId.value}/position`);
+          if (pos && pos.scrollPercent > 10 && pos.scrollPercent < 95) {
+            resumePrompt.value = pos;
+          }
+        } catch {
+          // Bỏ qua êm
+        }
+      }
     }
+    await nextTick();
+    setupSectionObserver();
+    updateReadingProgress();
   } catch (err) {
     showNotice(err.message, "error");
   } finally {
@@ -1156,58 +1523,137 @@ async function toggleCompleted() {
   }
 }
 
-// Bật/tắt phát âm thanh bài giảng (Web Speech API)
-function toggleSpeech() {
-  if (isPlayingSpeech.value) {
-    stopSpeech();
-    return;
-  }
+// ── Reading progress, TOC observer & Read position persistence ──
+let rafId = null;
+let savePosTimer = null;
+let lastSavedPercent = 0;
+let sectionObserver = null;
 
-  if (!("speechSynthesis" in window)) {
-    showNotice(
-      "Trình duyệt của bạn không hỗ trợ tính năng đọc văn bản",
-      "error",
-    );
-    return;
-  }
-
-  stopSpeech();
-
-  // Thu thập nội dung bài giảng để đọc
-  const speechText = `${lesson.value.title}. ${lesson.value.content || ""}`;
-  const utterance = new SpeechSynthesisUtterance(speechText);
-  const subj = (book.value?.subject || "").toLowerCase();
-  const isEnglish = subj.includes("tiếng anh") || subj.includes("english");
-  utterance.lang = isEnglish ? "en-US" : "vi-VN";
-  utterance.rate = 0.95;
-
-  // Tìm giọng phù hợp nếu có (fallback mặc định nếu không có)
-  const voices = window.speechSynthesis.getVoices();
-  const matchedVoice = isEnglish
-    ? voices.find((v) => v.lang.toLowerCase().startsWith("en"))
-    : voices.find((v) => v.lang.includes("vi") || v.lang.includes("VN"));
-  if (matchedVoice) {
-    utterance.voice = matchedVoice;
-  }
-
-  utterance.onend = () => {
-    isPlayingSpeech.value = false;
-  };
-
-  utterance.onerror = () => {
-    isPlayingSpeech.value = false;
-  };
-
-  window.speechSynthesis.speak(utterance);
-  isPlayingSpeech.value = true;
-  showNotice("Đang đọc bài giảng bằng giọng nói...");
+function computeScrollPercent() {
+  const el = lessonContentRef.value;
+  if (!el) return 0;
+  const rect = el.getBoundingClientRect();
+  const elTop = rect.top + window.scrollY;
+  const elHeight = el.offsetHeight;
+  const scrollable = Math.max(1, elHeight - window.innerHeight * 0.6);
+  const passed = window.scrollY - elTop + window.innerHeight * 0.25;
+  return Math.max(0, Math.min(100, Math.round((passed / scrollable) * 100)));
 }
 
-function stopSpeech() {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+function updateReadingProgress() {
+  readingPercent.value = computeScrollPercent();
+  if (authStore.user?.role === "STUDENT" && lesson.value) {
+    scheduleSavePosition();
   }
-  isPlayingSpeech.value = false;
+}
+
+function onScroll() {
+  if (rafId !== null) return;
+  rafId = window.requestAnimationFrame(() => {
+    rafId = null;
+    updateReadingProgress();
+  });
+}
+
+function scheduleSavePosition() {
+  clearTimeout(savePosTimer);
+  savePosTimer = setTimeout(() => {
+    persistPosition(false);
+  }, 1500);
+}
+
+function persistPosition(useKeepalive = false) {
+  if (authStore.user?.role !== "STUDENT" || !lesson.value) return;
+  const pct = readingPercent.value;
+  if (pct <= 10) return;
+  if (Math.abs(pct - lastSavedPercent) < 5) return;
+  lastSavedPercent = pct;
+
+  const payload = {
+    scrollPercent: pct,
+    sectionId: activeSectionId.value || undefined,
+  };
+
+  if (useKeepalive) {
+    const token = localStorage.getItem("token");
+    const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
+    try {
+      fetch(`${baseUrl}/lessons/${lessonId.value}/position`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // ignore
+    }
+    return;
+  }
+
+  api(`/lessons/${lessonId.value}/position`, {
+    method: "PUT",
+    body: payload,
+  }).catch(() => {});
+}
+
+function onVisibilityOrPageHide(event) {
+  if (document.visibilityState === "hidden" || event?.type === "pagehide") {
+    persistPosition(true);
+  }
+}
+
+function applyResume() {
+  const pos = resumePrompt.value;
+  resumePrompt.value = null;
+  if (!pos) return;
+  if (pos.sectionId && document.getElementById(pos.sectionId)) {
+    scrollToSection(pos.sectionId);
+    return;
+  }
+  const el = lessonContentRef.value;
+  if (!el) return;
+  const elTop = el.getBoundingClientRect().top + window.scrollY;
+  const targetY = elTop + (el.offsetHeight * pos.scrollPercent) / 100 - 80;
+  window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+}
+
+function dismissResume() {
+  resumePrompt.value = null;
+}
+
+function setupSectionObserver() {
+  if (sectionObserver) {
+    sectionObserver.disconnect();
+    sectionObserver = null;
+  }
+  if (typeof IntersectionObserver === "undefined") return;
+  const items = tocItems.value;
+  if (items.length <= 1) return;
+
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          activeSectionId.value = entry.target.id;
+        }
+      }
+    },
+    { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 },
+  );
+
+  for (const item of items) {
+    const el = document.getElementById(item.id);
+    if (el) sectionObserver.observe(el);
+  }
+}
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    availableVoices.value = window.speechSynthesis.getVoices();
+  }
 }
 
 // Mở dialog sửa bài học
@@ -1297,10 +1743,26 @@ watch(
 
 onMounted(() => {
   fetchLesson();
+  loadVoices();
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("pagehide", onVisibilityOrPageHide);
+  document.addEventListener("visibilitychange", onVisibilityOrPageHide);
 });
 
 onBeforeUnmount(() => {
-  stopSpeech();
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.onvoiceschanged = null;
+  }
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("pagehide", onVisibilityOrPageHide);
+  document.removeEventListener("visibilitychange", onVisibilityOrPageHide);
+  if (rafId !== null) window.cancelAnimationFrame(rafId);
+  clearTimeout(savePosTimer);
+  if (sectionObserver) sectionObserver.disconnect();
 });
 </script>
 
@@ -1784,6 +2246,130 @@ onBeforeUnmount(() => {
 
   .lesson-callout {
     padding: 0.75rem 0.85rem;
+  }
+}
+/* ── Reading progress bar ── */
+.reading-progress-bar-wrap {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(var(--v-theme-primary), 0.12);
+  z-index: 900;
+}
+.reading-progress-bar-fill {
+  height: 100%;
+  background: rgb(var(--v-theme-primary));
+  transition: width 0.15s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress-bar-fill {
+    transition: none;
+  }
+}
+
+/* ── 2-column layout (desktop >= 1280px) ── */
+.lesson-layout-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.lesson-main-column {
+  flex: 1;
+  min-width: 0;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.lesson-toc-column {
+  width: 240px;
+  flex-shrink: 0;
+}
+.lesson-toc-sticky {
+  position: sticky;
+  top: 88px;
+}
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.toc-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+.toc-link:hover {
+  background: rgba(var(--v-theme-primary), 0.06);
+  color: rgb(var(--v-theme-primary));
+}
+.toc-link--active {
+  background: rgba(var(--v-theme-primary), 0.1);
+  color: rgb(var(--v-theme-primary));
+  font-weight: 700;
+}
+
+/* ── Vocabulary flip cards ── */
+.vocab-card {
+  perspective: 1000px;
+  min-height: 120px;
+  cursor: pointer;
+  outline: none;
+}
+.vocab-card:focus-visible .vocab-card-face {
+  box-shadow: 0 0 0 3px rgba(var(--v-theme-primary), 0.35);
+}
+.vocab-card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 120px;
+  transition: transform 0.45s;
+  transform-style: preserve-3d;
+}
+.vocab-card--flipped .vocab-card-inner {
+  transform: rotateY(180deg);
+}
+.vocab-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  border: 1.5px solid rgba(var(--v-theme-primary), 0.18);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.vocab-card-back {
+  transform: rotateY(180deg);
+  background: #f0f7ff;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vocab-card-inner {
+    transition: none;
+    transform-style: flat;
+  }
+  .vocab-card--flipped .vocab-card-inner {
+    transform: none;
+  }
+  .vocab-card--flipped .vocab-card-front {
+    display: none;
+  }
+  .vocab-card-back {
+    transform: none;
+    display: none;
+  }
+  .vocab-card--flipped .vocab-card-back {
+    display: flex;
   }
 }
 </style>

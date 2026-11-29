@@ -1641,6 +1641,27 @@
     "quizRetry": "Try again",
     "quizNextLesson": "Next lesson",
     "quizClose": "Close",
-    "quizRateLimit": "You've taken too many quick checks, take a short break!"
+    "quizRateLimit": "You've taken too many quick checks, take a short break!",
+    "reading": {
+      "progressLabel": "Lesson reading progress",
+      "tocTitle": "Contents",
+      "tocAriaLabel": "Lesson table of contents",
+      "vocabSectionTitle": "Key Vocabulary",
+      "vocabTag": "VOCABULARY",
+      "vocabFlipHint": "Click card to see meaning",
+      "vocabViewList": "List view",
+      "vocabViewCards": "Card view",
+      "vocabFilterAll": "All cards",
+      "vocabFilterUnmastered": "Still learning",
+      "vocabMarkMastered": "Mastered",
+      "vocabSpeak": "Listen",
+      "vocabExamplePrefix": "Example:",
+      "showAnswer": "Show answer",
+      "hideAnswer": "Hide answer",
+      "answerTitle": "Answer key",
+      "resumeTitle": "Continue where you left off ({percent}%)",
+      "resumeAction": "Continue",
+      "restartAction": "Start over"
+    }
   }
 }
