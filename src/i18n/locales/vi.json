@@ -1636,6 +1636,27 @@
     "quizRetry": "Làm lại",
     "quizNextLesson": "Bài tiếp theo",
     "quizClose": "Đóng",
-    "quizRateLimit": "Em làm kiểm tra nhanh hơi nhiều rồi, nghỉ một chút nhé!"
+    "quizRateLimit": "Em làm kiểm tra nhanh hơi nhiều rồi, nghỉ một chút nhé!",
+    "reading": {
+      "progressLabel": "Tiến độ đọc bài học",
+      "tocTitle": "Mục lục",
+      "tocAriaLabel": "Mục lục bài học",
+      "vocabSectionTitle": "Từ vựng cần biết",
+      "vocabTag": "TỪ VỰNG",
+      "vocabFlipHint": "Bấm vào thẻ để xem nghĩa",
+      "vocabViewList": "Xem dạng danh sách",
+      "vocabViewCards": "Xem dạng thẻ",
+      "vocabFilterAll": "Tất cả thẻ",
+      "vocabFilterUnmastered": "Chưa nhớ",
+      "vocabMarkMastered": "Đã nhớ",
+      "vocabSpeak": "Nghe phát âm",
+      "vocabExamplePrefix": "Ví dụ:",
+      "showAnswer": "Xem đáp án",
+      "hideAnswer": "Ẩn đáp án",
+      "answerTitle": "Đáp án gợi ý",
+      "resumeTitle": "Tiếp tục từ chỗ đang đọc ({percent}%)",
+      "resumeAction": "Tiếp tục",
+      "restartAction": "Đọc từ đầu"
+    }
   }
 }
