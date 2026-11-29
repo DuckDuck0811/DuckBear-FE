@@ -514,6 +514,7 @@
                   </p>
                   <h3
                     v-else-if="block.type === 'subheading'"
+                    :id="block.id"
                     class="lesson-subheading"
                   >
                     {{ block.content }}
@@ -768,7 +769,10 @@
                     <a
                       :href="`#${item.id}`"
                       class="toc-link"
-                      :class="{ 'toc-link--active': activeSectionId === item.id }"
+                      :class="{
+                        'toc-link--active': activeSectionId === item.id,
+                        'toc-link--sub': item.level === 2,
+                      }"
                       @click.prevent="scrollToSection(item.id)"
                     >
                       {{ item.title }}
@@ -794,6 +798,7 @@
               rounded="lg"
               :active="activeSectionId === item.id"
               color="primary"
+              :class="{ 'pl-7': item.level === 2 }"
               @click="scrollToSection(item.id); showMobileToc = false"
             >
               <v-list-item-title class="font-weight-medium">{{ item.title }}</v-list-item-title>
@@ -1025,6 +1030,7 @@ import {
   getTtsLangForSubject,
   findTtsVoice,
 } from "../../utils/lessonParsing";
+import { VOCAB_CONFIG } from "../../config/lessonParsing.config";
 import AppHeader from "../../components/shared/AppHeader.vue";
 import TeacherSidebar from "../../components/shared/TeacherSidebar.vue";
 import StudentSidebar from "../../components/shared/StudentSidebar.vue";
@@ -1299,21 +1305,29 @@ const parsedSections = computed(() => {
     let questionBody = body;
     let answerBlocks = null;
 
-    if (type === "vocab" && body) {
-      const parsedVocab = parseVocabulary(body);
-      if (parsedVocab.cards.length >= 3) {
-        vocabCards = parsedVocab.cards;
-      }
-    } else if (type === "practice" && body) {
-      const split = splitPracticeAnswerText(body);
+    if (questionBody) {
+      const split = splitPracticeAnswerText(questionBody);
       if (split.answerText) {
         questionBody = split.questionText;
         answerBlocks = parseContentBlocks(split.answerText);
       }
+      const parsedVocab = parseVocabulary(questionBody);
+      if (parsedVocab.cards.length >= VOCAB_CONFIG.minCardsForCardView) {
+        vocabCards = parsedVocab.cards;
+      }
+    }
+
+    const sectionId = `section-${i}`;
+    const blocks = questionBody ? parseContentBlocks(questionBody) : [];
+    let subIdx = 0;
+    for (const b of blocks) {
+      if (b.type === "subheading") {
+        b.id = `${sectionId}-sub-${subIdx++}`;
+      }
     }
 
     sections.push({
-      id: `section-${i}`,
+      id: sectionId,
       type,
       title,
       icon,
@@ -1321,16 +1335,25 @@ const parsedSections = computed(() => {
       tag,
       vocabCards,
       answerBlocks,
-      paragraphs: questionBody ? parseContentBlocks(questionBody) : [],
+      paragraphs: blocks,
     });
   }
 
   return sections;
 });
 
-const tocItems = computed(() =>
-  parsedSections.value.map((s) => ({ id: s.id, title: s.title })),
-);
+const tocItems = computed(() => {
+  const items = [];
+  for (const s of parsedSections.value) {
+    items.push({ id: s.id, title: s.title, level: 1 });
+    for (const b of s.paragraphs || []) {
+      if (b.type === "subheading" && b.id) {
+        items.push({ id: b.id, title: b.content, level: 2 });
+      }
+    }
+  }
+  return items;
+});
 
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -2315,6 +2338,11 @@ onBeforeUnmount(() => {
   background: rgba(var(--v-theme-primary), 0.1);
   color: rgb(var(--v-theme-primary));
   font-weight: 700;
+}
+.toc-link--sub {
+  padding-left: 22px;
+  font-size: 0.8rem;
+  opacity: 0.9;
 }
 
 /* ── Vocabulary flip cards ── */
