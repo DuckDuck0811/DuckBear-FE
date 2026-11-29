@@ -9,11 +9,19 @@
         @next="schedule.movePeriod(1)"
         @today="schedule.goToToday"
       />
-      <StudentScheduleClassFilter
-        :classes="schedule.classOptions.value"
-        :selected-class-id="schedule.selectedClassId.value"
-        @update:selected-class-id="schedule.selectedClassId.value = $event"
-      />
+      <div class="d-flex flex-column ga-2 mb-2">
+        <StudentScheduleClassFilter
+          :classes="schedule.classOptions.value"
+          :selected-class-id="schedule.selectedClassId.value"
+          @update:selected-class-id="schedule.selectedClassId.value = $event"
+        />
+        <FilterChips
+          :model-value="schedule.selectedType.value"
+          :items="typeFilterOptions"
+          :title="t('schedule.filterTypeLabel')"
+          @change="schedule.selectedType.value = $event"
+        />
+      </div>
       <StudentScheduleLegend />
 
       <v-alert
@@ -66,12 +74,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { api } from "../../services/api";
-import { useStudentSchedule } from "../../composables/useStudentSchedule";
+import { getLocalDateKey, useStudentSchedule } from "../../composables/useStudentSchedule";
 import StudentDashboardLayout from "../../layouts/StudentDashboardLayout.vue";
+import FilterChips from "../../components/shared/FilterChips.vue";
 import StudentScheduleToolbar from "../../components/schedule/StudentScheduleToolbar.vue";
 import StudentScheduleClassFilter from "../../components/schedule/StudentScheduleClassFilter.vue";
 import StudentScheduleLegend from "../../components/schedule/StudentScheduleLegend.vue";
@@ -83,6 +92,8 @@ const { t, locale } = useI18n();
 const router = useRouter();
 const assignments = ref([]);
 const manualAssignments = ref([]);
+const calendarEvents = ref([]);
+const activityDays = ref([]);
 const classes = ref([]);
 const loading = ref(true);
 const errorMessage = ref("");
@@ -90,7 +101,16 @@ const schedule = useStudentSchedule({
   assignments,
   manualAssignments,
   classes,
+  calendarEvents,
+  activityDays,
 });
+
+const typeFilterOptions = computed(() => [
+  { label: t("schedule.filterAll"), value: "ALL" },
+  { label: t("schedule.filterAssignments"), value: "ASSIGNMENT" },
+  { label: t("schedule.filterNotebook"), value: "NOTEBOOK_REVIEW" },
+  { label: t("schedule.filterLessons"), value: "LESSON_SCHEDULE" },
+]);
 
 const rangeLabel = computed(() => {
   if (schedule.viewMode.value === "month") {
@@ -113,17 +133,25 @@ const rangeLabel = computed(() => {
   });
 });
 
+function getMonthBounds(anchor) {
+  const y = anchor.getFullYear();
+  const m = anchor.getMonth();
+  const from = getLocalDateKey(new Date(y, m, 1));
+  const to = getLocalDateKey(new Date(y, m + 1, 0));
+  return { from, to };
+}
+
 async function loadSchedule() {
   loading.value = true;
   errorMessage.value = "";
   try {
-    const [quizResult, manualResult, classResult] = await Promise.all([
-      api("/assignments/mine"),
-      api("/classes/manual-assignments/mine"),
+    const { from, to } = getMonthBounds(schedule.anchorDate.value);
+    const [calResult, classResult] = await Promise.all([
+      api(`/schedule/student-calendar?from=${from}&to=${to}`),
       api("/classes/mine"),
     ]);
-    assignments.value = Array.isArray(quizResult) ? quizResult : [];
-    manualAssignments.value = Array.isArray(manualResult) ? manualResult : [];
+    calendarEvents.value = Array.isArray(calResult?.events) ? calResult.events : [];
+    activityDays.value = Array.isArray(calResult?.activityDays) ? calResult.activityDays : [];
     classes.value = classResult?.classes || [];
   } catch (error) {
     errorMessage.value = error?.message || t("schedule.loadError");
@@ -132,7 +160,17 @@ async function loadSchedule() {
   }
 }
 
+watch(
+  () => `${schedule.anchorDate.value.getFullYear()}-${schedule.anchorDate.value.getMonth()}`,
+  () => {
+    loadSchedule();
+  },
+);
+
 function openEvent(event) {
+  if (event?.route) {
+    return router.push(event.route);
+  }
   if (event.type === "manual") {
     const classId = event.classId || event.class?.id;
     if (classId) {

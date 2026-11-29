@@ -3,7 +3,8 @@
     type="button"
     class="student-schedule-event"
     :class="[
-      `student-schedule-event--${event.status || 'upcoming'}`,
+      `student-schedule-event--${event.status || 'pending'}`,
+      `student-schedule-event--type-${event.type || 'ONLINE_ASSIGNMENT'}`,
       { 'student-schedule-event--compact': compact },
     ]"
     :title="event.title"
@@ -16,13 +17,13 @@
     <span class="event-copy">
       <strong class="event-title">{{ event.title }}</strong>
       <span v-if="!compact" class="event-meta">
-        <span v-if="event.class?.name || event.className">{{
-          event.class?.name || event.className
+        <span v-if="event.meta?.className || event.class?.name || event.className">{{
+          event.meta?.className || event.class?.name || event.className
         }}</span>
-        <span v-if="event.lesson?.title">{{ event.lesson.title }}</span>
-        <span>{{ timeLabel }}</span>
+        <span v-if="event.meta?.subject">{{ event.meta.subject }}</span>
+        <span v-if="timeLabel">{{ timeLabel }}</span>
       </span>
-      <span v-else class="event-meta">{{ timeLabel }}</span>
+      <span v-else-if="timeLabel" class="event-meta">{{ timeLabel }}</span>
     </span>
     <v-icon
       v-if="!compact"
@@ -44,26 +45,38 @@ const props = defineProps({
 });
 const emit = defineEmits(["open"]);
 const { t, locale } = useI18n();
-const statusIcon = computed(
-  () =>
-    ({
-      submitted: "mdi-check-circle",
-      overdue: "mdi-alert-circle",
-      inProgress: "mdi-progress-clock",
-      upcoming: "mdi-clock-outline",
-    })[props.event.status] || "mdi-clock-outline",
-);
-const timeLabel = computed(() =>
-  new Intl.DateTimeFormat(locale.value === "vi" ? "vi-VN" : "en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(props.event.deadlineDate),
-);
+const statusIcon = computed(() => {
+  if (props.event.status === "overdue") return "mdi-alert-circle";
+  if (props.event.status === "submitted" || props.event.status === "done") {
+    return "mdi-check-circle";
+  }
+  return (
+    {
+      ONLINE_ASSIGNMENT: "mdi-file-document-edit-outline",
+      MANUAL_ASSIGNMENT: "mdi-clipboard-text-outline",
+      NOTEBOOK_REVIEW: "mdi-notebook-check-outline",
+      LESSON_SCHEDULE: "mdi-book-open-page-variant-outline",
+    }[props.event.type] || "mdi-clock-outline"
+  );
+});
+const timeLabel = computed(() => {
+  if (props.event.time) return props.event.time;
+  if (props.event.deadlineDate instanceof Date && !Number.isNaN(props.event.deadlineDate.getTime())) {
+    if (props.event.type === "NOTEBOOK_REVIEW" || props.event.type === "LESSON_SCHEDULE") {
+      return "";
+    }
+    return new Intl.DateTimeFormat(locale.value === "vi" ? "vi-VN" : "en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(props.event.deadlineDate);
+  }
+  return "";
+});
 const eventAriaLabel = computed(() =>
   t("schedule.studentEventLabel", {
     title: props.event.title,
-    status: t(`schedule.${props.event.status || "upcoming"}`),
-    time: timeLabel.value,
+    status: t(`schedule.${props.event.status || "pending"}`),
+    time: timeLabel.value || props.event.date || "",
   }),
 );
 </script>
@@ -92,11 +105,30 @@ const eventAriaLabel = computed(() =>
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
 }
-.student-schedule-event--submitted {
+.student-schedule-event--type-MANUAL_ASSIGNMENT {
+  border-left-color: #7c3aed;
+}
+.student-schedule-event--type-MANUAL_ASSIGNMENT .event-status-icon {
+  color: #7c3aed;
+}
+.student-schedule-event--type-NOTEBOOK_REVIEW {
+  border-left-color: #16a34a;
+}
+.student-schedule-event--type-NOTEBOOK_REVIEW .event-status-icon {
+  color: #16a34a;
+}
+.student-schedule-event--type-LESSON_SCHEDULE {
+  border-left-color: #0d9488;
+}
+.student-schedule-event--type-LESSON_SCHEDULE .event-status-icon {
+  color: #0d9488;
+}
+.student-schedule-event--submitted,
+.student-schedule-event--done {
   border-left-color: rgb(var(--v-theme-success));
 }
 .student-schedule-event--overdue {
-  border-left-color: rgb(var(--v-theme-error));
+  border-left-color: rgb(var(--v-theme-error)) !important;
 }
 .student-schedule-event--inProgress {
   border-left-color: rgb(var(--v-theme-warning));
@@ -105,11 +137,12 @@ const eventAriaLabel = computed(() =>
   flex: 0 0 auto;
   color: rgb(var(--v-theme-primary));
 }
-.student-schedule-event--submitted .event-status-icon {
+.student-schedule-event--submitted .event-status-icon,
+.student-schedule-event--done .event-status-icon {
   color: rgb(var(--v-theme-success));
 }
 .student-schedule-event--overdue .event-status-icon {
-  color: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-error)) !important;
 }
 .student-schedule-event--inProgress .event-status-icon {
   color: rgb(var(--v-theme-warning));

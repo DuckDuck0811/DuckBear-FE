@@ -31,7 +31,13 @@
             @open="emit('open-event', $event)"
           />
         </div>
-        <p v-else class="day-no-events">{{ t("schedule.noDayEvents") }}</p>
+        <p v-else class="day-no-events">{{ t("schedule.noDayEventsFree") }}</p>
+        <p
+          v-if="day.activity && (day.activity.xp > 0 || day.activity.lessonsCompleted > 0)"
+          class="text-caption text-success font-weight-medium mt-2 mb-0"
+        >
+          {{ t("schedule.activitySummary", { xp: day.activity.xp, lessons: day.activity.lessonsCompleted }) }}
+        </p>
       </section>
     </template>
     <v-card
