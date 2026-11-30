@@ -1246,7 +1246,9 @@
     "joinRequest": "{studentName} requested to join {className}.",
     "viewAssignment": "View assignment",
     "viewRequest": "View request",
-    "close": "Close"
+    "close": "Close",
+    "typeReviewDue": "Review reminder",
+    "typeStreakRisk": "Streak at risk"
   },
   "playModes": {
     "comingSoon": "Coming soon (uses classic)",
