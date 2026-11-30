@@ -24,13 +24,13 @@
           <v-icon :icon="item.icon" size="20" />
           <span>{{ t(item.label) }}</span>
           <v-chip
-            v-if="item.badge && notebookStore.summary.dueToday > 0"
+            v-if="item.badgeSource && badgeCount(item) > 0"
             size="x-small"
             color="warning"
             variant="flat"
             class="ml-auto font-weight-bold"
           >
-            {{ notebookStore.summary.dueToday }}
+            {{ badgeCount(item) }}
           </v-chip>
         </RouterLink>
         <button
@@ -63,16 +63,19 @@ import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAuthStore } from "../../stores/auth";
 import { useNotebookStore } from "../../stores/notebook";
+import { useFlashcardStore } from "../../stores/flashcards";
 
 const route = useRoute();
 const authStore = useAuthStore();
 const notebookStore = useNotebookStore();
+const flashcardStore = useFlashcardStore();
 const { mobile } = useDisplay({ mobileBreakpoint: "md" });
 const { t } = useI18n();
 const drawerOpen = ref(false);
 const isStudent = computed(() => authStore.user?.role === "STUDENT");
 if (isStudent.value) {
   notebookStore.loadSummary();
+  flashcardStore.loadStats();
 }
 const items = [
   {
@@ -104,7 +107,18 @@ const items = [
     icon: "mdi-notebook-edit-outline",
     to: "/student/notebook",
     match: ["student-notebook", "student-notebook-review"],
-    badge: true,
+    badgeSource: "notebook",
+  },
+  {
+    label: "flashcards.sidebarTitle",
+    icon: "mdi-cards-outline",
+    to: "/student/flashcards",
+    match: [
+      "student-flashcards",
+      "student-flashcard-deck",
+      "student-flashcard-review",
+    ],
+    badgeSource: "flashcard",
   },
   {
     label: "gamification.sidebarLeaderboard",
@@ -149,6 +163,16 @@ const items = [
     match: ["profile"],
   },
 ];
+
+function badgeCount(item) {
+  if (item.badgeSource === "notebook") {
+    return notebookStore.summary.dueToday;
+  }
+  if (item.badgeSource === "flashcard") {
+    return flashcardStore.stats.dueToday;
+  }
+  return 0;
+}
 
 function isActive(item) {
   if (item.match?.includes(route.name)) return true;

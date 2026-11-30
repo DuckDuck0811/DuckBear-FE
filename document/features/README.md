@@ -12,6 +12,7 @@ Tài liệu này mô tả các chức năng từ góc nhìn người dùng và g
 | Lịch học | Student, Teacher | Có lịch student/teacher | [05-schedule.md](05-schedule.md) |
 | Nhắc nhở | Student, Teacher, Admin | Có notification UI; một số nhắc phụ thuộc BE/scheduler | [06-reminders.md](06-reminders.md) |
 | Chatbot | Student, Teacher | Có widget toàn ứng dụng | [07-chatbot.md](07-chatbot.md) |
-| Roadmap | — | Chưa thấy UI cho các hạng mục liệt kê | [99-roadmap.md](99-roadmap.md) |
+| Flashcards | Student | Có route tạo deck và review | [08-flashcards.md](08-flashcards.md) |
+| Roadmap | — | Một số hạng mục khác chưa có UI | [99-roadmap.md](99-roadmap.md) |
 
 Trạng thái chỉ phản ánh code giao diện được tìm thấy; không khẳng định môi trường production đang kết nối thành công.

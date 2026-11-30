@@ -9,6 +9,7 @@
 | `studentDashboard` | Lớp, yêu cầu tham gia, trạng thái tải/lỗi. | `load`; getter `pendingRequests`. Response được kiểm tra bởi `schemas/studentDashboard.schema.js`. |
 | `assistant` | Overview, coach, trạng thái tải và lỗi riêng cho từng thao tác. | `loadOverview`, `loadCoach`, `triggerRefresh`. |
 | `gamification` | Dữ liệu người dùng, trạng thái tải/lỗi, hàng đợi toast. | `loadMe`, `pushToast`, `shiftToast`, `notifyXp`. |
+| `flashcards` | Stats và danh sách deck; state cards/session chủ yếu do view nắm. | `loadStats`, `loadDecks`, `createDeck`, `updateDeck`, `deleteDeck`, `createFromLesson`. |
 | `notebook` | Thống kê notebook và trạng thái tải/đã tải. | `loadSummary`. |
 | `notifications` | Thông báo theo chủ sở hữu hiện tại. | `setOwner`, `add`, `refresh`, `dismiss`, `markAllRead`, `persist`; getter `count`. |
 | `practice` | Gợi ý, phiên gần đây/hiện tại, đáp án, kết quả và trạng thái xử lý. | `loadSuggestions`, `loadSessions`, `startSession`, `submitAnswer`, `finish`, `reportQuestion`, `resetSession`. |
@@ -24,6 +25,7 @@ Store `auth` là nơi router, header và các màn hình dùng để đọc thô
 | `services/api.js` | Gọi API HTTP qua `fetch`, dùng các helper method có sẵn; đây cũng là client chính được nhiều view/component gọi trực tiếp. |
 | `services/assistant.js` | Đọc overview/coach hoặc yêu cầu làm mới coach. |
 | `services/gamification.js` | Đọc hồ sơ, leaderboard và cập nhật cấu hình leaderboard. |
+| `services/flashcards.js` | Gọi API deck/card/session/review; dùng từ store và các view flashcard. |
 | `services/notebook.js` | Đọc notebook, thống kê, phiên ôn tập; tạo, trả lời và kết thúc notebook practice. |
 | `services/practice.js` | Gợi ý luyện tập và thao tác với practice session. |
 | `services/studentDashboard.service.js` | Tải dashboard lớp học sinh và parse response bằng schema. |
