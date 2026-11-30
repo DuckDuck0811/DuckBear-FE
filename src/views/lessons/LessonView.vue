@@ -245,6 +245,23 @@
                   <v-icon start icon="mdi-help-circle-outline" size="14" />
                   {{ questionCount }} câu hỏi luyện tập
                 </v-chip>
+
+                <!-- Nút tạo bộ thẻ từ bài học (chỉ STUDENT & khi có >= 3 mục từ vựng) -->
+                <v-btn
+                  v-if="
+                    authStore.isStudent &&
+                    extractedFlashcards.length >= VOCAB_CONFIG.minCardsForCardView
+                  "
+                  color="primary"
+                  variant="tonal"
+                  rounded="pill"
+                  size="small"
+                  prepend-icon="mdi-cards-outline"
+                  class="font-weight-bold text-none px-3"
+                  @click="openFlashcardModal"
+                >
+                  {{ t("flashcards.createFromLessonBtn") }}
+                </v-btn>
               </div>
 
               <!-- Nhóm công cụ bên phải: Cỡ chữ & Đánh dấu hoàn thành -->
@@ -1008,11 +1025,137 @@
           <span class="font-weight-bold">{{ snackbar.message }}</span>
         </div>
         <template #actions>
+          <v-btn
+            v-if="snackbar.actionRoute"
+            variant="text"
+            size="small"
+            class="font-weight-bold"
+            @click="
+              router.push(snackbar.actionRoute);
+              snackbar.show = false;
+            "
+          >
+            {{ snackbar.actionLabel }}
+          </v-btn>
           <v-btn variant="text" size="small" @click="snackbar.show = false">{{
             t("lesson.close")
           }}</v-btn>
         </template>
       </v-snackbar>
+
+      <!-- Dialog xem trước & lưu Flashcard từ bài học -->
+      <v-dialog v-model="showFlashcardModal" max-width="680" scrollable>
+        <v-card class="rounded-xl pa-5">
+          <div class="mb-3">
+            <h3 class="text-h6 font-weight-bold text-primary">
+              {{ t("flashcards.fromLessonTitle") }}
+            </h3>
+            <p class="text-body-2 text-secondary mb-0">
+              {{ t("flashcards.fromLessonSubtitle") }}
+            </p>
+          </div>
+
+          <v-text-field
+            v-model="flashcardDeckTitle"
+            :label="t('flashcards.deckTitleLabel')"
+            variant="outlined"
+            density="comfortable"
+            maxlength="120"
+            class="mb-3"
+          />
+
+          <div class="text-caption font-weight-bold text-primary mb-2">
+            {{
+              t("flashcards.fromLessonCount", {
+                selected: selectedFlashcardCount,
+                total: flashcardDrafts.length,
+              })
+            }}
+          </div>
+
+          <div style="max-height: 360px; overflow-y: auto" class="pr-1">
+            <v-card
+              v-for="(item, idx) in flashcardDrafts"
+              :key="idx"
+              variant="outlined"
+              class="rounded-lg pa-3 mb-2"
+            >
+              <div class="d-flex align-start ga-2">
+                <v-checkbox
+                  v-model="item.selected"
+                  density="compact"
+                  hide-details
+                  color="primary"
+                />
+                <div class="flex-grow-1">
+                  <v-row dense>
+                    <v-col cols="12" sm="6">
+                      <v-text-field
+                        v-model="item.front"
+                        :label="t('flashcards.frontLabel')"
+                        variant="outlined"
+                        density="compact"
+                        maxlength="500"
+                        hide-details
+                      />
+                    </v-col>
+                    <v-col cols="12" sm="6">
+                      <v-text-field
+                        v-model="item.back"
+                        :label="t('flashcards.backLabel')"
+                        variant="outlined"
+                        density="compact"
+                        maxlength="500"
+                        hide-details
+                      />
+                    </v-col>
+                    <v-col cols="12" class="mt-1">
+                      <v-text-field
+                        v-model="item.example"
+                        :label="t('flashcards.exampleLabel')"
+                        variant="outlined"
+                        density="compact"
+                        maxlength="300"
+                        hide-details
+                      />
+                    </v-col>
+                  </v-row>
+                </div>
+              </div>
+            </v-card>
+          </div>
+
+          <v-alert
+            v-if="flashcardModalError"
+            type="error"
+            variant="tonal"
+            class="mt-3"
+          >
+            {{ flashcardModalError }}
+          </v-alert>
+
+          <div class="d-flex justify-end ga-2 mt-4">
+            <v-btn
+              variant="text"
+              class="text-none"
+              @click="showFlashcardModal = false"
+            >
+              {{ t("flashcards.cancel") }}
+            </v-btn>
+            <v-btn
+              color="primary"
+              variant="flat"
+              rounded="pill"
+              class="font-weight-bold text-none px-5"
+              :loading="savingFlashcards"
+              :disabled="selectedFlashcardCount === 0"
+              @click="saveFlashcardsFromLesson"
+            >
+              {{ t("flashcards.fromLessonSave") }}
+            </v-btn>
+          </div>
+        </v-card>
+      </v-dialog>
     </v-main>
   </v-layout>
 </template>
@@ -1024,6 +1167,8 @@ import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
 import { useGamificationStore } from "../../stores/gamification";
+import { useFlashcardStore } from "../../stores/flashcards";
+import { extractFlashcardsFromLessonSections } from "../../utils/flashcardParsing";
 import {
   parseVocabulary,
   splitPracticeAnswerText,
@@ -1041,6 +1186,7 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const gamificationStore = useGamificationStore();
+const flashcardStore = useFlashcardStore();
 const { t } = useI18n();
 
 const lessonId = computed(() => route.params.id);
@@ -1341,6 +1487,68 @@ const parsedSections = computed(() => {
 
   return sections;
 });
+
+const extractedFlashcards = computed(() =>
+  extractFlashcardsFromLessonSections(parsedSections.value),
+);
+
+const showFlashcardModal = ref(false);
+const flashcardDeckTitle = ref("");
+const flashcardDrafts = ref([]);
+const savingFlashcards = ref(false);
+const flashcardModalError = ref("");
+
+const selectedFlashcardCount = computed(
+  () =>
+    flashcardDrafts.value.filter(
+      (c) => c.selected && c.front.trim() && c.back.trim(),
+    ).length,
+);
+
+function openFlashcardModal() {
+  flashcardDeckTitle.value = lesson.value?.title || "";
+  flashcardModalError.value = "";
+  flashcardDrafts.value = extractedFlashcards.value.map((c) => ({
+    ...c,
+    selected: true,
+  }));
+  showFlashcardModal.value = true;
+}
+
+async function saveFlashcardsFromLesson() {
+  const cards = flashcardDrafts.value
+    .filter((c) => c.selected && c.front.trim() && c.back.trim())
+    .slice(0, 100)
+    .map((c) => ({
+      front: c.front.trim(),
+      back: c.back.trim(),
+      example: c.example.trim(),
+    }));
+  if (!cards.length) return;
+
+  savingFlashcards.value = true;
+  flashcardModalError.value = "";
+  try {
+    const created = await flashcardStore.createFromLesson({
+      lessonId: Number(lessonId.value),
+      title: flashcardDeckTitle.value.trim() || undefined,
+      cards,
+    });
+    showFlashcardModal.value = false;
+    snackbar.value = {
+      show: true,
+      message: t("flashcards.fromLessonSuccess"),
+      color: "primary",
+      actionLabel: t("flashcards.fromLessonOpenDeck"),
+      actionRoute: `/student/flashcards/decks/${created.id}`,
+    };
+  } catch (err) {
+    flashcardModalError.value =
+      err?.message || t("flashcards.fromLessonEmpty");
+  } finally {
+    savingFlashcards.value = false;
+  }
+}
 
 const tocItems = computed(() => {
   const items = [];

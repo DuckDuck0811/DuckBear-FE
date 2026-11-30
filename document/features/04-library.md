@@ -20,6 +20,7 @@ Có danh sách sách, lọc môn/lớp, tìm tên bài, xem chương/bài, reade
 - Route: `/`, `/books/:id`, `/lessons/:id`.
 - View/component: `BooksView.vue`, `BookDetailView.vue`, `LessonView.vue`, `BookCard.vue`, `LessonQuickQuizDialog.vue`.
 - Reader hiển thị TOC, block nội dung, tiến độ cuộn và prompt đọc tiếp.
+- Lesson reader có thể trích thẻ từ vựng/khái niệm theo cấu trúc bài, cho phép Student xem trước và tạo flashcard deck.
 
 ## Quy tắc và trạng thái UI
 
@@ -40,7 +41,7 @@ Quyền truy cập sách, model progress, quiz session và giới hạn: [tài l
 
 ## Việc còn treo và hạn chế đã biết
 
-- Full-text search, ghi chú/highlight và flashcard study mode chưa thấy trong FE.
+- Full-text search và ghi chú/highlight chưa thấy trong FE. Flashcard có route/review riêng; LessonView cũng có thể tạo deck từ nội dung bài.
 - Request keepalive lưu vị trí đọc khi đóng trang có thể thiếu token do đọc key localStorage khác với auth store.
 - Trải nghiệm phụ thuộc quyền backend và dữ liệu học liệu; E2E UI đầy đủ: **Chưa xác minh**.
 

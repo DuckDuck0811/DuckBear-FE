@@ -62,6 +62,24 @@ const routes = [
     meta: { roles: ["STUDENT"] },
   },
   {
+    path: "/student/flashcards",
+    name: "student-flashcards",
+    component: () => import("../views/student/FlashcardsView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
+    path: "/student/flashcards/decks/:id",
+    name: "student-flashcard-deck",
+    component: () => import("../views/student/FlashcardDeckView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
+    path: "/student/flashcards/decks/:id/review",
+    name: "student-flashcard-review",
+    component: () => import("../views/student/FlashcardReviewView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
     path: "/student/leaderboard",
     name: "student-leaderboard",
     component: () => import("../views/student/LeaderboardView.vue"),

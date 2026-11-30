@@ -17,6 +17,9 @@
 | `/student/notebook` | `student/NotebookView.vue` | `STUDENT` | Global guard + role |
 | `/student/notebook/review` | `student/NotebookReviewView.vue` | `STUDENT` | Global guard + role |
 | `/student/notebook/practice/:sessionId` | `student/NotebookPracticeView.vue` | `STUDENT` | Global guard + role |
+| `/student/flashcards` | `student/FlashcardsView.vue` | `STUDENT` | Global guard + role |
+| `/student/flashcards/decks/:id` | `student/FlashcardDeckView.vue` | `STUDENT` | Global guard + role |
+| `/student/flashcards/decks/:id/review` | `student/FlashcardReviewView.vue` | `STUDENT` | Global guard + role |
 | `/student/leaderboard` | `student/LeaderboardView.vue` | `STUDENT` | Global guard + role |
 | `/student/assistant` | `student/AssistantView.vue` | `STUDENT` | Global guard + role |
 | `/student/practice` | `student/PracticeSelectView.vue` | `STUDENT` | Global guard + role |

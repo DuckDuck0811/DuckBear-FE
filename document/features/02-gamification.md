@@ -14,6 +14,8 @@ Có hiển thị gamification trong dashboard, toast XP, hộp huy hiệu và le
 2. Xem level, streak, XP và badge ở dashboard.
 3. Mở leaderboard, chọn lớp và tùy chỉnh tên ẩn danh.
 
+Ôn flashcard cũng có thể nhận XP; FE hiển thị giá trị `xpAwarded` trả về từ BE, không tự tính điểm.
+
 ## Giao diện
 
 - Route: `/student`, `/student/leaderboard`.
@@ -28,6 +30,7 @@ Có hiển thị gamification trong dashboard, toast XP, hộp huy hiệu và le
 ## API liên quan
 
 Endpoint, nguồn XP, cap, level và bảng dữ liệu: [tài liệu BE: Gamification](https://github.com/DuckDuck0811/DuckBear---BE/blob/main/document/features/02-gamification.md).
+Luồng tạo/review deck và route flashcards: [tài liệu FE: Flashcards](08-flashcards.md).
 
 ## Cách test tay
 
