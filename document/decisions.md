@@ -38,3 +38,4 @@ Các lựa chọn dưới đây được suy ra từ implementation hiện có; 
 - Có media query `prefers-reduced-motion` trong stylesheet toàn cục; chưa có kiểm thử accessibility chuyên biệt được phát hiện trong test suite.
 - Unit test tập trung ở một số helper/store/composable và một kiểm tra style/layout; chưa thấy test chuyên biệt cho router, auth/API client hay Socket.IO. Playwright hiện tập trung vào notebook/dashboard và phụ thuộc backend/database.
 - Locale thiếu key được cảnh báo trong development, nhưng không thấy test tự động đảm bảo `vi.json` và `en.json` có cùng tập key.
+- Quyết định xuyên FE/BE: [docs/decisions.md](../../../docs/decisions.md).
