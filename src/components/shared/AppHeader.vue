@@ -77,8 +77,8 @@
             <v-list-item
               v-for="item in notifications.items"
               :key="item.id"
-              :prepend-icon="item.icon || 'mdi-bell-outline'"
-              :title="item.title"
+              :prepend-icon="notificationIcon(item)"
+              :title="notificationTitle(item)"
               :subtitle="item.message"
               class="notification-item"
               @click="openNotification(item)"
@@ -286,6 +286,28 @@ function handleLogout() {
     return;
   authStore.logout();
   router.push("/login");
+}
+
+const NOTIFICATION_TYPE_META = {
+  REVIEW_DUE: {
+    icon: "mdi-notebook-check-outline",
+    titleKey: "notifications.typeReviewDue",
+  },
+  STREAK_RISK: {
+    icon: "mdi-fire",
+    titleKey: "notifications.typeStreakRisk",
+  },
+};
+
+function notificationIcon(item) {
+  return (
+    NOTIFICATION_TYPE_META[item?.type]?.icon || item?.icon || "mdi-bell-outline"
+  );
+}
+
+function notificationTitle(item) {
+  const titleKey = NOTIFICATION_TYPE_META[item?.type]?.titleKey;
+  return titleKey ? t(titleKey) : item?.title;
 }
 
 function openNotification(item) {

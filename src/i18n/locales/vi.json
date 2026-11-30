@@ -1241,7 +1241,9 @@
     "joinRequest": "{studentName} vừa xin tham gia lớp {className}.",
     "viewAssignment": "Xem bài",
     "viewRequest": "Xem yêu cầu",
-    "close": "Đóng"
+    "close": "Đóng",
+    "typeReviewDue": "Nhắc ôn tập",
+    "typeStreakRisk": "Chuỗi học sắp đứt"
   },
   "playModes": {
     "comingSoon": "Sắp có (tạm dùng classic)",
