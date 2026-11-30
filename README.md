@@ -1,6 +1,6 @@
 # DuckBear Frontend
 
-Vue 3 web app for DuckBear Classroom. The NestJS API and PostgreSQL database live in the sibling `BE` directory.
+Vue 3 web app for DuckBear Classroom. The NestJS API and PostgreSQL database live in the private [backend repository](https://github.com/DuckDuck0811/DuckBear---BE).
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Vue 3 web app for DuckBear Classroom. The NestJS API and PostgreSQL database liv
 
 ## Run locally
 
-Start the backend using [`BE/README.md`](../../BE/README.md), then open a second terminal in `FE/FE`:
+Start the backend using the [backend repository README](https://github.com/DuckDuck0811/DuckBear---BE), then open a second terminal in `FE/FE`:
 
 ```sh
 npm ci
@@ -37,6 +37,10 @@ Run from `FE/FE`:
 | `npm run preview` | Preview the production build locally |
 | `npm test` | Run the Node.js test suite |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
+
+## Documentation
+
+See the [frontend documentation index](./document/README.md) for architecture, routing and access, state and data, i18n and UI, testing, deployment, and technical decisions.
 
 ## Routes
 
