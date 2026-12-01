@@ -281,6 +281,8 @@ const currentStep = ref(1);
 const passwordFormRef = ref(null);
 const otpInputRef = ref(null);
 const otpCode = ref("");
+const resetToken = ref("");
+const verifiedOtp = ref("");
 const newPassword = ref("");
 const confirmPassword = ref("");
 const isSubmitting = ref(false);
@@ -387,16 +389,26 @@ function triggerShake() {
 async function handleVerifyOtp() {
   if (isOtpSubmitDisabled.value) return;
 
+  if (resetToken.value && otpCode.value === verifiedOtp.value) {
+    currentStep.value = 2;
+    return;
+  }
+
   isSubmitting.value = true;
   errorMessage.value = "";
 
   try {
     if (auth?.verifyResetOtp) {
       // Gọi API xác thực OTP từ BE (/auth/password/verify-otp)
-      await auth.verifyResetOtp({
+      const result = await auth.verifyResetOtp({
         email: displayEmail.value,
         otp: otpCode.value,
       });
+      if (!result.resetToken) {
+        throw new Error("Không thể tiếp tục đặt lại mật khẩu. Vui lòng xác minh mã OTP lại.");
+      }
+      resetToken.value = result.resetToken;
+      verifiedOtp.value = otpCode.value;
     } else {
       // Mock fallback: OTP '000000' coi như sai, còn lại coi như đúng
       await new Promise((resolve, reject) => {
@@ -435,9 +447,12 @@ async function handleResetPassword() {
     if (typeof props.onVerify === "function") {
       await props.onVerify(otpCode.value, newPassword.value);
     } else if (auth?.resetPassword) {
+      if (!resetToken.value) {
+        throw new Error("Vui lòng xác minh mã OTP trước khi đổi mật khẩu.");
+      }
       await auth.resetPassword({
         email: displayEmail.value,
-        otp: otpCode.value,
+        resetToken: resetToken.value,
         newPassword: newPassword.value,
       });
     } else {
@@ -479,6 +494,8 @@ async function handleResend() {
     }
 
     countdown.triggerResend();
+    resetToken.value = "";
+    verifiedOtp.value = "";
     emit("resend");
     otpInputRef.value?.clear();
   } catch (err) {
