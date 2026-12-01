@@ -411,13 +411,14 @@ async function changePassword() {
   }
   savingPassword.value = true;
   try {
-    await api("/auth/password", {
+    const tokens = await api("/auth/password", {
       method: "PATCH",
       body: {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       },
     });
+    authStore.setSessionTokens(tokens);
     passwordForm.currentPassword = "";
     passwordForm.newPassword = "";
     passwordForm.confirmPassword = "";

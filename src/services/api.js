@@ -1,6 +1,54 @@
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
+let refreshInFlight = null;
+
+async function rotateRefreshToken(failedAccessToken) {
+  if (!refreshInFlight) {
+    const rotate = async () => {
+      const currentAccessToken = localStorage.getItem("accessToken");
+      if (currentAccessToken && currentAccessToken !== failedAccessToken) {
+        window.dispatchEvent(
+          new CustomEvent("auth:token-refreshed", {
+            detail: {
+              accessToken: currentAccessToken,
+              refreshToken: localStorage.getItem("refreshToken"),
+            },
+          }),
+        );
+        return currentAccessToken;
+      }
+      const refreshToken = localStorage.getItem("refreshToken");
+      if (!refreshToken) return null;
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken }),
+        });
+        if (response.status === 401) return null;
+        if (!response.ok) throw new Error("Unable to refresh session.");
+        const tokens = await response.json();
+        localStorage.setItem("accessToken", tokens.accessToken);
+        localStorage.setItem("refreshToken", tokens.refreshToken);
+        window.dispatchEvent(
+          new CustomEvent("auth:token-refreshed", { detail: tokens }),
+        );
+        return tokens.accessToken;
+      } catch {
+        throw new Error("Không thể làm mới phiên do mất kết nối.");
+      }
+    };
+    const lockedRotate = () =>
+      navigator.locks
+        ? navigator.locks.request("duckbear-auth-refresh", rotate)
+        : rotate();
+    refreshInFlight = lockedRotate().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
 /**
  * Hàm gọi API dùng native fetch
  * @param {string} path - Đường dẫn API (ví dụ: '/auth/login', '/books')
@@ -22,7 +70,9 @@ export async function api(
     path.includes("/auth/login") ||
     path.includes("/auth/register") ||
     path.includes("/auth/password/") ||
-    path.includes("/auth/google");
+    path.includes("/auth/google") ||
+    path.includes('/auth/refresh') ||
+    path.endsWith('/auth/logout');
   if (token && !isAuthEndpoint) {
     reqHeaders["Authorization"] = `Bearer ${token}`;
   }
@@ -42,8 +92,9 @@ export async function api(
     : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
   let response;
+  const send = () => fetch(url, options);
   try {
-    response = await fetch(url, options);
+    response = await send();
   } catch (err) {
     if (err?.name === "AbortError") throw err;
     throw new Error(
@@ -59,18 +110,25 @@ export async function api(
       );
     }
     if (!isAuthEndpoint) {
-      window.dispatchEvent(new Event("auth:session-expired"));
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("user");
-      if (window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      const newAccessToken = await rotateRefreshToken(token);
+      if (newAccessToken) {
+        reqHeaders.Authorization = `Bearer ${newAccessToken}`;
+        response = await send();
+      }
+      if (response.status === 401) {
+        window.dispatchEvent(new Event("auth:session-expired"));
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("user");
+        if (window.location.pathname !== "/login") window.location.href = "/login";
       }
     }
-    throw new Error(
-      "Sai email hoặc mật khẩu, hoặc phiên đăng nhập đã hết hạn.",
-    );
+    if (response.status === 401) {
+      throw new Error(
+        "Sai email hoặc mật khẩu, hoặc phiên đăng nhập đã hết hạn.",
+      );
+    }
   }
-
   // 403: Không đủ quyền
   if (response.status === 403) {
     const error = new Error("Bạn không có quyền thực hiện thao tác này");

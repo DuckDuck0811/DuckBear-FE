@@ -5,6 +5,7 @@ import { useQuestionBankStore } from "./questionBank";
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     token: localStorage.getItem("accessToken") || null,
+    refreshToken: localStorage.getItem("refreshToken") || null,
     user: (() => {
       try {
         const stored = localStorage.getItem("user");
@@ -27,6 +28,13 @@ export const useAuthStore = defineStore("auth", {
       localStorage.setItem("user", JSON.stringify(user));
     },
 
+    setSessionTokens({ accessToken, refreshToken }) {
+      this.token = accessToken;
+      this.refreshToken = refreshToken;
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+    },
+
     /**
      * Đăng nhập tài khoản
      * @param {{ email: string, password: string }} credentials
@@ -41,6 +49,8 @@ export const useAuthStore = defineStore("auth", {
       this.user = data.user;
 
       localStorage.setItem("accessToken", data.accessToken);
+      this.refreshToken = data.refreshToken;
+      localStorage.setItem("refreshToken", data.refreshToken);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       return data;
@@ -76,6 +86,8 @@ export const useAuthStore = defineStore("auth", {
       this.token = data.accessToken;
       this.user = data.user;
       localStorage.setItem("accessToken", data.accessToken);
+      this.refreshToken = data.refreshToken;
+      localStorage.setItem("refreshToken", data.refreshToken);
       localStorage.setItem("user", JSON.stringify(data.user));
       return data;
     },
@@ -105,11 +117,21 @@ export const useAuthStore = defineStore("auth", {
      * Đăng xuất tài khoản
      */
     logout() {
+      const refreshToken =
+        localStorage.getItem("refreshToken") || this.refreshToken;
       useQuestionBankStore().clearAllDrafts();
       this.token = null;
+      this.refreshToken = null;
       this.user = null;
       localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
+      if (refreshToken) {
+        void api("/auth/logout", {
+          method: "POST",
+          body: { refreshToken },
+        }).catch(() => {});
+      }
     },
   },
 });

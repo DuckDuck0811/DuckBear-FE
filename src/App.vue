@@ -34,7 +34,11 @@ const handleSessionExpired = () => {
   questionBankStore.clearAllDrafts();
   authStore.logout();
 };
+const handleTokenRefreshed = (event) => {
+  authStore.setSessionTokens(event.detail);
+};
 window.addEventListener("auth:session-expired", handleSessionExpired);
+window.addEventListener("auth:token-refreshed", handleTokenRefreshed);
 
 watch(
   () => [
@@ -110,6 +114,7 @@ watch(
 
 onBeforeUnmount(() => {
   window.removeEventListener("auth:session-expired", handleSessionExpired);
+  window.removeEventListener("auth:token-refreshed", handleTokenRefreshed);
   connectionVersion += 1;
   clearInterval(notificationRefreshTimer);
   classSocket?.disconnect();
