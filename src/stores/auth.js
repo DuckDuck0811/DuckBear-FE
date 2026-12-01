@@ -60,10 +60,10 @@ export const useAuthStore = defineStore("auth", {
       });
     },
 
-    async resetPassword({ email, otp, newPassword }) {
+    async resetPassword({ email, resetToken, newPassword }) {
       return await api("/auth/password/reset", {
         method: "POST",
-        body: { email, otp, newPassword },
+        body: { email, resetToken, newPassword },
       });
     },
 
