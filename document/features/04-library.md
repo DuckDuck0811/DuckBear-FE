@@ -21,10 +21,11 @@ Có danh sách sách, lọc môn/lớp, tìm tên bài, xem chương/bài, reade
 - View/component: `BooksView.vue`, `BookDetailView.vue`, `LessonView.vue`, `BookCard.vue`, `LessonQuickQuizDialog.vue`.
 - Reader hiển thị TOC, block nội dung, tiến độ cuộn và prompt đọc tiếp.
 - Lesson reader có thể trích thẻ từ vựng/khái niệm theo cấu trúc bài, cho phép Student xem trước và tạo flashcard deck.
+- Khi tạo deck từ bài học, môn mặc định là `Book.subject`; học sinh có thể chọn môn khác hoặc không chọn trước khi lưu.
 
 ## Quy tắc và trạng thái UI
 
-- Danh sách môn lấy từ API; tìm bài học hiện dựa theo tên bài, không phải toàn văn.
+- Danh sách môn chuẩn cho các form lấy từ `GET /books/base-subjects`; môn thực có trong các sách người học được xem lấy từ `GET /books/subjects`. Lọc sách và tìm bài giữ nguyên hành vi hiện tại; tìm bài dựa theo tên, không phải toàn văn.
 - Quick quiz chỉ xuất hiện khi API báo có quiz; trạng thái bài/đáp án lấy từ response.
 - Nội dung được render theo cấu trúc heading/block; không phụ thuộc tên riêng của từng bài.
 

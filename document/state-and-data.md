@@ -25,7 +25,8 @@ Store `auth` là nơi router, header và các màn hình dùng để đọc thô
 | `services/api.js` | Gọi API HTTP qua `fetch`, dùng các helper method có sẵn; đây cũng là client chính được nhiều view/component gọi trực tiếp. |
 | `services/assistant.js` | Đọc overview/coach hoặc yêu cầu làm mới coach. |
 | `services/gamification.js` | Đọc hồ sơ, leaderboard và cập nhật cấu hình leaderboard. |
-| `services/flashcards.js` | Gọi API deck/card/session/review; dùng từ store và các view flashcard. |
+| `services/flashcards.js` | Gọi API deck/card/session/review; `listFlashcardDecks(subject)` thêm query `subject` khi lọc. |
+| `config/subjects.config.js` | Lấy danh mục chuẩn từ BE và tạo lựa chọn môn dùng chung cho BooksView/Flashcards/LessonView. |
 | `services/notebook.js` | Đọc notebook, thống kê, phiên ôn tập; tạo, trả lời và kết thúc notebook practice. |
 | `services/practice.js` | Gợi ý luyện tập và thao tác với practice session. |
 | `services/studentDashboard.service.js` | Tải dashboard lớp học sinh và parse response bằng schema. |
