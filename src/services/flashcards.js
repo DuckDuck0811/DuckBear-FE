@@ -4,8 +4,12 @@ export function getFlashcardStats() {
   return api("/flashcards/stats");
 }
 
-export function listFlashcardDecks() {
-  return api("/flashcards/decks");
+export function listFlashcardDecks(subject) {
+  const query =
+    typeof subject === "string" && subject.trim()
+      ? `?subject=${encodeURIComponent(subject.trim())}`
+      : "";
+  return api(`/flashcards/decks${query}`);
 }
 
 export function getFlashcardDeck(deckId) {

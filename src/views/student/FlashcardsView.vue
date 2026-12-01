@@ -87,6 +87,15 @@
           {{ loadError }}
         </v-alert>
 
+        <FilterChips
+          v-if="availableSubjectOptions.length"
+          :model-value="selectedSubject"
+          :items="subjectFilterOptions"
+          :title="t('flashcards.subjectFilter')"
+          class="mb-5"
+          @change="handleSubjectChange"
+        />
+
         <div v-if="flashcardStore.loadingDecks" class="py-10 text-center">
           <v-progress-circular indeterminate color="primary" />
         </div>
@@ -124,7 +133,7 @@
                       variant="tonal"
                       class="font-weight-bold"
                     >
-                      {{ deck.subject }}
+                      {{ getSubjectLabel(deck.subject, t) }}
                     </v-chip>
                     <span v-else />
                     <div class="d-flex align-center ga-1">
@@ -243,12 +252,14 @@
               autofocus
               class="mb-2"
             />
-            <v-text-field
+            <v-select
               v-model="deckForm.subject"
+              :items="subjectOptions"
+              item-title="title"
+              item-value="value"
               :label="t('flashcards.deckSubjectLabel')"
               variant="outlined"
-              maxlength="80"
-              counter="80"
+              :placeholder="t('flashcards.subjectPlaceholder')"
             />
             <v-alert
               v-if="dialogError"
@@ -306,6 +317,16 @@ import PageHeader from "../../components/shared/PageHeader.vue";
 import EmptyState from "../../components/shared/EmptyState.vue";
 import ConfirmDialog from "../../components/shared/ConfirmDialog.vue";
 import ListPagination from "../../components/shared/ListPagination.vue";
+import FilterChips from "../../components/shared/FilterChips.vue";
+import { api } from "../../services/api";
+import {
+  buildDeckSubjectFilterOptions,
+  buildFlashcardSubjectOptions,
+  fetchBaseSubjects,
+  getSubjectLabel,
+  getSubjectOptionValue,
+  normalizeSubject,
+} from "../../config/subjects.config.js";
 
 const PAGE_SIZE = 12;
 
@@ -315,6 +336,10 @@ const flashcardStore = useFlashcardStore();
 
 const page = ref(1);
 const loadError = ref("");
+const baseSubjects = ref([]);
+const bookSubjects = ref([]);
+const selectedSubject = ref(null);
+const availableDeckSubjects = ref([]);
 const deckDialogOpen = ref(false);
 const editingDeck = ref(null);
 const deckForm = ref({ title: "", subject: "" });
@@ -323,6 +348,29 @@ const dialogError = ref("");
 
 const deleteDialogOpen = ref(false);
 const deletingDeck = ref(null);
+
+const subjectOptions = computed(() =>
+  buildFlashcardSubjectOptions(
+    baseSubjects.value,
+    bookSubjects.value,
+    t,
+    t("flashcards.noSubject"),
+    editingDeck.value?.subject || "",
+  ),
+);
+const subjectFilterOptions = computed(() => [
+  { label: t("flashcards.allSubjects"), value: null },
+  ...buildDeckSubjectFilterOptions(
+    availableDeckSubjects.value.map((subject) => ({ subject })),
+    t,
+  ),
+]);
+const availableSubjectOptions = computed(() =>
+  buildDeckSubjectFilterOptions(
+    availableDeckSubjects.value.map((subject) => ({ subject })),
+    t,
+  ),
+);
 
 const pagedDecks = computed(() => {
   const start = (page.value - 1) * PAGE_SIZE;
@@ -344,12 +392,49 @@ function openCreateDialog() {
 
 function openEditDialog(deck) {
   editingDeck.value = deck;
+  const options = buildFlashcardSubjectOptions(
+    baseSubjects.value,
+    bookSubjects.value,
+    t,
+    t("flashcards.noSubject"),
+    deck.subject || "",
+  );
   deckForm.value = {
     title: deck.title || "",
-    subject: deck.subject || "",
+    subject: getSubjectOptionValue(deck.subject, options),
   };
   dialogError.value = "";
   deckDialogOpen.value = true;
+}
+
+async function reloadDecks() {
+  await flashcardStore.loadDecks();
+  availableDeckSubjects.value = buildDeckSubjectFilterOptions(
+    flashcardStore.decks,
+    t,
+  ).map((option) => option.value);
+  if (
+    selectedSubject.value &&
+    !availableSubjectOptions.value.some(
+      (option) =>
+        normalizeSubject(option.value) === normalizeSubject(selectedSubject.value),
+    )
+  ) {
+    selectedSubject.value = null;
+  }
+  if (selectedSubject.value) {
+    await flashcardStore.loadDecks(selectedSubject.value);
+  }
+}
+
+async function handleSubjectChange(subject) {
+  selectedSubject.value = subject;
+  page.value = 1;
+  try {
+    await flashcardStore.loadDecks(subject || undefined);
+  } catch (err) {
+    loadError.value = err?.message || t("flashcards.loadError");
+  }
 }
 
 async function saveDeck() {
@@ -360,13 +445,14 @@ async function saveDeck() {
   try {
     const payload = {
       title,
-      subject: deckForm.value.subject.trim() || undefined,
+      subject: deckForm.value.subject || null,
     };
     if (editingDeck.value) {
       await flashcardStore.updateDeck(editingDeck.value.id, payload);
     } else {
       await flashcardStore.createDeck(payload);
     }
+    await reloadDecks();
     deckDialogOpen.value = false;
   } catch (err) {
     dialogError.value = err?.message || t("flashcards.saveError");
@@ -384,6 +470,7 @@ async function handleDeleteDeck() {
   if (!deletingDeck.value) return;
   try {
     await flashcardStore.deleteDeck(deletingDeck.value.id);
+    await reloadDecks();
     deleteDialogOpen.value = false;
     deletingDeck.value = null;
   } catch (err) {
@@ -393,7 +480,20 @@ async function handleDeleteDeck() {
 
 onMounted(async () => {
   try {
-    await Promise.all([flashcardStore.loadDecks(), flashcardStore.loadStats()]);
+    const [, , subjects, configuredSubjects] = await Promise.all([
+      flashcardStore.loadDecks(),
+      flashcardStore.loadStats(),
+      api("/books/subjects"),
+      fetchBaseSubjects(),
+    ]);
+    bookSubjects.value = Array.isArray(subjects) ? subjects : [];
+    baseSubjects.value = Array.isArray(configuredSubjects)
+      ? configuredSubjects
+      : [];
+    availableDeckSubjects.value = buildDeckSubjectFilterOptions(
+      flashcardStore.decks,
+      t,
+    ).map((option) => option.value);
   } catch (err) {
     loadError.value = err?.message || t("flashcards.loadError");
   }

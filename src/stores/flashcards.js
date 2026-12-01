@@ -35,10 +35,10 @@ export const useFlashcardStore = defineStore("flashcards", () => {
     }
   }
 
-  async function loadDecks() {
+  async function loadDecks(subject) {
     loadingDecks.value = true;
     try {
-      const data = await listFlashcardDecks();
+      const data = await listFlashcardDecks(subject);
       decks.value = Array.isArray(data) ? data : [];
     } finally {
       loadingDecks.value = false;

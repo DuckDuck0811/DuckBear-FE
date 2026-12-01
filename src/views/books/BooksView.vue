@@ -334,6 +334,10 @@ import BookCard from "../../components/shared/BookCard.vue";
 import EmptyState from "../../components/shared/EmptyState.vue";
 import ConfirmDialog from "../../components/shared/ConfirmDialog.vue";
 import ListPagination from "../../components/shared/ListPagination.vue";
+import {
+  buildBookSubjectOptions,
+  fetchBaseSubjects,
+} from "../../config/subjects.config.js";
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -355,6 +359,7 @@ const selectedGrade = ref(null);
 const selectedSubject = ref(null);
 const searchQuery = ref("");
 const dbSubjects = ref([]);
+const baseSubjects = ref([]);
 const lessonResults = ref([]);
 let searchTimer = null;
 
@@ -362,71 +367,16 @@ const subjectFilterOptions = computed(() => [
   { label: t("library.allSubjects"), value: null },
   ...dbSubjects.value.map((s) => ({ label: s, value: s })),
 ]);
-const baseSubjects = [
-  "Toán",
-  "Tiếng Việt",
-  "Ngữ Văn",
-  "Tiếng Anh",
-  "Đạo đức",
-  "Tự nhiên và Xã hội",
-  "Khoa học",
-  "Lịch sử",
-  "Địa lí",
-  "Lịch sử và Địa lí",
-  "Vật lí",
-  "Hóa học",
-  "Sinh học",
-  "Tin học",
-  "Công nghệ",
-  "Giáo dục công dân",
-  "Giáo dục kinh tế và pháp luật",
-  "Âm nhạc",
-  "Mĩ thuật",
-  "Giáo dục thể chất",
-  "Hoạt động trải nghiệm",
-];
 // Danh mục môn lớp 9 được lấy từ các sheet môn học trong workbook người dùng cung cấp.
 const workbookSubjectsByGrade = {
   9: ["Toán", "Ngữ văn", "Địa lí", "Lịch sử", "Tiếng Anh"],
 };
-const subjectTranslationKeys = {
-  Toán: "math",
-  "Tiếng Việt": "vietnamese",
-  "Ngữ Văn": "literature",
-  "Ngữ văn": "literature",
-  "Tiếng Anh": "english",
-  "Đạo đức": "ethics",
-  "Tự nhiên và Xã hội": "natureSociety",
-  "Khoa học": "science",
-  "Lịch sử": "history",
-  "Địa lí": "geography",
-  "Lịch sử và Địa lí": "historyGeography",
-  "Vật lí": "physics",
-  "Hóa học": "chemistry",
-  "Sinh học": "biology",
-  "Tin học": "informatics",
-  "Công nghệ": "technology",
-  "Giáo dục công dân": "civicEducation",
-  "Giáo dục kinh tế và pháp luật": "economicsLaw",
-  "Âm nhạc": "music",
-  "Mĩ thuật": "arts",
-  "Giáo dục thể chất": "physicalEducation",
-  "Hoạt động trải nghiệm": "experientialActivities",
-};
 const subjectOptions = computed(() =>
-  [
-    ...new Set([
-      ...(workbookSubjectsByGrade[bookForm.value.gradeLevel] || baseSubjects),
-      ...books.value.map((book) => book.subject?.trim()).filter(Boolean),
-    ]),
-  ]
-    .sort((a, b) => a.localeCompare(b, "vi"))
-    .map((value) => ({
-      title: subjectTranslationKeys[value]
-        ? t(`booksPage.subjects.${subjectTranslationKeys[value]}`)
-        : value,
-      value,
-    })),
+  buildBookSubjectOptions(
+    workbookSubjectsByGrade[bookForm.value.gradeLevel] || baseSubjects.value,
+    books.value.map((book) => book.subject),
+    t,
+  ),
 );
 
 // Danh sách các lớp lọc
@@ -504,6 +454,15 @@ async function fetchSubjects() {
     dbSubjects.value = await api("/books/subjects");
   } catch {
     dbSubjects.value = [];
+  }
+}
+
+async function fetchBaseSubjectOptions() {
+  try {
+    const subjects = await fetchBaseSubjects();
+    baseSubjects.value = Array.isArray(subjects) ? subjects : [];
+  } catch (err) {
+    loadError.value = err?.message || t("booksPage.loadError");
   }
 }
 
@@ -642,6 +601,7 @@ function goToDetail(book) {
 }
 
 onMounted(() => {
+  fetchBaseSubjectOptions();
   fetchSubjects();
   fetchBooks();
 });
