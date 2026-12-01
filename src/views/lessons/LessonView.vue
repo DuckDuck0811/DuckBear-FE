@@ -1064,6 +1064,18 @@
             class="mb-3"
           />
 
+          <v-select
+            v-model="flashcardSubject"
+            :items="flashcardSubjectOptions"
+            item-title="title"
+            item-value="value"
+            :label="t('flashcards.deckSubjectLabel')"
+            :placeholder="t('flashcards.subjectPlaceholder')"
+            variant="outlined"
+            density="comfortable"
+            class="mb-3"
+          />
+
           <div class="text-caption font-weight-bold text-primary mb-2">
             {{
               t("flashcards.fromLessonCount", {
@@ -1168,6 +1180,11 @@ import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
 import { useGamificationStore } from "../../stores/gamification";
 import { useFlashcardStore } from "../../stores/flashcards";
+import {
+  buildFlashcardSubjectOptions,
+  fetchBaseSubjects,
+  getSubjectOptionValue,
+} from "../../config/subjects.config.js";
 import { extractFlashcardsFromLessonSections } from "../../utils/flashcardParsing";
 import {
   parseVocabulary,
@@ -1494,9 +1511,21 @@ const extractedFlashcards = computed(() =>
 
 const showFlashcardModal = ref(false);
 const flashcardDeckTitle = ref("");
+const flashcardSubject = ref("");
+const flashcardBaseSubjects = ref([]);
+const flashcardBookSubjects = ref([]);
 const flashcardDrafts = ref([]);
 const savingFlashcards = ref(false);
 const flashcardModalError = ref("");
+const flashcardSubjectOptions = computed(() =>
+  buildFlashcardSubjectOptions(
+    flashcardBaseSubjects.value,
+    flashcardBookSubjects.value,
+    t,
+    t("flashcards.noSubject"),
+    flashcardSubject.value,
+  ),
+);
 
 const selectedFlashcardCount = computed(
   () =>
@@ -1505,14 +1534,43 @@ const selectedFlashcardCount = computed(
     ).length,
 );
 
-function openFlashcardModal() {
+async function openFlashcardModal() {
   flashcardDeckTitle.value = lesson.value?.title || "";
   flashcardModalError.value = "";
+  flashcardSubject.value = getSubjectOptionValue(
+    book.value?.subject,
+    buildFlashcardSubjectOptions(
+      flashcardBaseSubjects.value,
+      flashcardBookSubjects.value,
+      t,
+      t("flashcards.noSubject"),
+      book.value?.subject || "",
+    ),
+  );
   flashcardDrafts.value = extractedFlashcards.value.map((c) => ({
     ...c,
     selected: true,
   }));
   showFlashcardModal.value = true;
+  const initialSubject = flashcardSubject.value;
+  try {
+    const [subjects, configuredSubjects] = await Promise.all([
+      api("/books/subjects"),
+      fetchBaseSubjects(),
+    ]);
+    flashcardBookSubjects.value = Array.isArray(subjects) ? subjects : [];
+    flashcardBaseSubjects.value = Array.isArray(configuredSubjects)
+      ? configuredSubjects
+      : [];
+    if (flashcardSubject.value === initialSubject) {
+      flashcardSubject.value = getSubjectOptionValue(
+        book.value?.subject,
+        flashcardSubjectOptions.value,
+      );
+    }
+  } catch {
+    flashcardModalError.value = t("flashcards.subjectsLoadError");
+  }
 }
 
 async function saveFlashcardsFromLesson() {
@@ -1532,6 +1590,7 @@ async function saveFlashcardsFromLesson() {
     const created = await flashcardStore.createFromLesson({
       lessonId: Number(lessonId.value),
       title: flashcardDeckTitle.value.trim() || undefined,
+      subject: flashcardSubject.value || null,
       cards,
     });
     showFlashcardModal.value = false;
