@@ -1,284 +1,293 @@
 <template>
-  <div class="flashcard-review-page">
-    <PageHeader
-      :tag="deckSubject || t('flashcards.eyebrow')"
-      :title="deckTitle || t('flashcards.reviewAllTitle')"
-    >
-      <template #actions>
-        <v-btn
-          variant="tonal"
-          color="primary"
-          rounded="pill"
-          prepend-icon="mdi-arrow-left"
-          class="font-weight-bold text-none"
-          @click="goBack"
+  <StudentDashboardLayout>
+    <v-container class="py-6 px-4 px-md-8" style="max-width: 1120px">
+      <div class="flashcard-review-page">
+        <PageHeader
+          :tag="deckSubject || t('flashcards.eyebrow')"
+          :title="deckTitle || t('flashcards.reviewAllTitle')"
         >
-          {{ t("flashcards.backToDecks") }}
-        </v-btn>
-      </template>
-    </PageHeader>
+          <template #actions>
+            <v-btn
+              variant="tonal"
+              color="primary"
+              rounded="pill"
+              prepend-icon="mdi-arrow-left"
+              class="font-weight-bold text-none"
+              @click="goBack"
+            >
+              {{ t("flashcards.backToDecks") }}
+            </v-btn>
+          </template>
+        </PageHeader>
 
-    <div v-if="loading" class="py-12 text-center">
-      <v-progress-circular indeterminate color="primary" size="40" />
-    </div>
-
-    <v-alert v-else-if="loadError" type="error" variant="tonal" class="mb-4">
-      {{ loadError }}
-    </v-alert>
-
-    <EmptyState
-      v-else-if="noDueCards && !sessionFinished"
-      :title="t('flashcards.noDueTitle')"
-      :description="t('flashcards.noDueDescription')"
-      icon="mdi-check-decagram-outline"
-      :action-label="t('flashcards.backToDecks')"
-      @action="goBack"
-    />
-
-    <v-card
-      v-else-if="sessionFinished"
-      class="summary-card rounded-xl pa-6 pa-md-8 mx-auto text-center bg-white"
-      elevation="0"
-      max-width="560"
-    >
-      <v-icon
-        icon="mdi-party-popper"
-        color="primary"
-        size="56"
-        class="mb-3"
-      />
-      <h2 class="text-h5 font-weight-black text-primary mb-5">
-        {{ t("flashcards.summaryTitle") }}
-      </h2>
-
-      <v-row dense class="mb-6">
-        <v-col cols="6" sm="3">
-          <div class="stat-box pa-3 rounded-lg">
-            <div class="text-h5 font-weight-black text-success">
-              {{ summary.remembered }}
-            </div>
-            <div class="text-caption text-secondary">
-              {{ t("flashcards.summaryRemembered") }}
-            </div>
-          </div>
-        </v-col>
-        <v-col cols="6" sm="3">
-          <div class="stat-box pa-3 rounded-lg">
-            <div class="text-h5 font-weight-black text-warning">
-              {{ summary.forgot }}
-            </div>
-            <div class="text-caption text-secondary">
-              {{ t("flashcards.summaryForgot") }}
-            </div>
-          </div>
-        </v-col>
-        <v-col cols="6" sm="3">
-          <div class="stat-box pa-3 rounded-lg">
-            <div class="text-h5 font-weight-black text-primary">
-              +{{ summary.xp }}
-            </div>
-            <div class="text-caption text-secondary">
-              {{ t("flashcards.summaryXp") }}
-            </div>
-          </div>
-        </v-col>
-        <v-col cols="6" sm="3">
-          <div class="stat-box pa-3 rounded-lg">
-            <div class="text-h5 font-weight-black text-info">
-              {{ summary.mastered }}
-            </div>
-            <div class="text-caption text-secondary">
-              {{ t("flashcards.summaryMastered") }}
-            </div>
-          </div>
-        </v-col>
-      </v-row>
-
-      <div class="d-flex flex-wrap justify-center ga-3">
-        <v-btn
-          v-if="hasMoreDue"
-          color="primary"
-          variant="flat"
-          rounded="pill"
-          class="font-weight-bold text-none px-5"
-          @click="restartSession"
-        >
-          {{ t("flashcards.reviewMoreBtn") }}
-        </v-btn>
-        <v-btn
-          color="primary"
-          variant="tonal"
-          rounded="pill"
-          class="font-weight-bold text-none px-5"
-          @click="goBack"
-        >
-          {{ t("flashcards.backToDecks") }}
-        </v-btn>
-      </div>
-    </v-card>
-
-    <div v-else-if="currentCard" class="review-stage mx-auto">
-      <div class="d-flex justify-space-between align-center mb-2">
-        <span class="text-subtitle-2 font-weight-bold text-primary">
-          {{
-            t("flashcards.progressLabel", {
-              current: currentIndex + 1,
-              total: cards.length,
-            })
-          }}
-        </span>
-        <v-chip size="small" color="primary" variant="tonal">
-          {{ t("flashcards.boxLabel", { box: currentCard.box }) }}
-        </v-chip>
-      </div>
-
-      <v-progress-linear
-        :model-value="((currentIndex + 1) / cards.length) * 100"
-        color="primary"
-        bg-color="grey-lighten-3"
-        height="8"
-        rounded
-        class="mb-5"
-      />
-
-      <v-alert
-        v-if="reviewError"
-        type="error"
-        variant="tonal"
-        class="mb-4"
-      >
-        <div class="d-flex align-center justify-space-between ga-2 flex-wrap">
-          <span>{{ reviewError }}</span>
-          <v-btn
-            size="small"
-            color="error"
-            variant="flat"
-            class="text-none font-weight-bold"
-            :loading="isSubmitting"
-            @click="retryLastReview"
-          >
-            {{ t("flashcards.retry") }}
-          </v-btn>
+        <div v-if="loading" class="py-12 text-center">
+          <v-progress-circular indeterminate color="primary" size="40" />
         </div>
-      </v-alert>
 
-      <div
-        class="flip-scene mb-5"
-        role="button"
-        tabindex="0"
-        :aria-label="t('flashcards.tapToFlip')"
-        @click="toggleFlip"
-        @keydown.enter.prevent="toggleFlip"
-        @keydown.space.prevent="toggleFlip"
-      >
-        <div class="flip-card" :class="{ 'is-flipped': isFlipped }">
-          <v-card
-            class="flip-face flip-front rounded-xl pa-6 pa-md-8 d-flex flex-column justify-space-between bg-white"
-            elevation="0"
-          >
-            <div class="d-flex justify-space-between align-center">
-              <span class="text-caption font-weight-bold text-secondary">
-                {{ t("flashcards.frontSide") }}
-              </span>
+        <v-alert
+          v-else-if="loadError"
+          type="error"
+          variant="tonal"
+          class="mb-4"
+        >
+          {{ loadError }}
+        </v-alert>
+
+        <EmptyState
+          v-else-if="noDueCards && !sessionFinished"
+          :title="t('flashcards.noDueTitle')"
+          :description="t('flashcards.noDueDescription')"
+          icon="mdi-check-decagram-outline"
+          :action-label="t('flashcards.backToDecks')"
+          @action="goBack"
+        />
+
+        <v-card
+          v-else-if="sessionFinished"
+          class="summary-card rounded-xl pa-6 pa-md-8 mx-auto text-center bg-white"
+          elevation="0"
+          max-width="560"
+        >
+          <v-icon
+            icon="mdi-party-popper"
+            color="primary"
+            size="56"
+            class="mb-3"
+          />
+          <h2 class="text-h5 font-weight-black text-primary mb-5">
+            {{ t("flashcards.summaryTitle") }}
+          </h2>
+
+          <v-row dense class="mb-6">
+            <v-col cols="6" sm="3">
+              <div class="stat-box pa-3 rounded-lg">
+                <div class="text-h5 font-weight-black text-success">
+                  {{ summary.remembered }}
+                </div>
+                <div class="text-caption text-secondary">
+                  {{ t("flashcards.summaryRemembered") }}
+                </div>
+              </div>
+            </v-col>
+            <v-col cols="6" sm="3">
+              <div class="stat-box pa-3 rounded-lg">
+                <div class="text-h5 font-weight-black text-warning">
+                  {{ summary.forgot }}
+                </div>
+                <div class="text-caption text-secondary">
+                  {{ t("flashcards.summaryForgot") }}
+                </div>
+              </div>
+            </v-col>
+            <v-col cols="6" sm="3">
+              <div class="stat-box pa-3 rounded-lg">
+                <div class="text-h5 font-weight-black text-primary">
+                  +{{ summary.xp }}
+                </div>
+                <div class="text-caption text-secondary">
+                  {{ t("flashcards.summaryXp") }}
+                </div>
+              </div>
+            </v-col>
+            <v-col cols="6" sm="3">
+              <div class="stat-box pa-3 rounded-lg">
+                <div class="text-h5 font-weight-black text-info">
+                  {{ summary.mastered }}
+                </div>
+                <div class="text-caption text-secondary">
+                  {{ t("flashcards.summaryMastered") }}
+                </div>
+              </div>
+            </v-col>
+          </v-row>
+
+          <div class="d-flex flex-wrap justify-center ga-3">
+            <v-btn
+              v-if="hasMoreDue"
+              color="primary"
+              variant="flat"
+              rounded="pill"
+              class="font-weight-bold text-none px-5"
+              @click="restartSession"
+            >
+              {{ t("flashcards.reviewMoreBtn") }}
+            </v-btn>
+            <v-btn
+              color="primary"
+              variant="tonal"
+              rounded="pill"
+              class="font-weight-bold text-none px-5"
+              @click="goBack"
+            >
+              {{ t("flashcards.backToDecks") }}
+            </v-btn>
+          </div>
+        </v-card>
+
+        <div v-else-if="currentCard" class="review-stage mx-auto">
+          <div class="d-flex justify-space-between align-center mb-2">
+            <span class="text-subtitle-2 font-weight-bold text-primary">
+              {{
+                t("flashcards.progressLabel", {
+                  current: currentIndex + 1,
+                  total: cards.length,
+                })
+              }}
+            </span>
+            <v-chip size="small" color="primary" variant="tonal">
+              {{ t("flashcards.boxLabel", { box: currentCard.box }) }}
+            </v-chip>
+          </div>
+
+          <v-progress-linear
+            :model-value="((currentIndex + 1) / cards.length) * 100"
+            color="primary"
+            bg-color="grey-lighten-3"
+            height="8"
+            rounded
+            class="mb-5"
+          />
+
+          <v-alert v-if="reviewError" type="error" variant="tonal" class="mb-4">
+            <div
+              class="d-flex align-center justify-space-between ga-2 flex-wrap"
+            >
+              <span>{{ reviewError }}</span>
               <v-btn
-                v-if="canSpeak"
-                icon="mdi-volume-high"
                 size="small"
-                variant="tonal"
-                color="primary"
-                :aria-label="t('flashcards.speak')"
-                @click.stop="speakText(currentCard.front)"
-              />
+                color="error"
+                variant="flat"
+                class="text-none font-weight-bold"
+                :loading="isSubmitting"
+                @click="retryLastReview"
+              >
+                {{ t("flashcards.retry") }}
+              </v-btn>
             </div>
+          </v-alert>
 
-            <div class="text-center my-auto py-6">
-              <div class="card-main-text font-weight-black text-primary">
-                {{ currentCard.front }}
-              </div>
-            </div>
-
-            <div class="text-center text-caption text-secondary">
-              {{ t("flashcards.tapToFlip") }}
-            </div>
-          </v-card>
-
-          <v-card
-            class="flip-face flip-back rounded-xl pa-6 pa-md-8 d-flex flex-column justify-space-between bg-white"
-            elevation="0"
+          <div
+            class="flip-scene mb-5"
+            role="button"
+            tabindex="0"
+            :aria-label="t('flashcards.tapToFlip')"
+            @click="toggleFlip"
+            @keydown.enter.prevent="toggleFlip"
+            @keydown.space.prevent="toggleFlip"
           >
-            <div class="d-flex justify-space-between align-center">
-              <span class="text-caption font-weight-bold text-secondary">
-                {{ t("flashcards.backSide") }}
-              </span>
-              <v-chip
-                v-if="currentCard.deck?.title"
-                size="x-small"
+            <div class="flip-card" :class="{ 'is-flipped': isFlipped }">
+              <v-card
+                class="flip-face flip-front rounded-xl pa-6 pa-md-8 d-flex flex-column justify-space-between bg-white"
+                elevation="0"
+              >
+                <div class="d-flex justify-space-between align-center">
+                  <span class="text-caption font-weight-bold text-secondary">
+                    {{ t("flashcards.frontSide") }}
+                  </span>
+                  <v-btn
+                    v-if="canSpeak"
+                    icon="mdi-volume-high"
+                    size="small"
+                    variant="tonal"
+                    color="primary"
+                    :aria-label="t('flashcards.speak')"
+                    @click.stop="speakText(currentCard.front)"
+                  />
+                </div>
+
+                <div class="text-center my-auto py-6">
+                  <div class="card-main-text font-weight-black text-primary">
+                    {{ currentCard.front }}
+                  </div>
+                </div>
+
+                <div class="text-center text-caption text-secondary">
+                  {{ t("flashcards.tapToFlip") }}
+                </div>
+              </v-card>
+
+              <v-card
+                class="flip-face flip-back rounded-xl pa-6 pa-md-8 d-flex flex-column justify-space-between bg-white"
+                elevation="0"
+              >
+                <div class="d-flex justify-space-between align-center">
+                  <span class="text-caption font-weight-bold text-secondary">
+                    {{ t("flashcards.backSide") }}
+                  </span>
+                  <v-chip
+                    v-if="currentCard.deck?.title"
+                    size="x-small"
+                    variant="tonal"
+                    color="info"
+                  >
+                    {{ currentCard.deck.title }}
+                  </v-chip>
+                </div>
+
+                <div class="text-center my-auto py-6">
+                  <div class="card-main-text font-weight-bold mb-3">
+                    {{ currentCard.back }}
+                  </div>
+                  <div
+                    v-if="currentCard.example"
+                    class="text-body-1 text-secondary mt-2"
+                  >
+                    {{ t("flashcards.examplePrefix") }}
+                    {{ currentCard.example }}
+                  </div>
+                </div>
+
+                <div class="text-center text-caption text-secondary">
+                  {{ t("flashcards.tapToFlip") }}
+                </div>
+              </v-card>
+            </div>
+          </div>
+
+          <v-row dense class="mb-3">
+            <v-col cols="6">
+              <v-btn
+                block
+                size="x-large"
+                color="warning"
                 variant="tonal"
-                color="info"
+                rounded="xl"
+                prepend-icon="mdi-close-circle-outline"
+                class="font-weight-bold text-none review-action-btn"
+                :loading="isSubmitting && lastAttemptRemembered === false"
+                :disabled="isSubmitting"
+                @click="submitReview(false)"
               >
-                {{ currentCard.deck.title }}
-              </v-chip>
-            </div>
-
-            <div class="text-center my-auto py-6">
-              <div class="card-main-text font-weight-bold mb-3">
-                {{ currentCard.back }}
-              </div>
-              <div
-                v-if="currentCard.example"
-                class="text-body-1 text-secondary mt-2"
+                {{ t("flashcards.forgotBtn") }}
+              </v-btn>
+            </v-col>
+            <v-col cols="6">
+              <v-btn
+                block
+                size="x-large"
+                color="success"
+                variant="flat"
+                rounded="xl"
+                prepend-icon="mdi-check-circle-outline"
+                class="font-weight-bold text-none review-action-btn"
+                :loading="isSubmitting && lastAttemptRemembered === true"
+                :disabled="isSubmitting"
+                @click="submitReview(true)"
               >
-                {{ t("flashcards.examplePrefix") }} {{ currentCard.example }}
-              </div>
-            </div>
+                {{ t("flashcards.rememberedBtn") }}
+              </v-btn>
+            </v-col>
+          </v-row>
 
-            <div class="text-center text-caption text-secondary">
-              {{ t("flashcards.tapToFlip") }}
-            </div>
-          </v-card>
+          <div
+            class="text-center text-caption text-secondary d-none d-sm-block"
+          >
+            {{ t("flashcards.shortcutsHint") }}
+          </div>
         </div>
       </div>
-
-      <v-row dense class="mb-3">
-        <v-col cols="6">
-          <v-btn
-            block
-            size="x-large"
-            color="warning"
-            variant="tonal"
-            rounded="xl"
-            prepend-icon="mdi-close-circle-outline"
-            class="font-weight-bold text-none review-action-btn"
-            :loading="isSubmitting && lastAttemptRemembered === false"
-            :disabled="isSubmitting"
-            @click="submitReview(false)"
-          >
-            {{ t("flashcards.forgotBtn") }}
-          </v-btn>
-        </v-col>
-        <v-col cols="6">
-          <v-btn
-            block
-            size="x-large"
-            color="success"
-            variant="flat"
-            rounded="xl"
-            prepend-icon="mdi-check-circle-outline"
-            class="font-weight-bold text-none review-action-btn"
-            :loading="isSubmitting && lastAttemptRemembered === true"
-            :disabled="isSubmitting"
-            @click="submitReview(true)"
-          >
-            {{ t("flashcards.rememberedBtn") }}
-          </v-btn>
-        </v-col>
-      </v-row>
-
-      <div class="text-center text-caption text-secondary d-none d-sm-block">
-        {{ t("flashcards.shortcutsHint") }}
-      </div>
-    </div>
-  </div>
+    </v-container>
+  </StudentDashboardLayout>
 </template>
 
 <script setup>
@@ -291,10 +300,8 @@ import {
 } from "../../services/flashcards";
 import { useFlashcardStore } from "../../stores/flashcards";
 import { useGamificationStore } from "../../stores/gamification";
-import {
-  findTtsVoice,
-  getTtsLangForSubject,
-} from "../../utils/lessonParsing";
+import { findTtsVoice, getTtsLangForSubject } from "../../utils/lessonParsing";
+import StudentDashboardLayout from "../../layouts/StudentDashboardLayout.vue";
 import PageHeader from "../../components/shared/PageHeader.vue";
 import EmptyState from "../../components/shared/EmptyState.vue";
 
@@ -354,7 +361,11 @@ function refreshVoices() {
 }
 
 function speakText(text) {
-  if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (
+    !text ||
+    typeof window === "undefined" ||
+    !("speechSynthesis" in window)
+  ) {
     return;
   }
   window.speechSynthesis.cancel();

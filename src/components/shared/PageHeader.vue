@@ -18,11 +18,11 @@
             color="primary"
             size="x-small"
             variant="tonal"
-            class="font-weight-black mb-2"
+            class="font-weight-bold mb-2 header-tag"
           >
             {{ tag }}
           </v-chip>
-          <h1 class="header-title font-weight-black text-h4 mb-1">
+          <h1 class="header-title text-h4 mb-1">
             {{ title }}
           </h1>
           <p v-if="subtitle" class="header-subtitle text-body-2 mb-0">
@@ -81,13 +81,26 @@ defineProps({
 }
 
 .header-title {
+  font-family: "Be Vietnam Pro", sans-serif !important;
+  font-size: clamp(1.75rem, 2.5vw, 2rem) !important;
+  font-weight: 700 !important;
   color: #1d2939;
-  line-height: 1.25;
+  margin-top: 0 !important;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
 .header-subtitle {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.9375rem !important;
   color: #667085;
   line-height: 1.5;
   max-width: 680px;
+}
+
+.header-tag {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-weight: 600 !important;
+  letter-spacing: 0;
 }
 </style>
