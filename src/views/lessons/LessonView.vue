@@ -1109,6 +1109,7 @@
                         density="compact"
                         maxlength="500"
                         hide-details
+                        @focusin="setDraftFocus(idx, 'front', $event)"
                       />
                     </v-col>
                     <v-col cols="12" sm="6">
@@ -1119,6 +1120,7 @@
                         density="compact"
                         maxlength="500"
                         hide-details
+                        @focusin="setDraftFocus(idx, 'back', $event)"
                       />
                     </v-col>
                     <v-col cols="12" class="mt-1">
@@ -1129,6 +1131,7 @@
                         density="compact"
                         maxlength="300"
                         hide-details
+                        @focusin="setDraftFocus(idx, 'example', $event)"
                       />
                     </v-col>
                   </v-row>
@@ -1136,6 +1139,12 @@
               </div>
             </v-card>
           </div>
+
+          <SymbolPalette
+            :subject="book?.subject || ''"
+            class="mt-2"
+            @insert="insertIntoDraft"
+          />
 
           <v-alert
             v-if="flashcardModalError"
@@ -1186,6 +1195,8 @@ import {
   getSubjectOptionValue,
 } from "../../config/subjects.config.js";
 import { extractFlashcardsFromLessonSections } from "../../utils/flashcardParsing";
+import { computeCursorInsertion } from "../../utils/cursorInsert";
+import SymbolPalette from "../../components/flashcards/SymbolPalette.vue";
 import {
   parseVocabulary,
   splitPracticeAnswerText,

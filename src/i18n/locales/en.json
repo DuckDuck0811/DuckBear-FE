@@ -1764,6 +1764,29 @@
     "fromLessonOpenDeck": "Open deck",
     "fromLessonEmpty": "No recognizable vocabulary/concepts in this lesson yet. You can create cards manually.",
     "loadError": "Failed to load flashcards.",
-    "saveError": "Failed to save. Please try again."
+    "saveError": "Failed to save. Please try again.",
+    "symbols": {
+      "paletteTitle": "Special symbols",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "insertChar": "Insert {char}",
+      "fractionTemplate": "Insert fraction template num/den",
+      "mixedNumberTemplate": "Insert mixed number template 1 1/2",
+      "fractionAria": "{numerator} over {denominator}",
+      "fractionWord": "over",
+      "groups": {
+        "fractions": "Fractions & Mixed",
+        "operators": "Operators",
+        "comparisons": "Comparisons",
+        "powersRoots": "Powers & Roots",
+        "geometry": "Angles & Geometry",
+        "sets": "Sets & More",
+        "subscripts": "Subscripts",
+        "superscripts": "Superscripts",
+        "reactions": "Reactions",
+        "scienceSymbols": "Science symbols",
+        "phonetics": "IPA Phonetics"
+      }
+    }
   }
 }

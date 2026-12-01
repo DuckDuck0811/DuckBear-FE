@@ -77,6 +77,7 @@
                     maxlength="500"
                     counter="500"
                     density="comfortable"
+                    @focus="setQuickFocus('front', $event)"
                   />
                 </v-col>
                 <v-col cols="12" md="4">
@@ -88,6 +89,7 @@
                     maxlength="500"
                     counter="500"
                     density="comfortable"
+                    @focus="setQuickFocus('back', $event)"
                   />
                 </v-col>
                 <v-col cols="12" md="4">
@@ -99,9 +101,14 @@
                     maxlength="300"
                     counter="300"
                     density="comfortable"
+                    @focus="setQuickFocus('example', $event)"
                   />
                 </v-col>
               </v-row>
+              <SymbolPalette
+                :subject="deck?.subject"
+                @insert="insertIntoQuickForm"
+              />
               <div class="d-flex justify-end mt-2">
                 <v-btn
                   color="primary"
@@ -128,6 +135,11 @@
                 rows="5"
                 auto-grow
                 class="mb-3"
+                @focus="bulkActiveEl = $event.target"
+              />
+              <SymbolPalette
+                :subject="deck?.subject"
+                @insert="insertIntoBulkText"
               />
 
               <v-alert
@@ -327,6 +339,7 @@
               maxlength="500"
               counter="500"
               class="mb-2"
+              @focus="setEditFocus('front', $event)"
             />
             <v-text-field
               v-model="editForm.back"
@@ -335,6 +348,7 @@
               maxlength="500"
               counter="500"
               class="mb-2"
+              @focus="setEditFocus('back', $event)"
             />
             <v-text-field
               v-model="editForm.example"
@@ -342,6 +356,11 @@
               variant="outlined"
               maxlength="300"
               counter="300"
+              @focus="setEditFocus('example', $event)"
+            />
+            <SymbolPalette
+              :subject="deck?.subject"
+              @insert="insertIntoEditForm"
             />
             <div class="d-flex justify-end ga-2 mt-4">
               <v-btn
@@ -378,7 +397,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import {
@@ -395,6 +414,8 @@ import PageHeader from "../../components/shared/PageHeader.vue";
 import EmptyState from "../../components/shared/EmptyState.vue";
 import ConfirmDialog from "../../components/shared/ConfirmDialog.vue";
 import ListPagination from "../../components/shared/ListPagination.vue";
+import SymbolPalette from "../../components/flashcards/SymbolPalette.vue";
+import { computeCursorInsertion } from "../../utils/cursorInsert.js";
 
 const PAGE_SIZE = 20;
 
@@ -427,6 +448,73 @@ const deleteDialogOpen = ref(false);
 const deletingCard = ref(null);
 
 const availableVoices = ref([]);
+const quickActiveField = ref("front");
+const quickActiveEl = ref(null);
+const bulkActiveEl = ref(null);
+const editActiveField = ref("front");
+const editActiveEl = ref(null);
+
+function setQuickFocus(field, event) {
+  quickActiveField.value = field;
+  quickActiveEl.value = event?.target || null;
+}
+
+function setEditFocus(field, event) {
+  editActiveField.value = field;
+  editActiveEl.value = event?.target || null;
+}
+
+async function applyInsertion(el, currentVal, setter, { text, cursorOffset }) {
+  const { nextValue, nextCursor } = computeCursorInsertion(
+    el,
+    currentVal,
+    text,
+    cursorOffset,
+  );
+  setter(nextValue);
+  await nextTick();
+  if (el && typeof el.focus === "function") {
+    el.focus();
+    if (typeof el.setSelectionRange === "function") {
+      el.setSelectionRange(nextCursor, nextCursor);
+    }
+  }
+}
+
+function insertIntoQuickForm(payload) {
+  const field = quickActiveField.value || "front";
+  applyInsertion(
+    quickActiveEl.value,
+    quickForm.value[field],
+    (val) => {
+      quickForm.value[field] = val;
+    },
+    payload,
+  );
+}
+
+function insertIntoBulkText(payload) {
+  applyInsertion(
+    bulkActiveEl.value,
+    bulkText.value,
+    (val) => {
+      bulkText.value = val;
+    },
+    payload,
+  );
+}
+
+function insertIntoEditForm(payload) {
+  const field = editActiveField.value || "front";
+  applyInsertion(
+    editActiveEl.value,
+    editForm.value[field],
+    (val) => {
+      editForm.value[field] = val;
+    },
+    payload,
+  );
+}
 
 const bulkParsed = computed(() => parseBulkFlashcardLines(bulkText.value));
 

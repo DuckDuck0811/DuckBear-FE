@@ -1759,6 +1759,29 @@
     "fromLessonOpenDeck": "Mở bộ thẻ",
     "fromLessonEmpty": "Bài này chưa có phần từ vựng/khái niệm nhận diện được, em có thể tự tạo thẻ.",
     "loadError": "Không thể tải dữ liệu thẻ ghi nhớ.",
-    "saveError": "Không thể lưu. Vui lòng kiểm tra lại."
+    "saveError": "Không thể lưu. Vui lòng kiểm tra lại.",
+    "symbols": {
+      "paletteTitle": "Bảng ký tự đặc biệt",
+      "expand": "Mở rộng",
+      "collapse": "Thu gọn",
+      "insertChar": "Chèn ký tự {char}",
+      "fractionTemplate": "Chèn mẫu phân số tử/mẫu",
+      "mixedNumberTemplate": "Chèn mẫu hỗn số 1 1/2",
+      "fractionAria": "{numerator} phần {denominator}",
+      "fractionWord": "phần",
+      "groups": {
+        "fractions": "Phân số & Hỗn số",
+        "operators": "Phép tính",
+        "comparisons": "So sánh",
+        "powersRoots": "Lũy thừa & Căn",
+        "geometry": "Góc & Hình học",
+        "sets": "Tập hợp & Khác",
+        "subscripts": "Chỉ số dưới",
+        "superscripts": "Chỉ số trên",
+        "reactions": "Phản ứng",
+        "scienceSymbols": "Ký hiệu khoa học",
+        "phonetics": "Phiên âm IPA"
+      }
+    }
   }
 }
