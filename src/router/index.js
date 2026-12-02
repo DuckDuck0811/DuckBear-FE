@@ -18,6 +18,12 @@ const routes = [
     meta: { roles: ["ADMIN"] },
   },
   {
+    path: "/admin/curriculum",
+    name: "admin-curriculum-management",
+    component: () => import("../views/admin/AdminCurriculumView.vue"),
+    meta: { roles: ["ADMIN"] },
+  },
+  {
     path: "/admin/accounts",
     name: "admin-accounts",
     component: () => import("../views/admin/AdminUsersView.vue"),

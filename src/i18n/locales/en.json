@@ -328,6 +328,7 @@
     "adminMenu": "Administrator menu",
     "accountManagement": "User accounts",
     "subjectManagement": "Subject management",
+    "adminCurriculum": "Curriculum management",
     "comingSoon": "Coming soon"
   },
   "admin": {
@@ -355,6 +356,28 @@
       "updatedSync": "Subject updated ({books} books, {decks} decks).",
       "loadError": "Failed to load subjects.",
       "retry": "Retry"
+    },
+    "books": {
+      "totalCount": "{count} books",
+      "filteredCount": "{filtered}/{total} books",
+      "sortLabel": "Sort",
+      "sortNewest": "Recently updated",
+      "sortAZ": "Name A–Z",
+      "sortMostLessons": "Most lessons",
+      "noContent": "No content yet",
+      "chaptersCount": "{count} chapters",
+      "lessonsCount": "{count} lessons",
+      "questionsCount": "{count} questions",
+      "deleteConsequence": "This will delete {chapters} chapter(s), {lessons} lesson(s), {questions} question(s), plus related student progress and notes.",
+      "deleteTypeName": "Type the exact book title \"{title}\" to confirm deletion:",
+      "cannotEditTooltip": "Only the book creator or Admin can edit or delete",
+      "nameRequired": "Book title is required.",
+      "nameDuplicate": "A book with this title already exists in the same subject and grade.",
+      "created": "Book created.",
+      "updated": "Book updated.",
+      "deleted": "Book deleted.",
+      "loadError": "Failed to load books.",
+      "retry": "Retry"
     }
   },
   "adminSubjects": {
@@ -379,6 +402,33 @@
     "updated": "Subject updated.",
     "deleted": "Subject deleted.",
     "loadError": "Could not load subjects."
+  },
+  "adminCurriculumManagement": {
+    "title": "Curriculum management",
+    "subtitle": "Manage textbooks by subject and grade.",
+    "add": "Add textbook",
+    "search": "Search textbook title",
+    "allGrades": "All grades",
+    "titleColumn": "Textbook",
+    "subject": "Subject",
+    "grade": "Grade",
+    "author": "Created by",
+    "actions": "Actions",
+    "createTitle": "Add textbook",
+    "editTitle": "Edit textbook",
+    "bookName": "Textbook title",
+    "selectSubject": "Select subject",
+    "selectGrade": "Select grade",
+    "cancel": "Cancel",
+    "save": "Save",
+    "deleteTitle": "Delete textbook",
+    "deleteMessage": "Are you sure you want to delete “{title}”?",
+    "empty": "No textbooks match your filters.",
+    "created": "Textbook added.",
+    "updated": "Textbook updated.",
+    "deleted": "Textbook deleted.",
+    "loadError": "Could not load textbooks.",
+    "required": "Please complete all fields."
   },
   "assignments": {
     "statusDone": "completed"

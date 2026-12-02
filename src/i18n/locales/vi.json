@@ -328,6 +328,7 @@
     "adminMenu": "Menu quản trị viên",
     "accountManagement": "Tài khoản người dùng",
     "subjectManagement": "Quản lý môn học",
+    "adminCurriculum": "Quản lý giáo trình",
     "comingSoon": "Sắp ra mắt"
   },
   "admin": {
@@ -355,6 +356,28 @@
       "updatedSync": "Đã cập nhật môn học ({books} giáo trình, {decks} bộ thẻ).",
       "loadError": "Không thể tải danh sách môn học.",
       "retry": "Thử lại"
+    },
+    "books": {
+      "totalCount": "{count} giáo trình",
+      "filteredCount": "{filtered}/{total} giáo trình",
+      "sortLabel": "Sắp xếp",
+      "sortNewest": "Mới cập nhật",
+      "sortAZ": "Tên A–Z",
+      "sortMostLessons": "Nhiều bài nhất",
+      "noContent": "Chưa có nội dung",
+      "chaptersCount": "{count} chương",
+      "lessonsCount": "{count} bài",
+      "questionsCount": "{count} câu hỏi",
+      "deleteConsequence": "Sẽ xóa {chapters} chương, {lessons} bài, {questions} câu hỏi; tiến độ học và ghi chú của học sinh liên quan cũng bị xóa.",
+      "deleteTypeName": "Nhập lại chính xác tên giáo trình \"{title}\" để xác nhận xóa:",
+      "cannotEditTooltip": "Chỉ người tạo giáo trình hoặc Quản trị viên mới có quyền sửa/xóa",
+      "nameRequired": "Tên giáo trình không được để trống.",
+      "nameDuplicate": "Đã có giáo trình trùng tên trong cùng môn và khối lớp.",
+      "created": "Đã tạo giáo trình mới.",
+      "updated": "Đã cập nhật giáo trình.",
+      "deleted": "Đã xóa giáo trình.",
+      "loadError": "Không thể tải danh sách giáo trình.",
+      "retry": "Thử lại"
     }
   },
   "adminSubjects": {
@@ -379,6 +402,33 @@
     "updated": "Đã cập nhật môn học.",
     "deleted": "Đã xóa môn học.",
     "loadError": "Không tải được danh sách môn học."
+  },
+  "adminCurriculumManagement": {
+    "title": "Quản lý giáo trình",
+    "subtitle": "Quản lý sách giáo khoa theo môn học và khối lớp.",
+    "add": "Thêm giáo trình",
+    "search": "Tìm tên giáo trình",
+    "allGrades": "Tất cả khối lớp",
+    "titleColumn": "Giáo trình",
+    "subject": "Môn học",
+    "grade": "Khối lớp",
+    "author": "Người biên soạn",
+    "actions": "Thao tác",
+    "createTitle": "Thêm giáo trình",
+    "editTitle": "Sửa giáo trình",
+    "bookName": "Tên giáo trình",
+    "selectSubject": "Chọn môn học",
+    "selectGrade": "Chọn khối lớp",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "deleteTitle": "Xóa giáo trình",
+    "deleteMessage": "Bạn có chắc muốn xóa giáo trình “{title}” không?",
+    "empty": "Chưa có giáo trình phù hợp.",
+    "created": "Đã thêm giáo trình.",
+    "updated": "Đã cập nhật giáo trình.",
+    "deleted": "Đã xóa giáo trình.",
+    "loadError": "Không tải được danh sách giáo trình.",
+    "required": "Vui lòng nhập đầy đủ thông tin."
   },
   "assignments": {
     "statusDone": "đã làm"

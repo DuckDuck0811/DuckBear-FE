@@ -665,7 +665,7 @@ onMounted(loadSubjects);
 
 <style scoped>
 .subjects-container {
-  max-width: 960px;
+  max-width: 1280px;
 }
 
 .subjects-card {
