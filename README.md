@@ -56,6 +56,7 @@ The router requires a signed-in user for app pages and redirects users who do no
 | `/student/notebook`, `/student/notebook/review` | Review saved questions | Students |
 | `/student/leaderboard`, `/student/assistant` | Leaderboard and learning assistant | Students |
 | `/student/practice`, `/student/practice/session/:id` | Practice sessions | Students |
+| `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Configure a timed practice exam, take it, and review results | Students |
 | `/classes`, `/classes/:id` | Class list and class details | Signed-in users; detail for teachers/admins |
 | `/manual-assignments`, `/classes/:id/manual-assignments` | Manual class assignments | Students, teachers, admins |
 | `/assignments`, `/assignments/:id/do` | Assignments and taking an assignment | Signed-in users; taking for students |
