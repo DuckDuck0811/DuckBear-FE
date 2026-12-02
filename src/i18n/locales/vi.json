@@ -327,7 +327,31 @@
     "adminAria": "Điều hướng quản trị viên",
     "adminMenu": "Menu quản trị viên",
     "accountManagement": "Tài khoản người dùng",
+    "subjectManagement": "Quản lý môn học",
     "comingSoon": "Sắp ra mắt"
+  },
+  "adminSubjects": {
+    "title": "Quản lý môn học",
+    "subtitle": "Thêm, đổi tên và quản lý các môn dùng trong thư viện giáo trình.",
+    "add": "Thêm môn học",
+    "search": "Tìm môn học",
+    "name": "Tên môn học",
+    "bookCount": "Số giáo trình",
+    "actions": "Thao tác",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "empty": "Chưa có môn học nào.",
+    "createTitle": "Thêm môn học",
+    "editTitle": "Đổi tên môn học",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "deleteTitle": "Xóa môn học",
+    "deleteMessage": "Bạn có chắc muốn xóa môn học “{name}” không?",
+    "inUse": "Đang được dùng bởi {count} giáo trình",
+    "created": "Đã thêm môn học.",
+    "updated": "Đã cập nhật môn học.",
+    "deleted": "Đã xóa môn học.",
+    "loadError": "Không tải được danh sách môn học."
   },
   "assignments": {
     "statusDone": "đã làm"

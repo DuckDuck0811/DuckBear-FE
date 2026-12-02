@@ -327,7 +327,31 @@
     "adminAria": "Administrator navigation",
     "adminMenu": "Administrator menu",
     "accountManagement": "User accounts",
+    "subjectManagement": "Subject management",
     "comingSoon": "Coming soon"
+  },
+  "adminSubjects": {
+    "title": "Subject management",
+    "subtitle": "Add, rename, and manage subjects used in the curriculum library.",
+    "add": "Add subject",
+    "search": "Search subjects",
+    "name": "Subject name",
+    "bookCount": "Books",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "empty": "No subjects yet.",
+    "createTitle": "Add subject",
+    "editTitle": "Rename subject",
+    "cancel": "Cancel",
+    "save": "Save",
+    "deleteTitle": "Delete subject",
+    "deleteMessage": "Are you sure you want to delete “{name}”?",
+    "inUse": "Used by {count} books",
+    "created": "Subject added.",
+    "updated": "Subject updated.",
+    "deleted": "Subject deleted.",
+    "loadError": "Could not load subjects."
   },
   "assignments": {
     "statusDone": "completed"

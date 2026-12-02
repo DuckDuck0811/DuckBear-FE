@@ -153,6 +153,12 @@ const adminGroups = [
         match: ["books", "book-detail", "lesson-detail"],
       },
       {
+        label: "sidebar.subjectManagement",
+        icon: "mdi-book-education-outline",
+        to: "/admin/subjects",
+        match: ["admin-subjects"],
+      },
+      {
         label: "sidebar.questionBank",
         icon: "mdi-comment-question-outline",
         to: "/question-bank",
