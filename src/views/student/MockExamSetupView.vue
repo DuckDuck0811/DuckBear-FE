@@ -67,9 +67,26 @@
                         class="d-flex align-center justify-space-between w-100 pr-2"
                       >
                         <span>{{ book.title }}</span>
-                        <v-chip size="x-small" color="info" variant="tonal">
-                          {{ book.questionCount }}
-                        </v-chip>
+                        <div class="d-flex align-center ga-2">
+                          <v-chip size="x-small" color="info" variant="tonal">
+                            {{ book.questionCount }}
+                          </v-chip>
+                          <v-btn
+                            size="x-small"
+                            variant="tonal"
+                            color="primary"
+                            :disabled="!scopeLessonIds(book).length"
+                            @click.stop="toggleScopeSelection(book)"
+                          >
+                            {{
+                              t(
+                                isScopeFullySelected(book)
+                                  ? "mockExam.deselectScope"
+                                  : "mockExam.selectBook",
+                              )
+                            }}
+                          </v-btn>
+                        </div>
                       </div>
                     </v-expansion-panel-title>
                     <v-expansion-panel-text>
@@ -78,8 +95,25 @@
                         :key="ch.id"
                         class="mb-3"
                       >
-                        <div class="text-subtitle-2 font-weight-bold mb-1">
-                          {{ ch.title }}
+                        <div class="d-flex align-center justify-space-between ga-2 mb-1">
+                          <div class="text-subtitle-2 font-weight-bold">
+                            {{ ch.title }}
+                          </div>
+                          <v-btn
+                            size="x-small"
+                            variant="text"
+                            color="primary"
+                            :disabled="!scopeLessonIds(ch).length"
+                            @click="toggleScopeSelection(ch)"
+                          >
+                            {{
+                              t(
+                                isScopeFullySelected(ch)
+                                  ? "mockExam.deselectScope"
+                                  : "mockExam.selectChapter",
+                              )
+                            }}
+                          </v-btn>
                         </div>
                         <div class="d-flex flex-column pl-2">
                           <v-checkbox
@@ -88,6 +122,7 @@
                             v-model="selectedLessonIds"
                             :value="lesson.id"
                             :label="`${lesson.title} (${lesson.questionCount})`"
+                            :disabled="lesson.questionCount === 0"
                             density="compact"
                             hide-details
                             color="primary"
@@ -97,6 +132,16 @@
                     </v-expansion-panel-text>
                   </v-expansion-panel>
                 </v-expansion-panels>
+
+                <v-alert
+                  v-if="!books.some((book) => book.questionCount > 0)"
+                  type="info"
+                  variant="tonal"
+                  density="compact"
+                  class="mb-4"
+                >
+                  {{ t("mockExam.noQuestionsInBooks") }}
+                </v-alert>
 
                 <div class="text-caption font-weight-bold text-primary mb-3">
                   {{
@@ -296,6 +341,29 @@ const durationOptions = computed(() => {
     { title: t("mockExam.durationMinutes", { minutes: 45 }), value: 45 },
   ];
 });
+
+function scopeLessonIds(scope) {
+  const lessons = scope.lessons ||
+    scope.chapters?.flatMap((chapter) => chapter.lessons) || [];
+  return lessons.filter((lesson) => lesson.questionCount > 0).map((lesson) => lesson.id);
+}
+
+function toggleScopeSelection(scope) {
+  const ids = scopeLessonIds(scope);
+  const selected = new Set(selectedLessonIds.value);
+  const allSelected = ids.length > 0 && ids.every((id) => selected.has(id));
+  for (const id of ids) {
+    if (allSelected) selected.delete(id);
+    else selected.add(id);
+  }
+  selectedLessonIds.value = [...selected];
+}
+
+function isScopeFullySelected(scope) {
+  const ids = scopeLessonIds(scope);
+  const selected = new Set(selectedLessonIds.value);
+  return ids.length > 0 && ids.every((id) => selected.has(id));
+}
 
 function statusColor(status) {
   if (status === "ACTIVE") return "warning";
