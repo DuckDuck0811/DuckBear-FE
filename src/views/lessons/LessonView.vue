@@ -246,7 +246,7 @@
                   {{ questionCount }} câu hỏi luyện tập
                 </v-chip>
 
-                <!-- Nút tạo bộ thẻ từ bài học (chỉ STUDENT & khi có >= 3 mục từ vựng) -->
+                  <!-- Nút tạo bộ thẻ từ bài học (chỉ STUDENT & khi có >= 3 mục từ vựng) -->
                 <v-btn
                   v-if="
                     authStore.isStudent &&
@@ -261,6 +261,24 @@
                   @click="openFlashcardModal"
                 >
                   {{ t("flashcards.createFromLessonBtn") }}
+                </v-btn>
+
+                <!-- Nút mở ngăn Ghi chú của bài (chỉ STUDENT) -->
+                <v-btn
+                  v-if="authStore.isStudent"
+                  color="warning"
+                  variant="tonal"
+                  rounded="pill"
+                  size="small"
+                  prepend-icon="mdi-marker"
+                  class="font-weight-bold text-none px-3"
+                  @click="showNotesDrawer = true"
+                >
+                  {{
+                    t("library.reading.annotations.lessonNotesBtn", {
+                      count: lessonAnnotations.length,
+                    })
+                  }}
                 </v-btn>
               </div>
 
@@ -526,22 +544,49 @@
                   <p
                     v-if="block.type === 'text'"
                     class="section-paragraph mb-2"
+                    :data-block-key="`s${sIdx}-b${pIdx}`"
+                    @mouseup="handleBlockSelection($event, block.content)"
+                    @touchend="handleBlockSelection($event, block.content)"
                   >
-                    {{ block.content }}
+                    <HighlightableText
+                      :text="block.content"
+                      :block-key="`s${sIdx}-b${pIdx}`"
+                      :annotations="lessonAnnotations"
+                      @select-annotation="openAnnotationPopover"
+                    />
                   </p>
                   <h3
                     v-else-if="block.type === 'subheading'"
                     :id="block.id"
                     class="lesson-subheading"
+                    :data-block-key="`s${sIdx}-b${pIdx}`"
+                    @mouseup="handleBlockSelection($event, block.content)"
+                    @touchend="handleBlockSelection($event, block.content)"
                   >
-                    {{ block.content }}
+                    <HighlightableText
+                      :text="block.content"
+                      :block-key="`s${sIdx}-b${pIdx}`"
+                      :annotations="lessonAnnotations"
+                      @select-annotation="openAnnotationPopover"
+                    />
                   </h3>
                   <ul
                     v-else-if="block.type === 'bullet-list'"
                     class="lesson-list lesson-bullet-list"
                   >
-                    <li v-for="(item, itemIdx) in block.items" :key="itemIdx">
-                      {{ item }}
+                    <li
+                      v-for="(item, itemIdx) in block.items"
+                      :key="itemIdx"
+                      :data-block-key="`s${sIdx}-b${pIdx}-i${itemIdx}`"
+                      @mouseup="handleBlockSelection($event, item)"
+                      @touchend="handleBlockSelection($event, item)"
+                    >
+                      <HighlightableText
+                        :text="item"
+                        :block-key="`s${sIdx}-b${pIdx}-i${itemIdx}`"
+                        :annotations="lessonAnnotations"
+                        @select-annotation="openAnnotationPopover"
+                      />
                     </li>
                   </ul>
                   <div v-else-if="block.type === 'steps'" class="lesson-steps">
@@ -551,7 +596,19 @@
                       class="lesson-step"
                     >
                       <span class="lesson-step-number">{{ itemIdx + 1 }}</span>
-                      <span class="lesson-step-text">{{ item }}</span>
+                      <span
+                        class="lesson-step-text"
+                        :data-block-key="`s${sIdx}-b${pIdx}-i${itemIdx}`"
+                        @mouseup="handleBlockSelection($event, item)"
+                        @touchend="handleBlockSelection($event, item)"
+                      >
+                        <HighlightableText
+                          :text="item"
+                          :block-key="`s${sIdx}-b${pIdx}-i${itemIdx}`"
+                          :annotations="lessonAnnotations"
+                          @select-annotation="openAnnotationPopover"
+                        />
+                      </span>
                     </div>
                   </div>
                   <aside
@@ -559,7 +616,18 @@
                     class="lesson-callout"
                   >
                     <span class="lesson-callout-label">{{ block.label }}</span>
-                    <span>{{ block.content }}</span>
+                    <span
+                      :data-block-key="`s${sIdx}-b${pIdx}`"
+                      @mouseup="handleBlockSelection($event, block.content)"
+                      @touchend="handleBlockSelection($event, block.content)"
+                    >
+                      <HighlightableText
+                        :text="block.content"
+                        :block-key="`s${sIdx}-b${pIdx}`"
+                        :annotations="lessonAnnotations"
+                        @select-annotation="openAnnotationPopover"
+                      />
+                    </span>
                   </aside>
                   <figure v-else class="lesson-image-block my-4">
                     <img
@@ -597,17 +665,68 @@
                       {{ t("library.reading.answerTitle") }}
                     </div>
                     <template v-for="(block, aIdx) in section.answerBlocks" :key="aIdx">
-                      <p v-if="block.type === 'text'" class="mb-1 text-body-2">{{ block.content }}</p>
+                      <p
+                        v-if="block.type === 'text'"
+                        class="mb-1 text-body-2"
+                        :data-block-key="`s${sIdx}-ans-${aIdx}`"
+                        @mouseup="handleBlockSelection($event, block.content)"
+                        @touchend="handleBlockSelection($event, block.content)"
+                      >
+                        <HighlightableText
+                          :text="block.content"
+                          :block-key="`s${sIdx}-ans-${aIdx}`"
+                          :annotations="lessonAnnotations"
+                          @select-annotation="openAnnotationPopover"
+                        />
+                      </p>
                       <ul v-else-if="block.type === 'bullet-list'" class="lesson-list lesson-bullet-list text-body-2">
-                        <li v-for="(item, iIdx) in block.items" :key="iIdx">{{ item }}</li>
+                        <li
+                          v-for="(item, iIdx) in block.items"
+                          :key="iIdx"
+                          :data-block-key="`s${sIdx}-ans-${aIdx}-i${iIdx}`"
+                          @mouseup="handleBlockSelection($event, item)"
+                          @touchend="handleBlockSelection($event, item)"
+                        >
+                          <HighlightableText
+                            :text="item"
+                            :block-key="`s${sIdx}-ans-${aIdx}-i${iIdx}`"
+                            :annotations="lessonAnnotations"
+                            @select-annotation="openAnnotationPopover"
+                          />
+                        </li>
                       </ul>
                       <div v-else-if="block.type === 'steps'" class="lesson-steps">
                         <div v-for="(item, iIdx) in block.items" :key="iIdx" class="lesson-step text-body-2">
                           <span class="lesson-step-number">{{ iIdx + 1 }}</span>
-                          <span class="lesson-step-text">{{ item }}</span>
+                          <span
+                            class="lesson-step-text"
+                            :data-block-key="`s${sIdx}-ans-${aIdx}-i${iIdx}`"
+                            @mouseup="handleBlockSelection($event, item)"
+                            @touchend="handleBlockSelection($event, item)"
+                          >
+                            <HighlightableText
+                              :text="item"
+                              :block-key="`s${sIdx}-ans-${aIdx}-i${iIdx}`"
+                              :annotations="lessonAnnotations"
+                              @select-annotation="openAnnotationPopover"
+                            />
+                          </span>
                         </div>
                       </div>
-                      <p v-else-if="block.content" class="mb-1 text-body-2">{{ block.content }}</p>
+                      <p
+                        v-else-if="block.content"
+                        class="mb-1 text-body-2"
+                        :data-block-key="`s${sIdx}-ans-${aIdx}`"
+                        @mouseup="handleBlockSelection($event, block.content)"
+                        @touchend="handleBlockSelection($event, block.content)"
+                      >
+                        <HighlightableText
+                          :text="block.content"
+                          :block-key="`s${sIdx}-ans-${aIdx}`"
+                          :annotations="lessonAnnotations"
+                          @select-annotation="openAnnotationPopover"
+                        />
+                      </p>
                     </template>
                   </v-card>
                 </div>
@@ -1043,7 +1162,7 @@
         </template>
       </v-snackbar>
 
-      <!-- Dialog xem trước & lưu Flashcard từ bài học -->
+        <!-- Dialog xem trước & lưu Flashcard từ bài học -->
       <v-dialog v-model="showFlashcardModal" max-width="680" scrollable>
         <v-card class="rounded-xl pa-5">
           <div class="mb-3">
@@ -1177,6 +1296,255 @@
           </div>
         </v-card>
       </v-dialog>
+      <!-- Thanh công cụ nổi khi bôi đen văn bản (chỉ STUDENT) -->
+      <v-card
+        v-if="authStore.isStudent && selectionToolbar.visible"
+        class="annotation-floating-toolbar pa-2 rounded-pill d-flex align-center ga-1 elevation-8"
+        :style="{
+          top: `${selectionToolbar.top}px`,
+          left: `${selectionToolbar.left}px`,
+        }"
+      >
+        <v-btn
+          v-for="c in ANNOTATION_COLOR_OPTIONS"
+          :key="c.value"
+          icon
+          size="x-small"
+          :aria-label="t(c.labelKey)"
+          @mousedown.prevent
+          @click="createHighlightFromSelection(c.value)"
+        >
+          <span class="color-dot" :class="`color-dot-${c.value.toLowerCase()}`" />
+        </v-btn>
+        <v-divider vertical class="mx-1" />
+        <v-btn
+          size="x-small"
+          variant="text"
+          color="primary"
+          class="text-none font-weight-bold"
+          prepend-icon="mdi-note-plus-outline"
+          @mousedown.prevent
+          @click="openNewNoteFromSelection"
+        >
+          {{ t("library.reading.annotations.addNote") }}
+        </v-btn>
+        <v-btn
+          size="x-small"
+          variant="text"
+          color="primary"
+          class="text-none font-weight-bold"
+          prepend-icon="mdi-cards-outline"
+          @mousedown.prevent
+          @click="openQuoteFlashcardModal"
+        >
+          {{ t("library.reading.annotations.createFlashcard") }}
+        </v-btn>
+      </v-card>
+
+      <!-- Ngăn Ghi chú của bài -->
+      <v-navigation-drawer
+        v-if="authStore.isStudent"
+        v-model="showNotesDrawer"
+        location="right"
+        temporary
+        width="360"
+      >
+        <div class="pa-4">
+          <div class="d-flex align-center justify-space-between mb-3">
+            <h3 class="text-h6 font-weight-bold text-primary">
+              {{ t("library.reading.annotations.lessonNotesTitle") }}
+            </h3>
+            <v-btn
+              icon="mdi-close"
+              size="small"
+              variant="text"
+              @click="showNotesDrawer = false"
+            />
+          </div>
+
+          <div
+            v-if="!lessonAnnotations.length"
+            class="text-body-2 text-secondary py-6 text-center"
+          >
+            {{ t("library.reading.annotations.emptyLessonNotes") }}
+          </div>
+
+          <div v-else class="d-flex flex-column ga-3">
+            <v-card
+              v-for="ann in lessonAnnotations"
+              :key="ann.id"
+              variant="outlined"
+              class="rounded-xl pa-3"
+              @click="jumpToAnnotationInLesson(ann)"
+            >
+              <div class="d-flex align-center justify-space-between ga-2 mb-1">
+                <span
+                  class="color-dot"
+                  :class="`color-dot-${ann.color.toLowerCase()}`"
+                />
+                <v-chip
+                  v-if="isAnnotationOrphaned(ann)"
+                  size="x-small"
+                  color="warning"
+                  variant="tonal"
+                >
+                  {{ t("library.reading.annotations.orphanedBadge") }}
+                </v-chip>
+                <div class="ml-auto d-flex ga-1" @click.stop>
+                  <v-btn
+                    icon="mdi-pencil-outline"
+                    size="x-small"
+                    variant="text"
+                    @click="openAnnotationEditDialog(ann)"
+                  />
+                  <v-btn
+                    icon="mdi-delete-outline"
+                    size="x-small"
+                    variant="text"
+                    color="error"
+                    @click="requestDeleteAnnotation(ann)"
+                  />
+                </div>
+              </div>
+              <div class="text-body-2 font-weight-bold mb-1">
+                {{ ann.quote }}
+              </div>
+              <div v-if="ann.note" class="text-caption text-secondary">
+                {{ ann.note }}
+              </div>
+            </v-card>
+          </div>
+        </div>
+      </v-navigation-drawer>
+
+      <!-- Dialog xem/sửa ghi chú -->
+      <v-dialog v-model="annotationDialogOpen" max-width="460">
+        <v-card class="rounded-xl pa-5">
+          <h3 class="text-h6 font-weight-bold text-primary mb-3">
+            {{
+              editingAnnotation?.id
+                ? t("library.reading.annotations.editNote")
+                : t("library.reading.annotations.addNote")
+            }}
+          </h3>
+          <div class="text-body-2 font-weight-bold mb-3 pa-2 rounded-lg bg-grey-lighten-4">
+            {{ annotationForm.quote }}
+          </div>
+          <div class="d-flex align-center ga-2 mb-3">
+            <v-btn
+              v-for="c in ANNOTATION_COLOR_OPTIONS"
+              :key="c.value"
+              icon
+              size="small"
+              :variant="annotationForm.color === c.value ? 'tonal' : 'text'"
+              :color="annotationForm.color === c.value ? 'primary' : undefined"
+              :aria-label="t(c.labelKey)"
+              @click="annotationForm.color = c.value"
+            >
+              <span class="color-dot" :class="`color-dot-${c.value.toLowerCase()}`" />
+            </v-btn>
+          </div>
+          <v-textarea
+            v-model="annotationForm.note"
+            :label="t('library.reading.annotations.noteLabel')"
+            variant="outlined"
+            rows="3"
+            maxlength="1000"
+            counter="1000"
+          />
+          <div class="d-flex justify-space-between align-center mt-4">
+            <v-btn
+              v-if="editingAnnotation?.id"
+              color="error"
+              variant="text"
+              class="text-none"
+              @click="requestDeleteAnnotation(editingAnnotation)"
+            >
+              {{ t("library.reading.annotations.deleteBtn") }}
+            </v-btn>
+            <span v-else />
+            <div class="d-flex ga-2">
+              <v-btn
+                variant="text"
+                class="text-none"
+                @click="annotationDialogOpen = false"
+              >
+                {{ t("library.reading.annotations.cancelBtn") }}
+              </v-btn>
+              <v-btn
+                color="primary"
+                variant="flat"
+                rounded="pill"
+                class="font-weight-bold text-none px-5"
+                :loading="savingAnnotation"
+                @click="saveAnnotationDialog"
+              >
+                {{ t("library.reading.annotations.saveBtn") }}
+              </v-btn>
+            </div>
+          </div>
+        </v-card>
+      </v-dialog>
+
+      <!-- Dialog tạo Flashcard từ đoạn trích -->
+      <v-dialog v-model="quoteFlashcardDialogOpen" max-width="480">
+        <v-card class="rounded-xl pa-5">
+          <h3 class="text-h6 font-weight-bold text-primary mb-3">
+            {{ t("library.reading.annotations.createFlashcard") }}
+          </h3>
+          <v-text-field
+            v-model="quoteFlashcardForm.front"
+            :label="t('flashcards.frontLabel')"
+            variant="outlined"
+            maxlength="500"
+            class="mb-2"
+          />
+          <v-text-field
+            v-model="quoteFlashcardForm.back"
+            :label="t('flashcards.backLabel')"
+            variant="outlined"
+            maxlength="500"
+            autofocus
+            class="mb-2"
+          />
+          <v-select
+            v-model="quoteFlashcardForm.deckId"
+            :items="quoteDeckOptions"
+            item-title="title"
+            item-value="id"
+            :label="t('library.reading.annotations.flashcardDeckLabel')"
+            variant="outlined"
+            density="comfortable"
+          />
+          <div class="d-flex justify-end ga-2 mt-4">
+            <v-btn
+              variant="text"
+              class="text-none"
+              @click="quoteFlashcardDialogOpen = false"
+            >
+              {{ t("library.reading.annotations.cancelBtn") }}
+            </v-btn>
+            <v-btn
+              color="primary"
+              variant="flat"
+              rounded="pill"
+              class="font-weight-bold text-none px-5"
+              :loading="savingQuoteFlashcard"
+              :disabled="!quoteFlashcardForm.front.trim() || !quoteFlashcardForm.back.trim()"
+              @click="saveQuoteFlashcard"
+            >
+              {{ t("library.reading.annotations.saveBtn") }}
+            </v-btn>
+          </div>
+        </v-card>
+      </v-dialog>
+
+      <ConfirmDialog
+        v-model="deleteAnnotationDialogOpen"
+        :title="t('library.reading.annotations.deleteBtn')"
+        :message="t('library.reading.annotations.deleteConfirm')"
+        @confirm="confirmDeleteAnnotation"
+      />
     </v-main>
   </v-layout>
 </template>
@@ -1197,6 +1565,23 @@ import {
 import { extractFlashcardsFromLessonSections } from "../../utils/flashcardParsing";
 import { computeCursorInsertion } from "../../utils/cursorInsert";
 import SymbolPalette from "../../components/flashcards/SymbolPalette.vue";
+import HighlightableText from "../../components/lessons/HighlightableText.vue";
+import ConfirmDialog from "../../components/shared/ConfirmDialog.vue";
+import {
+  createLessonAnnotation,
+  deleteAnnotation,
+  listLessonAnnotations,
+  updateAnnotation,
+} from "../../services/annotations";
+import {
+  addFlashcards,
+  createFlashcardDeck,
+  listFlashcardDecks,
+} from "../../services/flashcards";
+import {
+  anchorAnnotation,
+  buildAnnotationFromSelection,
+} from "../../utils/annotationAnchor";
 import {
   parseVocabulary,
   splitPracticeAnswerText,
@@ -2042,8 +2427,338 @@ watch(
   },
 );
 
+const ANNOTATION_COLOR_OPTIONS = [
+  { value: "YELLOW", labelKey: "library.reading.annotations.colorYellow" },
+  { value: "GREEN", labelKey: "library.reading.annotations.colorGreen" },
+  { value: "BLUE", labelKey: "library.reading.annotations.colorBlue" },
+  { value: "PINK", labelKey: "library.reading.annotations.colorPink" },
+];
+
+const lessonAnnotations = ref([]);
+const showNotesDrawer = ref(false);
+const selectionToolbar = ref({
+  visible: false,
+  top: 0,
+  left: 0,
+  draft: null,
+});
+const annotationDialogOpen = ref(false);
+const editingAnnotation = ref(null);
+const annotationForm = ref({ quote: "", color: "YELLOW", note: "" });
+const savingAnnotation = ref(false);
+const deleteAnnotationDialogOpen = ref(false);
+const deletingAnnotation = ref(null);
+
+const quoteFlashcardDialogOpen = ref(false);
+const quoteFlashcardForm = ref({ front: "", back: "", deckId: "__new__" });
+const quoteDecks = ref([]);
+const savingQuoteFlashcard = ref(false);
+
+const quoteDeckOptions = computed(() => [
+  { id: "__new__", title: t("library.reading.annotations.flashcardNewDeck") },
+  ...quoteDecks.value.map((d) => ({ id: d.id, title: d.title })),
+]);
+
+async function loadLessonAnnotations() {
+  if (!authStore.isStudent || !lessonId.value) return;
+  try {
+    const data = await listLessonAnnotations(lessonId.value);
+    lessonAnnotations.value = Array.isArray(data) ? data : [];
+    const targetId = Number(route.query.annotationId);
+    if (targetId) {
+      const target = lessonAnnotations.value.find((a) => a.id === targetId);
+      if (target) {
+        nextTick(() => jumpToAnnotationInLesson(target));
+      }
+    }
+  } catch {
+    // ignore silently on initial load
+  }
+}
+
+function getBlockTextByKey(blockKey) {
+  const el = lessonContentRef.value?.querySelector(
+    `[data-block-key="${blockKey}"]`,
+  );
+  return el?.textContent || "";
+}
+
+function isAnnotationOrphaned(ann) {
+  const text = getBlockTextByKey(ann.blockKey);
+  if (!text) return true;
+  return !anchorAnnotation(text, ann);
+}
+
+function handleBlockSelection(event, sourceText) {
+  if (!authStore.isStudent) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) {
+    selectionToolbar.value.visible = false;
+    return;
+  }
+
+  const range = sel.getRangeAt(0);
+  const startBlock =
+    range.startContainer.nodeType === 1
+      ? range.startContainer.closest?.("[data-block-key]")
+      : range.startContainer.parentElement?.closest?.("[data-block-key]");
+  const endBlock =
+    range.endContainer.nodeType === 1
+      ? range.endContainer.closest?.("[data-block-key]")
+      : range.endContainer.parentElement?.closest?.("[data-block-key]");
+
+  if (!startBlock || !endBlock || startBlock !== endBlock) {
+    selectionToolbar.value.visible = false;
+    snackbar.value = {
+      show: true,
+      message: t("library.reading.annotations.singleBlockHint"),
+      color: "info",
+    };
+    return;
+  }
+
+  const blockKey = startBlock.getAttribute("data-block-key");
+  const selectedText = sel.toString().trim();
+  if (!selectedText || !blockKey) {
+    selectionToolbar.value.visible = false;
+    return;
+  }
+
+  const preRange = document.createRange();
+  preRange.selectNodeContents(startBlock);
+  preRange.setEnd(range.startContainer, range.startOffset);
+  const startOffset = preRange.toString().length;
+  const endOffset = startOffset + sel.toString().length;
+
+  const built = buildAnnotationFromSelection(
+    sourceText || startBlock.textContent || "",
+    startOffset,
+    endOffset,
+  );
+  if (!built) {
+    selectionToolbar.value.visible = false;
+    return;
+  }
+
+  const rect = range.getBoundingClientRect();
+  selectionToolbar.value = {
+    visible: true,
+    top: Math.max(12, rect.top - 48),
+    left: Math.max(12, Math.min(window.innerWidth - 280, rect.left)),
+    draft: {
+      ...built,
+      blockKey,
+    },
+  };
+}
+
+async function createHighlightFromSelection(color) {
+  const draft = selectionToolbar.value.draft;
+  if (!draft) return;
+  selectionToolbar.value.visible = false;
+  window.getSelection()?.removeAllRanges();
+
+  const tempId = -Date.now();
+  const optimistic = { id: tempId, ...draft, color, note: null };
+  lessonAnnotations.value = [...lessonAnnotations.value, optimistic];
+
+  try {
+    const saved = await createLessonAnnotation(lessonId.value, {
+      ...draft,
+      color,
+    });
+    lessonAnnotations.value = lessonAnnotations.value.map((a) =>
+      a.id === tempId ? saved : a,
+    );
+  } catch (err) {
+    lessonAnnotations.value = lessonAnnotations.value.filter(
+      (a) => a.id !== tempId,
+    );
+    snackbar.value = {
+      show: true,
+      message: err?.message || t("library.reading.annotations.saveError"),
+      color: "error",
+    };
+  }
+}
+
+function openNewNoteFromSelection() {
+  const draft = selectionToolbar.value.draft;
+  if (!draft) return;
+  selectionToolbar.value.visible = false;
+  window.getSelection()?.removeAllRanges();
+  editingAnnotation.value = { ...draft, id: null };
+  annotationForm.value = {
+    quote: draft.quote,
+    color: "YELLOW",
+    note: "",
+  };
+  annotationDialogOpen.value = true;
+}
+
+function openAnnotationPopover(ann) {
+  openAnnotationEditDialog(ann);
+}
+
+function openAnnotationEditDialog(ann) {
+  editingAnnotation.value = ann;
+  annotationForm.value = {
+    quote: ann.quote,
+    color: ann.color || "YELLOW",
+    note: ann.note || "",
+  };
+  annotationDialogOpen.value = true;
+}
+
+async function saveAnnotationDialog() {
+  if (savingAnnotation.value) return;
+  savingAnnotation.value = true;
+  try {
+    if (editingAnnotation.value?.id) {
+      const updated = await updateAnnotation(editingAnnotation.value.id, {
+        color: annotationForm.value.color,
+        note: annotationForm.value.note,
+      });
+      lessonAnnotations.value = lessonAnnotations.value.map((a) =>
+        a.id === updated.id ? updated : a,
+      );
+    } else if (editingAnnotation.value) {
+      const saved = await createLessonAnnotation(lessonId.value, {
+        ...editingAnnotation.value,
+        color: annotationForm.value.color,
+        note: annotationForm.value.note,
+      });
+      lessonAnnotations.value = [...lessonAnnotations.value, saved];
+    }
+    annotationDialogOpen.value = false;
+  } catch (err) {
+    snackbar.value = {
+      show: true,
+      message: err?.message || t("library.reading.annotations.saveError"),
+      color: "error",
+    };
+  } finally {
+    savingAnnotation.value = false;
+  }
+}
+
+function requestDeleteAnnotation(ann) {
+  deletingAnnotation.value = ann;
+  if (ann.note) {
+    deleteAnnotationDialogOpen.value = true;
+  } else {
+    confirmDeleteAnnotation();
+  }
+}
+
+async function confirmDeleteAnnotation() {
+  const target = deletingAnnotation.value;
+  if (!target) return;
+  deleteAnnotationDialogOpen.value = false;
+  annotationDialogOpen.value = false;
+  const prev = lessonAnnotations.value;
+  lessonAnnotations.value = lessonAnnotations.value.filter(
+    (a) => a.id !== target.id,
+  );
+  try {
+    await deleteAnnotation(target.id);
+  } catch (err) {
+    lessonAnnotations.value = prev;
+    snackbar.value = {
+      show: true,
+      message: err?.message || t("library.reading.annotations.saveError"),
+      color: "error",
+    };
+  } finally {
+    deletingAnnotation.value = null;
+  }
+}
+
+async function jumpToAnnotationInLesson(ann) {
+  showNotesDrawer.value = false;
+  // Auto-switch vocab section from card mode to list mode if needed
+  const m = String(ann.blockKey || "").match(/^s(\d+)-/);
+  if (m) {
+    vocabListMode.value = { ...vocabListMode.value, [Number(m[1])]: true };
+    await nextTick();
+  }
+
+  const targetEl =
+    lessonContentRef.value?.querySelector(`[data-annotation-id="${ann.id}"]`) ||
+    lessonContentRef.value?.querySelector(`[data-block-key="${ann.blockKey}"]`);
+
+  if (targetEl) {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    targetEl.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "center",
+    });
+    targetEl.classList.add("annotation-pulse");
+    setTimeout(() => targetEl.classList.remove("annotation-pulse"), 1600);
+  }
+}
+
+async function openQuoteFlashcardModal() {
+  const draft = selectionToolbar.value.draft;
+  if (!draft) return;
+  selectionToolbar.value.visible = false;
+  window.getSelection()?.removeAllRanges();
+  quoteFlashcardForm.value = {
+    front: draft.quote.slice(0, 500),
+    back: "",
+    deckId: "__new__",
+  };
+  quoteFlashcardDialogOpen.value = true;
+  try {
+    const decks = await listFlashcardDecks();
+    quoteDecks.value = Array.isArray(decks) ? decks : [];
+  } catch {
+    quoteDecks.value = [];
+  }
+}
+
+async function saveQuoteFlashcard() {
+  if (savingQuoteFlashcard.value) return;
+  savingQuoteFlashcard.value = true;
+  try {
+    let deckId = quoteFlashcardForm.value.deckId;
+    if (deckId === "__new__") {
+      const deck = await createFlashcardDeck({
+        title: lesson.value?.title || "Flashcards",
+        subject: book.value?.subject || undefined,
+      });
+      deckId = deck.id;
+    }
+    await addFlashcards(deckId, [
+      {
+        front: quoteFlashcardForm.value.front.trim(),
+        back: quoteFlashcardForm.value.back.trim(),
+      },
+    ]);
+    quoteFlashcardDialogOpen.value = false;
+    snackbar.value = {
+      show: true,
+      message: t("library.reading.annotations.flashcardSaved"),
+      color: "primary",
+    };
+  } catch (err) {
+    snackbar.value = {
+      show: true,
+      message: err?.message || t("library.reading.annotations.saveError"),
+      color: "error",
+    };
+  } finally {
+    savingQuoteFlashcard.value = false;
+  }
+}
+
 onMounted(() => {
   fetchLesson();
+  if (authStore.isStudent) {
+    loadLessonAnnotations();
+  }
   loadVoices();
   if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -2677,5 +3392,40 @@ onBeforeUnmount(() => {
   .vocab-card--flipped .vocab-card-back {
     display: flex;
   }
+}
+.annotation-floating-toolbar {
+  position: fixed;
+  z-index: 2500;
+  border: 1px solid #dce6f5;
+  background: #ffffff;
+}
+
+.color-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.color-dot-yellow {
+  background-color: #facc15;
+}
+
+.color-dot-green {
+  background-color: #4ade80;
+}
+
+.color-dot-blue {
+  background-color: #60a5fa;
+}
+
+.color-dot-pink {
+  background-color: #f472b6;
+}
+
+.annotation-pulse {
+  outline: 2px solid #1f5fd0;
+  outline-offset: 2px;
+  transition: outline-color 0.4s ease;
 }
 </style>

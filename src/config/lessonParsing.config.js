@@ -10,6 +10,8 @@
 export const VOCAB_CONFIG = {
   // Minimum matched lines in a section/block to switch to card view
   minCardsForCardView: 3,
+  // Maximum length of the meaning part (excluding example) to avoid matching long prose bullets
+  maxMeaningLength: 120,
   // Separators between word (+ optional POS) and meaning
   separators: [":", "–", "-"],
   // Labels introducing an example sentence (case-insensitive)
