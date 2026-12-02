@@ -143,6 +143,12 @@ const items = [
     ],
   },
   {
+    label: "library.reading.annotations.sidebarTitle",
+    icon: "mdi-marker",
+    to: "/student/notes",
+    match: ["student-notes"],
+  },
+  {
     label: "studentSidebar.manualAssignments",
     icon: "mdi-cloud-upload-outline",
     to: "/manual-assignments",

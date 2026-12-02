@@ -71,7 +71,7 @@ export function parseVocabulary(text) {
       example = rest.slice(idx + exMatch[0].length).trim();
     }
 
-    if (!meaning) {
+    if (!meaning || meaning.length > (VOCAB_CONFIG.maxMeaningLength ?? 120)) {
       plainLines.push(line);
       continue;
     }

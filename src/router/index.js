@@ -98,6 +98,12 @@ const routes = [
     meta: { roles: ["STUDENT"] },
   },
   {
+    path: "/student/notes",
+    name: "student-notes",
+    component: () => import("../views/student/StudentNotesView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
     path: "/student/leaderboard",
     name: "student-leaderboard",
     component: () => import("../views/student/LeaderboardView.vue"),
