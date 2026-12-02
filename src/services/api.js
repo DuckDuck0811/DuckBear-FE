@@ -131,7 +131,15 @@ export async function api(
   }
   // 403: Không đủ quyền
   if (response.status === 403) {
-    const error = new Error("Bạn không có quyền thực hiện thao tác này");
+    let message = "Bạn không có quyền thực hiện thao tác này";
+    try {
+      const data = await response.json();
+      if (Array.isArray(data?.message)) message = data.message.join(", ");
+      else if (typeof data?.message === "string") message = data.message;
+    } catch {
+      // Keep the generic message when the server returned no JSON body.
+    }
+    const error = new Error(message);
     error.status = response.status;
     throw error;
   }
