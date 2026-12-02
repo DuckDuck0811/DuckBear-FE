@@ -409,11 +409,13 @@ function scrollToQuestion(index) {
   if (scrollTimeout) clearTimeout(scrollTimeout);
   scrollTimeout = setTimeout(() => {
     isProgrammaticScrolling = false;
-  }, 750);
+  }, 1600);
 
   const el = document.getElementById("question-card-" + index);
   if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const stickyOffset = 175;
+    const top = el.getBoundingClientRect().top + window.scrollY - stickyOffset;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 }
 
@@ -462,11 +464,17 @@ function confirmFinalSubmit() {
 function scrollActiveChipIntoView(index) {
   nextTick(() => {
     const chipEl = document.getElementById("chip-question-" + index);
-    if (chipEl) {
-      chipEl.scrollIntoView({
+    const bar = document.getElementById("question-chips-bar");
+    if (!chipEl || !bar) return;
+
+    // Scroll only the horizontal chip bar. scrollIntoView can also move the
+    // page vertically and pull the student back to the question header.
+    const chipRect = chipEl.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
+    if (chipRect.left < barRect.left || chipRect.right > barRect.right) {
+      bar.scrollBy({
+        left: chipRect.left - barRect.left - (bar.clientWidth - chipEl.clientWidth) / 2,
         behavior: "smooth",
-        inline: "center",
-        block: "nearest",
       });
     }
   });
