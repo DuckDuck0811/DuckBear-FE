@@ -80,6 +80,24 @@ const routes = [
     meta: { roles: ["STUDENT"] },
   },
   {
+    path: "/student/mock-exam",
+    name: "student-mock-exam",
+    component: () => import("../views/student/MockExamSetupView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
+    path: "/student/mock-exam/:id",
+    name: "student-mock-exam-room",
+    component: () => import("../views/student/MockExamRoomView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
+    path: "/student/mock-exam/:id/result",
+    name: "student-mock-exam-result",
+    component: () => import("../views/student/MockExamResultView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
     path: "/student/leaderboard",
     name: "student-leaderboard",
     component: () => import("../views/student/LeaderboardView.vue"),
