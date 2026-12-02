@@ -133,6 +133,16 @@ const items = [
     match: ["student-practice", "student-practice-session"],
   },
   {
+    label: "mockExam.sidebarTitle",
+    icon: "mdi-timer-outline",
+    to: "/student/mock-exam",
+    match: [
+      "student-mock-exam",
+      "student-mock-exam-room",
+      "student-mock-exam-result",
+    ],
+  },
+  {
     label: "studentSidebar.manualAssignments",
     icon: "mdi-cloud-upload-outline",
     to: "/manual-assignments",
