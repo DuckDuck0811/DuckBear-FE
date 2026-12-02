@@ -338,8 +338,10 @@ function goHome() {
 .app-header {
   position: fixed !important;
   top: 0 !important;
-  left: 0;
-  right: 0;
+  inset-inline: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
   z-index: 100;
 }
 

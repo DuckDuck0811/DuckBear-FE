@@ -149,7 +149,32 @@
         />
 
         <!-- Lưới Thẻ Sách BookCard Responsive -->
-        <v-row v-else class="fade-in-up">
+        <div v-else class="fade-in-up">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-4">
+          <v-chip color="primary" variant="tonal" prepend-icon="mdi-bookshelf" class="font-weight-bold">
+            {{
+              searchQuery || selectedSubject || selectedGrade
+                ? t("admin.books.filteredCount", {
+                    filtered: sortedBooks.length,
+                    total: books.length,
+                  })
+                : t("admin.books.totalCount", { count: books.length })
+            }}
+          </v-chip>
+          <v-select
+            v-model="sortBy"
+            :items="sortOptions"
+            item-title="title"
+            item-value="value"
+            :label="t('admin.books.sortLabel')"
+            variant="outlined"
+            density="compact"
+            hide-details
+            bg-color="white"
+            style="max-width: 210px"
+          />
+        </div>
+        <v-row class="fade-in-up">
           <v-col
             v-for="book in pagedBooks"
             :key="book.id"
@@ -172,6 +197,7 @@
           </v-col>
         </v-row>
         <ListPagination v-model="booksPage" :total="books.length" />
+        </div>
       </v-container>
 
       <!-- Dialog Thêm / Sửa Sách (Vuetify rounded="xl") -->
@@ -321,7 +347,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
@@ -339,6 +365,7 @@ import {
   fetchBaseSubjects,
 } from "../../config/subjects.config.js";
 
+const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
@@ -601,6 +628,9 @@ function goToDetail(book) {
 }
 
 onMounted(() => {
+  if (typeof route.query.subject === "string" && route.query.subject.trim()) {
+    selectedSubject.value = route.query.subject.trim();
+  }
   fetchBaseSubjectOptions();
   fetchSubjects();
   fetchBooks();

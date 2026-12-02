@@ -12,6 +12,18 @@ const routes = [
     component: () => import("../views/auth/LoginView.vue"),
   },
   {
+    path: "/admin/subjects",
+    name: "admin-subjects",
+    component: () => import("../views/admin/AdminSubjectsView.vue"),
+    meta: { roles: ["ADMIN"] },
+  },
+  {
+    path: "/admin/curriculum",
+    name: "admin-curriculum-management",
+    component: () => import("../views/admin/AdminCurriculumView.vue"),
+    meta: { roles: ["ADMIN"] },
+  },
+  {
     path: "/admin/accounts",
     name: "admin-accounts",
     component: () => import("../views/admin/AdminUsersView.vue"),
