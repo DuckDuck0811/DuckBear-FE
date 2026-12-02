@@ -330,6 +330,33 @@
     "subjectManagement": "Quản lý môn học",
     "comingSoon": "Sắp ra mắt"
   },
+  "admin": {
+    "subjects": {
+      "totalCount": "{count} môn học",
+      "filteredCount": "{filtered}/{total} môn",
+      "noBooks": "Chưa có giáo trình",
+      "cannotDeleteTooltip": "Không thể xóa vì còn {count} giáo trình",
+      "deleteConfirmWithDecks": "Bạn có chắc muốn xóa môn \"{name}\"? Lưu ý: vẫn còn {decks} bộ thẻ ghi nhớ đang gắn môn này.",
+      "filterAll": "Tất cả",
+      "filterWithBooks": "Có giáo trình",
+      "filterWithoutBooks": "Chưa có giáo trình",
+      "sortLabel": "Sắp xếp",
+      "sortAZ": "Tên A–Z",
+      "sortZA": "Tên Z–A",
+      "sortMostBooks": "Nhiều giáo trình nhất",
+      "sortLeastBooks": "Ít giáo trình nhất",
+      "clearFilters": "Xóa bộ lọc",
+      "emptyFiltered": "Không tìm thấy môn học phù hợp.",
+      "editAria": "Sửa môn {name}",
+      "deleteAria": "Xóa môn {name}",
+      "nameRequired": "Tên môn học không được để trống.",
+      "nameTooLong": "Tên môn học tối đa 80 ký tự.",
+      "nameDuplicate": "Tên môn học này đã tồn tại.",
+      "updatedSync": "Đã cập nhật môn học ({books} giáo trình, {decks} bộ thẻ).",
+      "loadError": "Không thể tải danh sách môn học.",
+      "retry": "Thử lại"
+    }
+  },
   "adminSubjects": {
     "title": "Quản lý môn học",
     "subtitle": "Thêm, đổi tên và quản lý các môn dùng trong thư viện giáo trình.",

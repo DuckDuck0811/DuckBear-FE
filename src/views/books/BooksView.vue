@@ -321,7 +321,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
@@ -339,6 +339,7 @@ import {
   fetchBaseSubjects,
 } from "../../config/subjects.config.js";
 
+const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
@@ -601,6 +602,9 @@ function goToDetail(book) {
 }
 
 onMounted(() => {
+  if (typeof route.query.subject === "string" && route.query.subject.trim()) {
+    selectedSubject.value = route.query.subject.trim();
+  }
   fetchBaseSubjectOptions();
   fetchSubjects();
   fetchBooks();

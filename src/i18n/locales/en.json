@@ -330,6 +330,33 @@
     "subjectManagement": "Subject management",
     "comingSoon": "Coming soon"
   },
+  "admin": {
+    "subjects": {
+      "totalCount": "{count} subjects",
+      "filteredCount": "{filtered}/{total} subjects",
+      "noBooks": "No books yet",
+      "cannotDeleteTooltip": "Cannot delete because {count} book(s) still use it",
+      "deleteConfirmWithDecks": "Are you sure you want to delete \"{name}\"? Note: {decks} flashcard deck(s) still reference this subject.",
+      "filterAll": "All",
+      "filterWithBooks": "Has books",
+      "filterWithoutBooks": "No books",
+      "sortLabel": "Sort",
+      "sortAZ": "Name A–Z",
+      "sortZA": "Name Z–A",
+      "sortMostBooks": "Most books",
+      "sortLeastBooks": "Least books",
+      "clearFilters": "Clear filters",
+      "emptyFiltered": "No matching subjects found.",
+      "editAria": "Edit subject {name}",
+      "deleteAria": "Delete subject {name}",
+      "nameRequired": "Subject name is required.",
+      "nameTooLong": "Subject name must be at most 80 characters.",
+      "nameDuplicate": "This subject name already exists.",
+      "updatedSync": "Subject updated ({books} books, {decks} decks).",
+      "loadError": "Failed to load subjects.",
+      "retry": "Retry"
+    }
+  },
   "adminSubjects": {
     "title": "Subject management",
     "subtitle": "Add, rename, and manage subjects used in the curriculum library.",
