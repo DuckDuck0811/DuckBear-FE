@@ -371,13 +371,17 @@
             </div>
 
             <v-alert
-              v-if="!canManage && !canCreate && questionBankCount"
+              v-if="!canManage && questionBankCount"
               type="info"
               variant="tonal"
               density="comfortable"
               class="mb-4"
             >
-              {{ t("questionBank.readOnlySharedBook") }}
+              {{
+                canCreate
+                  ? t("questionBank.sharedBookContribution")
+                  : t("questionBank.readOnlySharedBook")
+              }}
             </v-alert>
 
             <v-expand-transition>
