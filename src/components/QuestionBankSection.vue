@@ -647,9 +647,24 @@
                       variant="tonal"
                       prepend-icon="mdi-plus-circle-outline"
                       :loading="savingDraftIndex === draft.draftIndex"
-                      :disabled="isSavingAllDrafts"
+                      :disabled="
+                        isSavingAllDrafts || savingDraftIndex !== null
+                      "
                       @click="saveDraft(draft.draftIndex)"
                       >{{ t("questionBank.addDraft") }}</v-btn
+                    >
+                    <v-btn
+                      v-if="canCreate"
+                      size="small"
+                      color="primary"
+                      variant="tonal"
+                      prepend-icon="mdi-earth"
+                      :loading="savingDraftIndex === draft.draftIndex"
+                      :disabled="
+                        isSavingAllDrafts || savingDraftIndex !== null
+                      "
+                      @click="saveDraft(draft.draftIndex, true)"
+                      >{{ t("questionBank.addDraftPublic") }}</v-btn
                     >
                   </div>
                 </div>
@@ -1643,15 +1658,16 @@ function draftPayload(draft) {
   };
 }
 
-async function saveDraft(index) {
+async function saveDraft(index, isPublic = false) {
   const draft = generatedQuestions.value[index];
-  if (!draft) return;
+  if (!draft || savingDraftIndex.value !== null || isSavingAllDrafts.value)
+    return;
   savingDraftIndex.value = index;
   errorMessage.value = "";
   try {
     await api(`/lessons/${props.lessonId}/questions`, {
       method: "POST",
-      body: draftPayload(draft),
+      body: { ...draftPayload(draft), ...(isPublic ? { isPublic: true } : {}) },
     });
     questionBankStore.removeDraft(authStore.user?.id, props.lessonId, index);
     await loadQuestions();
