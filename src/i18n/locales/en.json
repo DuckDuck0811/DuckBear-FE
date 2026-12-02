@@ -443,6 +443,7 @@
     "savedStatus": "Saved",
     "noFilteredQuestions": "No questions match these filters.",
     "readOnlySharedBook": "You can view these questions; only the book owner can edit them.",
+    "sharedBookContribution": "You can add private questions to this book. Only the question author or an admin can edit or delete them.",
     "button": "Questions",
     "pageTitle": "Question bank",
     "pageSubtitle": "Track questions by lesson, find gaps, and manage the bank.",

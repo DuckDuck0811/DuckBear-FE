@@ -443,6 +443,7 @@
     "savedStatus": "Đã lưu",
     "noFilteredQuestions": "Không có câu hỏi phù hợp bộ lọc.",
     "readOnlySharedBook": "Bạn có thể xem câu hỏi; chỉ chủ sở hữu sách mới có thể chỉnh sửa.",
+    "sharedBookContribution": "Bạn có thể thêm câu hỏi riêng vào sách này. Chỉ người tạo câu hỏi hoặc Admin mới có thể sửa/xóa câu hỏi đó.",
     "button": "Câu hỏi",
     "pageTitle": "Ngân hàng câu hỏi",
     "pageSubtitle": "Theo dõi câu hỏi theo bài học, rà soát chỗ còn thiếu và quản lý ngân hàng.",
