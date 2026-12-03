@@ -891,7 +891,7 @@
 
           <!-- Cột Mục lục sticky bên phải cho Desktop (>= 1280px) -->
           <aside
-            v-if="tocItems.length > 1"
+            v-if="tocItems.length > 1 && !showNotesDrawer"
             class="lesson-toc-column d-none d-xl-block"
             :aria-label="t('library.reading.tocAriaLabel')"
           >
@@ -1341,82 +1341,6 @@
         </v-btn>
       </v-card>
 
-      <!-- Ngăn Ghi chú của bài -->
-      <v-navigation-drawer
-        v-if="authStore.isStudent"
-        v-model="showNotesDrawer"
-        location="right"
-        temporary
-        width="360"
-      >
-        <div class="pa-4">
-          <div class="d-flex align-center justify-space-between mb-3">
-            <h3 class="text-h6 font-weight-bold text-primary">
-              {{ t("library.reading.annotations.lessonNotesTitle") }}
-            </h3>
-            <v-btn
-              icon="mdi-close"
-              size="small"
-              variant="text"
-              @click="showNotesDrawer = false"
-            />
-          </div>
-
-          <div
-            v-if="!lessonAnnotations.length"
-            class="text-body-2 text-secondary py-6 text-center"
-          >
-            {{ t("library.reading.annotations.emptyLessonNotes") }}
-          </div>
-
-          <div v-else class="d-flex flex-column ga-3">
-            <v-card
-              v-for="ann in lessonAnnotations"
-              :key="ann.id"
-              variant="outlined"
-              class="rounded-xl pa-3"
-              @click="jumpToAnnotationInLesson(ann)"
-            >
-              <div class="d-flex align-center justify-space-between ga-2 mb-1">
-                <span
-                  class="color-dot"
-                  :class="`color-dot-${ann.color.toLowerCase()}`"
-                />
-                <v-chip
-                  v-if="isAnnotationOrphaned(ann)"
-                  size="x-small"
-                  color="warning"
-                  variant="tonal"
-                >
-                  {{ t("library.reading.annotations.orphanedBadge") }}
-                </v-chip>
-                <div class="ml-auto d-flex ga-1" @click.stop>
-                  <v-btn
-                    icon="mdi-pencil-outline"
-                    size="x-small"
-                    variant="text"
-                    @click="openAnnotationEditDialog(ann)"
-                  />
-                  <v-btn
-                    icon="mdi-delete-outline"
-                    size="x-small"
-                    variant="text"
-                    color="error"
-                    @click="requestDeleteAnnotation(ann)"
-                  />
-                </div>
-              </div>
-              <div class="text-body-2 font-weight-bold mb-1">
-                {{ ann.quote }}
-              </div>
-              <div v-if="ann.note" class="text-caption text-secondary">
-                {{ ann.note }}
-              </div>
-            </v-card>
-          </div>
-        </div>
-      </v-navigation-drawer>
-
       <!-- Dialog xem/sửa ghi chú -->
       <v-dialog v-model="annotationDialogOpen" max-width="460">
         <v-card class="rounded-xl pa-5">
@@ -1546,11 +1470,90 @@
         @confirm="confirmDeleteAnnotation"
       />
     </v-main>
+
+    <!-- Dock beside the lesson on desktop; use an overlay drawer on smaller screens. -->
+    <v-navigation-drawer
+      v-if="authStore.isStudent"
+      v-model="showNotesDrawer"
+      location="right"
+      :permanent="!mobile"
+      :temporary="mobile"
+      :width="360"
+      class="lesson-notes-drawer"
+    >
+      <div class="pa-4">
+        <div class="d-flex align-center justify-space-between mb-3">
+          <h3 class="text-h6 font-weight-bold text-primary">
+            {{ t("library.reading.annotations.lessonNotesTitle") }}
+          </h3>
+          <v-btn
+            icon="mdi-close"
+            size="small"
+            variant="text"
+            @click="showNotesDrawer = false"
+          />
+        </div>
+
+        <div
+          v-if="!lessonAnnotations.length"
+          class="text-body-2 text-secondary py-6 text-center"
+        >
+          {{ t("library.reading.annotations.emptyLessonNotes") }}
+        </div>
+
+        <div v-else class="d-flex flex-column ga-3">
+          <v-card
+            v-for="ann in lessonAnnotations"
+            :key="ann.id"
+            variant="outlined"
+            class="rounded-xl pa-3"
+            @click="jumpToAnnotationInLesson(ann)"
+          >
+            <div class="d-flex align-center justify-space-between ga-2 mb-1">
+              <span
+                class="color-dot"
+                :class="`color-dot-${ann.color.toLowerCase()}`"
+              />
+              <v-chip
+                v-if="isAnnotationOrphaned(ann)"
+                size="x-small"
+                color="warning"
+                variant="tonal"
+              >
+                {{ t("library.reading.annotations.orphanedBadge") }}
+              </v-chip>
+              <div class="ml-auto d-flex ga-1" @click.stop>
+                <v-btn
+                  icon="mdi-pencil-outline"
+                  size="x-small"
+                  variant="text"
+                  @click="openAnnotationEditDialog(ann)"
+                />
+                <v-btn
+                  icon="mdi-delete-outline"
+                  size="x-small"
+                  variant="text"
+                  color="error"
+                  @click="requestDeleteAnnotation(ann)"
+                />
+              </div>
+            </div>
+            <div class="text-body-2 font-weight-bold mb-1">
+              {{ ann.quote }}
+            </div>
+            <div v-if="ann.note" class="text-caption text-secondary">
+              {{ ann.note }}
+            </div>
+          </v-card>
+        </div>
+      </div>
+    </v-navigation-drawer>
   </v-layout>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { useDisplay } from "vuetify";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
@@ -1598,6 +1601,7 @@ import LessonQuickQuizDialog from "../../components/lessons/LessonQuickQuizDialo
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const { mobile } = useDisplay({ mobileBreakpoint: "lg" });
 const gamificationStore = useGamificationStore();
 const flashcardStore = useFlashcardStore();
 const { t } = useI18n();
@@ -3398,6 +3402,13 @@ onBeforeUnmount(() => {
   z-index: 2500;
   border: 1px solid #dce6f5;
   background: #ffffff;
+}
+
+.lesson-notes-drawer {
+  position: fixed !important;
+  top: 70px !important;
+  height: calc(100vh - 70px) !important;
+  height: calc(100dvh - 70px) !important;
 }
 
 .color-dot {
