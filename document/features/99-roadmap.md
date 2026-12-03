@@ -9,7 +9,8 @@
 | Ghi chú/highlight bài học | Đã có | LessonView hỗ trợ chọn đoạn/ghi chú và trang `/student/notes`; xem [BE feature note](../../../../docs/features/09-lesson-annotations.md). |
 | Live Kahoot / quiz realtime | Chưa thấy | Chưa tìm thấy route/component hoặc luồng quiz realtime. |
 | Tìm kiếm toàn văn nội dung bài | Chưa thấy | UI tìm bài hiện có tìm theo tên bài/sách; chưa thấy tìm trong thân bài. |
-| Production deploy | Chưa xác minh | Có [tài liệu deploy](../deployment.md); trạng thái pipeline và môi trường production không thể kết luận từ UI/source FE. |
+| Cấu hình deploy FE | Đã có trong repo | Có [Vercel config](../../vercel.json) với SPA rewrite và [tài liệu deploy](../deployment.md). |
+| Production FE | Đã deploy trên Vercel | Theo xác nhận của người dùng; `vercel.json` cấu hình SPA rewrite cho Vue Router history mode. |
 
 ## Luồng hiện có
 
