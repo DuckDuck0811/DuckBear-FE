@@ -64,37 +64,89 @@
         </div>
       </v-card>
 
-      <div
-        class="map-heading d-flex flex-wrap align-center justify-space-between ga-3 mb-3"
-      >
-        <h3 class="text-h6 font-weight-bold mb-0">
-          {{ t("questionBank.coverageMap") }}
-        </h3>
-        <div
-          class="coverage-legend"
-          :aria-label="t('questionBank.coverageLegend')"
-        >
-          <span
-            ><i class="legend-empty">{{ t("questionBank.emptyMark") }}</i
-            >{{ t("questionBank.noQuestions") }}</span
-          >
-          <span
-            ><i class="legend-low">{{ t("questionBank.rangeOneToFive") }}</i
-            >{{ t("questionBank.oneToFive") }}</span
-          >
-          <span
-            ><i class="legend-mid">{{ t("questionBank.rangeSixToTen") }}</i
-            >{{ t("questionBank.sixToTen") }}</span
-          >
-          <span
-            ><i class="legend-high">{{ t("questionBank.rangeElevenPlus") }}</i
-            >{{ t("questionBank.elevenPlus") }}</span
-          >
-          <span
-            ><i class="legend-thin"><b /></i
-            >{{ t("questionBank.thinQuestionsLabel") }}</span
-          >
+      <div class="coverage-toolbar mb-3">
+        <div class="coverage-heading">
+          <h3 class="text-h6 font-weight-bold mb-1">
+            {{ t("questionBank.coverageMap") }}
+          </h3>
+          <p class="text-body-2 text-medium-emphasis mb-0">
+            {{ t("questionBank.coverageMapHint") }}
+          </p>
         </div>
+        <v-btn-toggle
+          :model-value="displayMode"
+          mandatory
+          color="primary"
+          variant="outlined"
+          divided
+          density="compact"
+          rounded="lg"
+          :aria-label="t('questionBank.viewMode')"
+          @update:model-value="displayMode = $event"
+        >
+          <v-btn
+            value="map"
+            icon="mdi-view-grid-outline"
+            :aria-label="t('questionBank.mapView')"
+          />
+          <v-btn
+            value="list"
+            icon="mdi-view-list-outline"
+            :aria-label="t('questionBank.listView')"
+          />
+        </v-btn-toggle>
+      </div>
+      <div v-if="units.length" class="coverage-filters mb-3">
+        <v-btn-toggle
+          :model-value="lessonFilter"
+          mandatory
+          color="primary"
+          variant="tonal"
+          density="comfortable"
+          rounded="lg"
+          :aria-label="t('questionBank.lessonFilter')"
+          @update:model-value="lessonFilter = $event"
+        >
+          <v-btn value="ALL">{{ t("questionBank.allLessons") }}</v-btn>
+          <v-btn value="FILLED">{{
+            t("questionBank.lessonsWithQuestionsTab")
+          }}</v-btn>
+          <v-btn value="EMPTY">{{
+            t("questionBank.lessonsWithoutQuestions")
+          }}</v-btn>
+        </v-btn-toggle>
+        <span class="coverage-total">{{
+          t("questionBank.topicLessonCount", {
+            topics: units.length,
+            lessons: total,
+          })
+        }}</span>
+      </div>
+      <div
+        v-if="displayMode === 'map' && units.length"
+        class="coverage-legend mb-3"
+        :aria-label="t('questionBank.coverageLegend')"
+      >
+        <span
+          ><i class="legend-empty">{{ t("questionBank.emptyMark") }}</i
+          >{{ t("questionBank.noQuestions") }}</span
+        >
+        <span
+          ><i class="legend-low">{{ t("questionBank.rangeOneToFive") }}</i
+          >{{ t("questionBank.oneToFive") }}</span
+        >
+        <span
+          ><i class="legend-mid">{{ t("questionBank.rangeSixToTen") }}</i
+          >{{ t("questionBank.sixToTen") }}</span
+        >
+        <span
+          ><i class="legend-high">{{ t("questionBank.rangeElevenPlus") }}</i
+          >{{ t("questionBank.elevenPlus") }}</span
+        >
+        <span
+          ><i class="legend-thin"><b /></i
+          >{{ t("questionBank.thinQuestionsLabel") }}</span
+        >
       </div>
       <v-card
         v-if="!units.length"
@@ -102,9 +154,20 @@
         variant="tonal"
         >{{ t("questionBank.noLessons") }}</v-card
       >
-      <div v-else class="unit-grid">
-        <section v-for="unit in units" :key="unit.id" class="unit-row">
+      <v-card
+        v-else-if="!filteredUnits.length"
+        class="pa-5 text-body-2 text-medium-emphasis rounded-xl"
+        variant="tonal"
+        >{{ t("questionBank.noLessonsForFilter") }}</v-card
+      >
+      <div
+        v-else
+        class="unit-grid"
+        :class="{ 'unit-grid--list': displayMode === 'list' }"
+      >
+        <section v-for="unit in filteredUnits" :key="unit.id" class="unit-row">
           <div class="unit-heading">
+            <span class="unit-index">{{ unitNumber(unit.index) }}</span>
             <strong>{{ unit.title }}</strong>
           </div>
           <span class="unit-coverage">{{
@@ -113,42 +176,82 @@
               total: unit.lessons.length,
             })
           }}</span>
-          <div class="lesson-map">
+          <div v-if="displayMode === 'map'" class="lesson-map">
             <v-tooltip
-              v-for="(lesson, index) in unit.lessons"
-              :key="lesson.id"
-              :text="lessonTooltip(unit, index, lesson)"
+              v-for="entry in unit.visibleLessons"
+              :key="entry.lesson.id"
+              :text="lessonTooltip(unit, entry.index, entry.lesson)"
               location="top"
             >
               <template #activator="{ props: tooltipProps }">
                 <v-btn
                   v-bind="tooltipProps"
                   class="lesson-tile"
-                  :class="tileClass(lesson)"
-                  :aria-label="lessonAria(unit, index, lesson)"
-                  :title="lessonTooltip(unit, index, lesson)"
+                  :class="tileClass(entry.lesson)"
+                  :aria-label="lessonAria(unit, entry.index, entry.lesson)"
+                  :title="lessonTooltip(unit, entry.index, entry.lesson)"
                   @click="
-                    emit('select-lesson', { book, chapter: unit, lesson })
+                    emit('select-lesson', {
+                      book,
+                      chapter: unit,
+                      lesson: entry.lesson,
+                    })
                   "
                 >
                   <span class="lesson-tile-number">{{
-                    t("questionBank.lessonNumberShort", { number: index + 1 })
+                    t("questionBank.lessonNumberShort", {
+                      number: entry.index + 1,
+                    })
                   }}</span>
-                  <span class="lesson-tile-count">{{ tileText(lesson) }}</span>
+                  <span class="lesson-tile-count">{{
+                    tileText(entry.lesson)
+                  }}</span>
                   <span
-                    v-if="isThin(lesson)"
+                    v-if="isThin(entry.lesson)"
                     class="lesson-thin-mark"
                     aria-hidden="true"
                     >!</span
                   >
                   <i
-                    v-if="isThin(lesson)"
+                    v-if="isThin(entry.lesson)"
                     class="lesson-thin-dot"
                     aria-hidden="true"
                   />
                 </v-btn>
               </template>
             </v-tooltip>
+          </div>
+          <div v-else class="lesson-list">
+            <button
+              v-for="entry in unit.visibleLessons"
+              :key="entry.lesson.id"
+              type="button"
+              class="lesson-list-item"
+              :class="{
+                'lesson-list-item--empty': !questionCount(entry.lesson),
+              }"
+              :aria-label="lessonAria(unit, entry.index, entry.lesson)"
+              @click="
+                emit('select-lesson', {
+                  book,
+                  chapter: unit,
+                  lesson: entry.lesson,
+                })
+              "
+            >
+              <span class="lesson-list-number">{{
+                t("questionBank.lessonNumberShort", {
+                  number: entry.index + 1,
+                })
+              }}</span>
+              <span class="lesson-list-title">{{ entry.lesson.title }}</span>
+              <span class="lesson-list-count">{{
+                t("questionBank.questionCountLabel", {
+                  count: questionCount(entry.lesson),
+                })
+              }}</span>
+              <v-icon icon="mdi-chevron-right" size="18" aria-hidden="true" />
+            </button>
           </div>
         </section>
       </div>
@@ -181,13 +284,14 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   getSubjectTheme,
   subjectThemeGradient,
   subjectThemeStyle,
 } from "../../utils/subjectTheme.js";
+import { filterQuestionBankUnits } from "../../utils/questionBankCoverage.js";
 
 const props = defineProps({
   book: { type: Object, default: null },
@@ -198,16 +302,22 @@ const props = defineProps({
 });
 const emit = defineEmits(["retry", "select-lesson", "continue"]);
 const { t } = useI18n();
+const displayMode = ref("map");
+const lessonFilter = ref("ALL");
 const units = computed(() =>
-  (props.book?.chapters || []).map((chapter) => {
+  (props.book?.chapters || []).map((chapter, index) => {
     const lessons = chapter.lessons || [];
     return {
       ...chapter,
       lessons,
+      index,
       filled: lessons.filter((lesson) => Number(lesson?._count?.questions) > 0)
         .length,
     };
   }),
+);
+const filteredUnits = computed(() =>
+  filterQuestionBankUnits(units.value, lessonFilter.value),
 );
 const total = computed(() =>
   units.value.reduce((sum, unit) => sum + unit.lessons.length, 0),
@@ -268,6 +378,9 @@ function tileClass(lesson) {
 }
 function tileText(lesson) {
   return questionCount(lesson);
+}
+function unitNumber(index) {
+  return String(index + 1).padStart(2, "0");
 }
 function lessonAria(unit, index, lesson) {
   return t("questionBank.lessonTileLabel", {
@@ -344,6 +457,25 @@ function lessonTooltip(unit, index, lesson) {
   flex-wrap: wrap;
   gap: 8px;
 }
+.coverage-toolbar,
+.coverage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.coverage-heading {
+  min-width: 0;
+}
+.coverage-filters :deep(.v-btn) {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.coverage-total {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 13px;
+}
 .coverage-legend {
   display: flex;
   flex-wrap: wrap;
@@ -393,9 +525,15 @@ function lessonTooltip(unit, index, lesson) {
   padding: 8px 2px 10px;
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
+.unit-grid--list {
+  grid-template-columns: minmax(0, 1fr);
+}
 .unit-heading {
+  display: flex;
+  align-items: center;
   min-width: 0;
-  margin-bottom: 0;
+  gap: 10px;
+  margin-bottom: 4px;
   font-size: 14px;
 }
 .unit-heading strong {
@@ -403,6 +541,18 @@ function lessonTooltip(unit, index, lesson) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.unit-index {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-primary), 0.08);
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 13px;
+  font-weight: 700;
 }
 .unit-coverage {
   display: block;
@@ -415,6 +565,52 @@ function lessonTooltip(unit, index, lesson) {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.lesson-list {
+  display: grid;
+  gap: 6px;
+}
+.lesson-list-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+  border-radius: 10px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  text-align: left;
+  cursor: pointer;
+}
+.lesson-list-item:hover {
+  border-color: rgba(var(--v-theme-primary), 0.5);
+  background: rgba(var(--v-theme-primary), 0.04);
+}
+.lesson-list-number {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 13px;
+  font-weight: 700;
+}
+.lesson-list-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lesson-list-count {
+  color: rgb(var(--v-theme-success));
+  font-size: 13px;
+  white-space: nowrap;
+}
+.lesson-list-item--empty .lesson-list-count {
+  color: rgba(var(--v-theme-on-surface), 0.65);
+}
+.lesson-list-item:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
 }
 .lesson-tile {
   position: relative;
@@ -513,6 +709,30 @@ function lessonTooltip(unit, index, lesson) {
   }
   .hero-actions :deep(.v-btn) {
     flex: 1 1 100%;
+  }
+}
+@media (max-width: 599.98px) {
+  .coverage-filters {
+    align-items: flex-start;
+  }
+  .coverage-filters :deep(.v-btn-toggle) {
+    display: flex;
+    width: 100%;
+  }
+  .coverage-filters :deep(.v-btn) {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+  }
+  .lesson-list-item {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding-inline: 8px;
+  }
+  .lesson-list-item :deep(.v-icon) {
+    display: none;
+  }
+  .lesson-list-count {
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
