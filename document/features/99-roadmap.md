@@ -1,46 +1,25 @@
-# Roadmap FE
+# Roadmap frontend và chức năng chưa thấy triển khai
 
-## Mục đích và đối tượng
+## Trạng thái theo source FE
 
-Phân biệt các tính năng người dùng yêu cầu nhưng chưa thấy UI/luồng tương ứng trong FE đã khảo sát.
+| Hạng mục | Trạng thái FE | Ghi chú |
+| --- | --- | --- |
+| Thi thử cho Student | Đã có | Có các route setup, phòng thi và kết quả dưới `/student/mock-exam`; xem [BE roadmap](../../../../BE/document/features/99-roadmap.md). |
+| Flashcard study mode | Đã có | Có route/UI review riêng; xem [08-flashcards.md](08-flashcards.md). |
+| Ghi chú/highlight bài học | Đã có | LessonView hỗ trợ chọn đoạn/ghi chú và trang `/student/notes`; xem [BE feature note](../../../../docs/features/09-lesson-annotations.md). |
+| Live Kahoot / quiz realtime | Chưa thấy | Chưa tìm thấy route/component hoặc luồng quiz realtime. |
+| Tìm kiếm toàn văn nội dung bài | Chưa thấy | UI tìm bài hiện có tìm theo tên bài/sách; chưa thấy tìm trong thân bài. |
+| Production deploy | Chưa xác minh | Có [tài liệu deploy](../deployment.md); trạng thái pipeline và môi trường production không thể kết luận từ UI/source FE. |
 
-## Trạng thái FE
+## Luồng hiện có
 
-Chưa thấy triển khai riêng trong UI:
+Thi thử có các màn hình setup, phòng thi, kết quả. Ghi chú/highlight được tích hợp trong LessonView và trang quản lý ghi chú. Flashcard có luồng deck và review riêng.
 
-| Hạng mục | Ghi chú |
-| --- | --- |
-| Thi thử cho Student | `/exam-bank` là màn Exam Bank cho Teacher/Admin, không phải phiên thi thử Student. |
-| Flashcard study mode | Đã có route và luồng review riêng; xem [08-flashcards.md](08-flashcards.md). |
-| Live Kahoot | Chưa thấy route/component realtime quiz kiểu Kahoot. |
-| Ghi chú/highlight | Chưa thấy giao diện lưu ghi chú hoặc highlight cá nhân. |
-| Tìm kiếm theo nội dung bài | Tìm tên bài có sẵn; chưa thấy UI tìm full-text trong phần thân bài. |
-| Deploy production | Có tài liệu deploy; trạng thái pipeline/production không phải luồng chức năng FE và chưa xác minh từ UI. |
+## Hạng mục còn lại
 
-## Luồng người dùng
-
-Chưa có luồng FE cho các hạng mục còn lại trong bảng; flashcard có luồng riêng.
-
-## Giao diện
-
-Chưa thấy route/view riêng ngoài các giao diện gần giống được ghi ở bảng.
-
-## Quy tắc và trạng thái UI
-
-Không xem giao diện gần giống là bằng chứng feature đã hoàn thiện.
-
-## API liên quan
-
-Tìm bài hiện có thể theo dõi ở [tài liệu BE: Thư viện](https://github.com/DuckDuck0811/DuckBear---BE/blob/main/document/features/04-library.md); API hiện tìm theo title, không phải search toàn văn. Flashcard API được FE dùng qua các service flashcards.
-
-## Cách test tay
-
-Các hạng mục còn lại chưa thể test do chưa có giao diện/luồng; flashcard có thể test qua review deck và tổng kết phiên.
-
-## Việc còn treo và hạn chế đã biết
-
-Acceptance criteria, thứ tự ưu tiên và thời điểm triển khai: **Chưa xác minh**.
+Chưa thấy UI cho Live Kahoot hoặc tìm kiếm toàn văn. Ưu tiên, acceptance criteria và thời gian thực hiện chưa được xác minh. Trạng thái deploy cần xác nhận ở hạ tầng.
 
 ## Nguồn FE
 
-- [router](../../src/router/index.js), [FlashcardReviewView](../../src/views/student/FlashcardReviewView.vue), [ExamBankView](../../src/views/assignments/ExamBankView.vue), [LessonView](../../src/views/lessons/LessonView.vue), [BooksView](../../src/views/books/BooksView.vue).
+- [Router](../../src/router/index.js), [MockExamSetupView](../../src/views/student/MockExamSetupView.vue), [StudentNotesView](../../src/views/student/StudentNotesView.vue), [LessonView](../../src/views/lessons/LessonView.vue), [BooksView](../../src/views/books/BooksView.vue).
+- [Roadmap tổng hợp](../../../../docs/features/99-roadmap.md).
