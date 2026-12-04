@@ -32,22 +32,148 @@
 body {
   margin: 0;
   font-family: var(--font-main);
-  background-color: #f4f8ff !important;
+  background-color: #f4f8ff;
   color: #1d2939;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.v-theme--duckbearDark.v-application,
+body:has(.v-theme--duckbearDark) {
+  background-color: #0e1821 !important;
+  color: #edf2f7;
+}
+
+.v-theme--duckbearDark.v-application {
+  background-color: rgb(var(--v-theme-background)) !important;
+  color: rgb(var(--v-theme-on-background));
+}
+
+.v-theme--duckbearDark h1,
+.v-theme--duckbearDark h2,
+.v-theme--duckbearDark h3,
+.v-theme--duckbearDark h4,
+.v-theme--duckbearDark h5,
+.v-theme--duckbearDark h6,
+.v-theme--duckbearDark .text-h1,
+.v-theme--duckbearDark .text-h2,
+.v-theme--duckbearDark .text-h3,
+.v-theme--duckbearDark .text-h4,
+.v-theme--duckbearDark .text-h5,
+.v-theme--duckbearDark .text-h6 {
+  color: rgb(var(--v-theme-on-background));
+}
+
+.v-theme--duckbearDark .shub-card {
+  background: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.12) !important;
 }
 
 #app {
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  background-color: #f4f8ff;
+  background-color: transparent;
 }
 
 .v-application {
   font-family: var(--font-main) !important;
   background-color: #f4f8ff !important;
+}
+
+.v-theme--duckbearDark .bg-white {
+  background-color: rgb(var(--v-theme-surface)) !important;
+}
+
+.v-theme--duckbearDark .bg-grey-lighten-5,
+.v-theme--duckbearDark .bg-grey-lighten-4 {
+  background-color: rgba(var(--v-theme-on-surface), 0.06) !important;
+}
+
+.v-theme--duckbearDark .teacher-sidebar {
+  background-color: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.12) !important;
+}
+
+.v-theme--duckbearDark .teacher-sidebar .sidebar-link {
+  color: #d5dee7 !important;
+}
+
+.v-theme--duckbearDark .teacher-sidebar .sidebar-group-title,
+.v-theme--duckbearDark .teacher-sidebar .coming-soon {
+  color: #9aaaba !important;
+}
+
+.v-theme--duckbearDark .teacher-sidebar .sidebar-link:hover,
+.v-theme--duckbearDark .teacher-sidebar .sidebar-link:focus-visible,
+.v-theme--duckbearDark .teacher-sidebar .sidebar-link-active {
+  background: rgba(var(--v-theme-primary), 0.18) !important;
+  color: #72c6e7 !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page {
+  background: rgb(var(--v-theme-background)) !important;
+  color: rgb(var(--v-theme-on-background));
+}
+
+.v-theme--duckbearDark .exam-bank-page .exam-bank-hero,
+.v-theme--duckbearDark .exam-bank-page .template-card,
+.v-theme--duckbearDark .exam-bank-page .empty-state,
+.v-theme--duckbearDark .exam-bank-page .preview-modal,
+.v-theme--duckbearDark .exam-bank-page .question-preview-item,
+.v-theme--duckbearDark .exam-bank-page .template-curriculum-box,
+.v-theme--duckbearDark .exam-bank-page .filter-toolbar {
+  background: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.14) !important;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.v-theme--duckbearDark .exam-bank-page .exam-bank-hero {
+  background: linear-gradient(115deg, #172430, #1a2c3b) !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page .hero-title,
+.v-theme--duckbearDark .exam-bank-page .template-title {
+  color: rgb(var(--v-theme-on-surface)) !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page .hero-subtitle {
+  color: #b8c6d3 !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page .filter-toolbar .bg-grey-lighten-5 {
+  background: rgba(var(--v-theme-on-surface), 0.06) !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page .filter-toolbar .v-field__input,
+.v-theme--duckbearDark .exam-bank-page .filter-toolbar .v-select__selection-text {
+  color: rgb(var(--v-theme-on-surface)) !important;
+}
+
+.v-theme--duckbearDark .exam-bank-page .table-row-hover:hover {
+  background: rgba(var(--v-theme-on-surface), 0.06) !important;
+}
+
+.v-theme--duckbearDark :is(
+    .text-grey-darken-4,
+    .text-grey-darken-3,
+    .text-grey-darken-2,
+    .text-grey-darken-1,
+    .text-grey-lighten-1,
+    .text-grey-lighten-2,
+    .text-grey-lighten-3,
+    .text-grey-lighten-4,
+    .text-grey-lighten-5,
+    .text-blue-grey-darken-4,
+    .text-blue-grey-darken-3,
+    .text-blue-grey-darken-2,
+    .text-blue-grey-darken-1
+  ) {
+  color: #bdc9d4 !important;
+}
+
+.v-theme--duckbearDark :is(.v-field, .v-card, .v-list, .v-data-table) {
+  color: rgb(var(--v-theme-on-surface));
 }
 
 /* Typography */

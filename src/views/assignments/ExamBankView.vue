@@ -1464,6 +1464,50 @@ function getQuestionTypeLabel(type) {
   white-space: pre-wrap;
 }
 
+:global(.v-theme--duckbearDark) .exam-bank-page {
+  background: rgb(var(--v-theme-background));
+  color: rgb(var(--v-theme-on-background));
+}
+
+:global(.v-theme--duckbearDark) .exam-bank-hero,
+:global(.v-theme--duckbearDark) .template-card,
+:global(.v-theme--duckbearDark) .empty-state,
+:global(.v-theme--duckbearDark) .preview-modal,
+:global(.v-theme--duckbearDark) .question-preview-item,
+:global(.v-theme--duckbearDark) .template-curriculum-box {
+  background: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.14) !important;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+:global(.v-theme--duckbearDark) .exam-bank-hero {
+  background: linear-gradient(115deg, #172430, #1a2c3b) !important;
+}
+
+:global(.v-theme--duckbearDark) .hero-title,
+:global(.v-theme--duckbearDark) .template-title {
+  color: rgb(var(--v-theme-on-surface));
+}
+
+:global(.v-theme--duckbearDark) .hero-subtitle {
+  color: #b8c6d3;
+}
+
+:global(.v-theme--duckbearDark) .filter-toolbar {
+  background: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.14) !important;
+}
+
+:global(.v-theme--duckbearDark) .filter-toolbar :deep(.v-field),
+:global(.v-theme--duckbearDark) .filter-toolbar :deep(.v-field__input),
+:global(.v-theme--duckbearDark) .filter-toolbar :deep(.v-select__selection-text) {
+  color: rgb(var(--v-theme-on-surface));
+}
+
+:global(.v-theme--duckbearDark) .table-row-hover:hover {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+
 @media (max-width: 600px) {
   .exam-bank-hero {
     align-items: flex-start;
