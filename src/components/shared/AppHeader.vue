@@ -98,7 +98,6 @@
     </v-menu>
 
     <v-btn
-      icon
       variant="tonal"
       color="primary"
       class="mr-2"
