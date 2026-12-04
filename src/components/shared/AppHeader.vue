@@ -98,11 +98,10 @@
     </v-menu>
 
     <v-btn
-      icon
       variant="tonal"
       color="primary"
       class="mr-2"
-      :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+      icon="mdi-theme-light-dark"
       :aria-label="isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
       :title="isDark ? 'Giao diện sáng' : 'Giao diện tối'"
       @click="toggleTheme"
