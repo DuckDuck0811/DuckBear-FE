@@ -3,6 +3,18 @@ import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import "vuetify/styles";
 
+export const DUCKBEAR_THEME_STORAGE_KEY = "duckbear.theme";
+
+function getInitialTheme() {
+  try {
+    return localStorage.getItem(DUCKBEAR_THEME_STORAGE_KEY) === "duckbearDark"
+      ? "duckbearDark"
+      : "duckbearLight";
+  } catch {
+    return "duckbearLight";
+  }
+}
+
 /**
  * Cấu hình theme Vuetify cho DuckBear (Light + Dark)
  * Màu theo thiết kế:
@@ -67,7 +79,7 @@ const vuetify = createVuetify({
   components,
   directives,
   theme: {
-    defaultTheme: "duckbearLight",
+    defaultTheme: getInitialTheme(),
     themes: {
       duckbearLight,
       duckbearDark,
