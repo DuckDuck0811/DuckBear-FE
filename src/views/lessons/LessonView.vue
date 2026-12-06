@@ -1556,7 +1556,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 import { useDisplay } from "vuetify";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { api } from "../../services/api";
+import { api, API_BASE_URL } from "../../services/api";
 import { useAuthStore } from "../../stores/auth";
 import { useGamificationStore } from "../../stores/gamification";
 import { useFlashcardStore } from "../../stores/flashcards";
@@ -2265,10 +2265,9 @@ function persistPosition(useKeepalive = false) {
   };
 
   if (useKeepalive) {
-    const token = localStorage.getItem("token");
-    const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
+    const token = localStorage.getItem("accessToken");
     try {
-      fetch(`${baseUrl}/lessons/${lessonId.value}/position`, {
+      fetch(`${API_BASE_URL}/lessons/${lessonId.value}/position`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
