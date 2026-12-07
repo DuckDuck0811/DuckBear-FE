@@ -280,7 +280,7 @@ export function useAssignmentSession() {
       if (attemptId.value && !result.value && !document.hidden) {
         void recordScreenEvent("ACTIVE");
       }
-    }, 30_000);
+    }, 30_000);   
   });
 
   onBeforeUnmount(() => {
