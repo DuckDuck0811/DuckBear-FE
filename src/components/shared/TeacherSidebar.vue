@@ -122,6 +122,12 @@ const teacherGroups = [
         match: ["teacher-progress"],
       },
       {
+        label: "Năng lực kiến thức",
+        icon: "mdi-brain",
+        to: "/teacher/mastery",
+        match: ["teacher-mastery"],
+      },
+      {
         label: "sidebar.activityLog",
         icon: "mdi-history",
         to: "/activity-log",
@@ -200,6 +206,12 @@ const adminGroups = [
         match: ["teacher-progress"],
       },
       {
+        label: "Năng lực kiến thức",
+        icon: "mdi-brain",
+        to: "/teacher/mastery",
+        match: ["teacher-mastery"],
+      },
+      {
         label: "sidebar.studentWork",
         icon: "mdi-clipboard-check-outline",
         to: "/submissions",
@@ -227,6 +239,12 @@ const adminGroups = [
         icon: "mdi-account-cog-outline",
         to: "/admin/accounts",
         match: ["admin-accounts"],
+      },
+      {
+        label: "Quản lý KC",
+        icon: "mdi-tag-multiple-outline",
+        to: "/admin/kc",
+        match: ["admin-kc"],
       },
     ],
   },

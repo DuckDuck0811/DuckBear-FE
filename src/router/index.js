@@ -30,6 +30,24 @@ const routes = [
     meta: { roles: ["ADMIN"] },
   },
   {
+    path: "/admin/kc",
+    name: "admin-kc",
+    component: () => import("../views/admin/AdminKcView.vue"),
+    meta: { roles: ["ADMIN"] },
+  },
+  {
+    path: "/student/mastery",
+    name: "student-mastery",
+    component: () => import("../views/student/StudentMasteryView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
+    path: "/teacher/mastery",
+    name: "teacher-mastery",
+    component: () => import("../views/teacher/TeacherMasteryView.vue"),
+    meta: { roles: ["TEACHER", "ADMIN"] },
+  },
+  {
     path: "/forgot-password",
     name: "forgot-password",
     component: () => import("../views/auth/ForgotPasswordView.vue"),
