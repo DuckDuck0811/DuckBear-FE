@@ -35,9 +35,9 @@ Các test dùng `node:test` và `node:assert/strict`; test Pinia khởi tạo st
 
 `e2e/notebook.spec.ts` kiểm tra luồng dashboard/notebook của học sinh, lọc và phân trang, loading/error/retry, feedback ôn tập, cập nhật badge, hoàn thành phiên, đổi ngôn ngữ, mobile layout và điều hướng theo role.
 
-`playwright.config.ts` cấu hình `testDir: ./e2e`, giới hạn spec hiện tại là `notebook.spec.ts`, một worker, Chromium và screenshot khi test thất bại. Playwright tự chạy Vite dev server trên cổng `4173`; cấu hình truyền `VITE_API_BASE_URL` trỏ đến API local ở cổng `3000`.
+`playwright.config.js` cấu hình `testDir: ./e2e`, giới hạn spec hiện tại là `notebook.spec.ts`, một worker, Chromium và screenshot khi test thất bại. Trước khi chạy, config bắt buộc `E2E_DATABASE_URL` phải trỏ đúng `127.0.0.1:5433/duckbear_test` với user `duckbear_test`; sau đó Playwright tự chạy backend guarded ở cổng `3301` và Vite ở cổng `4173`.
 
-Spec tạo dữ liệu test bằng Prisma và cần backend có thể truy cập tại vị trí sibling mà spec tham chiếu, kết nối database qua cấu hình backend, cùng API đang chạy tại `127.0.0.1:3000`. Test tạo user/lớp/bài/câu hỏi mang nhãn test và xóa fixture trong `afterAll`. Không dùng file env của frontend làm cấu hình database.
+Spec tạo dữ liệu test bằng Prisma với `E2E_DATABASE_URL`, không đọc `BE/.env` và không tái sử dụng server có sẵn. Test tạo user/lớp/bài/câu hỏi mang nhãn test và xóa fixture trong `afterAll`. Chuẩn bị DB bằng hướng dẫn trong `BE/document/testing.md`.
 
 **TODO(BE): cần xác nhận từ repo backend** phiên bản schema Prisma và yêu cầu chạy backend/database cho E2E có còn đồng bộ với fixture trong spec hay không.
 
