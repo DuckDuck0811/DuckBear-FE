@@ -1,18 +1,21 @@
 # Chức năng frontend
 
-Tài liệu này mô tả các chức năng từ góc nhìn người dùng và giao diện FE. Endpoint, phân quyền BE, Prisma và migration nằm trong [tài liệu chức năng BE](https://github.com/DuckDuck0811/DuckBear---BE/tree/main/document/features/README.md).
+Danh mục này phản ánh các route và trải nghiệm tìm thấy trong `FE/FE/src`. “Có trong source” không đồng nghĩa đã nghiệm thu E2E hoặc xác nhận đang chạy trên production. API, dữ liệu và quyền ở server được mô tả trong [tài liệu BE](../../../../BE/document/features/README.md).
 
-| Chức năng | Vai trò | Trạng thái FE | Tài liệu |
-| --- | --- | --- | --- |
-| Vai trò và xác thực | Student, Teacher, Admin | Có route và màn hình | [00-roles-and-auth.md](00-roles-and-auth.md) |
-| Sổ câu sai | Student | Có giao diện ôn, giải thích và luyện câu tương tự | [01-wrong-notebook.md](01-wrong-notebook.md) |
-| Gamification | Student | Có XP, badge và leaderboard | [02-gamification.md](02-gamification.md) |
-| AI Coach | Student | Có trang tổng quan và nhận xét | [03-ai-coach.md](03-ai-coach.md) |
-| Thư viện học liệu | Student, Teacher, Admin | Có danh sách sách, bài đọc, tiến độ và quiz nhanh | [04-library.md](04-library.md) |
-| Lịch học | Student, Teacher | Có lịch student/teacher | [05-schedule.md](05-schedule.md) |
-| Nhắc nhở | Student, Teacher, Admin | Có notification UI; một số nhắc phụ thuộc BE/scheduler | [06-reminders.md](06-reminders.md) |
-| Chatbot | Student, Teacher | Có widget toàn ứng dụng | [07-chatbot.md](07-chatbot.md) |
-| Flashcards | Student | Có route tạo deck và review | [08-flashcards.md](08-flashcards.md) |
-| Roadmap | — | Một số hạng mục khác chưa có UI | [99-roadmap.md](99-roadmap.md) |
+| Chức năng | Vai trò chính | Tài liệu |
+| --- | --- | --- |
+| Đăng nhập, đăng ký, hồ sơ và đặt lại mật khẩu | Student, Teacher, Admin | [00-roles-and-auth.md](00-roles-and-auth.md) |
+| Sổ câu sai và luyện câu tương tự | Student | [01-wrong-notebook.md](01-wrong-notebook.md) |
+| XP, huy hiệu và bảng xếp hạng | Student | [02-gamification.md](02-gamification.md) |
+| AI Coach | Student | [03-ai-coach.md](03-ai-coach.md) |
+| Thư viện sách, bài học và quiz | Student, Teacher, Admin | [04-library.md](04-library.md) |
+| Lịch học | Student, Teacher | [05-schedule.md](05-schedule.md) |
+| Nhắc nhở và thông báo | Các vai trò theo luồng | [06-reminders.md](06-reminders.md) |
+| Chatbot học tập | Student, Teacher | [07-chatbot.md](07-chatbot.md) |
+| Flashcards | Student | [08-flashcards.md](08-flashcards.md) |
+| Lớp, nội dung, ngân hàng câu hỏi và bài tập | Student, Teacher, Admin | [09-classroom-and-assignments.md](09-classroom-and-assignments.md) |
+| Thi thử | Student | [10-mock-exam.md](10-mock-exam.md) |
+| Ghi chú và highlight bài học | Student | [11-lesson-annotations.md](11-lesson-annotations.md) |
+| Hạng mục chưa thấy trong source | — | [99-roadmap.md](99-roadmap.md) |
 
-Trạng thái chỉ phản ánh code giao diện được tìm thấy; không khẳng định môi trường production đang kết nối thành công.
+Các tài liệu kỹ thuật chung: [định tuyến và truy cập](../routing-and-access.md), [state và dữ liệu](../state-and-data.md), [kiến trúc](../architecture.md), [kiểm thử](../testing.md), [triển khai](../deployment.md).
