@@ -97,16 +97,6 @@
       </v-card>
     </v-menu>
 
-    <v-btn
-      variant="tonal"
-      color="primary"
-      class="mr-2"
-      icon="mdi-theme-light-dark"
-      :aria-label="isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
-      :title="isDark ? 'Giao diện sáng' : 'Giao diện tối'"
-      @click="toggleTheme"
-    />
-
     <v-menu location="bottom end">
       <template #activator="{ props }">
         <v-btn
@@ -215,22 +205,18 @@
 
 <script setup>
 import { computed, ref, watch } from "vue";
-import { useTheme } from "vuetify";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
 import { useQuestionBankStore } from "../../stores/questionBank";
 import { useNotificationsStore } from "../../stores/notifications";
 import DuckBearMascot from "./DuckBearMascot.vue";
-import { DUCKBEAR_THEME_STORAGE_KEY } from "../../plugins/vuetify";
 
 const router = useRouter();
 const authStore = useAuthStore();
 const questionBankStore = useQuestionBankStore();
 const notifications = useNotificationsStore();
 const { t, locale } = useI18n();
-const theme = useTheme();
-const isDark = computed(() => theme.global.name.value === "duckbearDark");
 const languageOptions = [
   { title: "Tiếng Việt", value: "vi" },
   { title: "English", value: "en" },
@@ -290,16 +276,6 @@ function toggleTeacherSidebar() {
 function setLocale(value) {
   locale.value = value;
   localStorage.setItem("locale", value);
-}
-
-function toggleTheme() {
-  const nextTheme = isDark.value ? "duckbearLight" : "duckbearDark";
-  theme.global.name.value = nextTheme;
-  try {
-    localStorage.setItem(DUCKBEAR_THEME_STORAGE_KEY, nextTheme);
-  } catch {
-    // Theme still changes for this session when browser storage is unavailable.
-  }
 }
 
 function handleLogout() {
@@ -403,11 +379,6 @@ function goHome() {
   font-size: 0.88rem;
   color: #1d2939;
   line-height: 1.2;
-}
-
-:global(.v-theme--duckbearDark) .user-name,
-:global(.v-theme--duckbearDark) .notification-menu-heading {
-  color: rgb(var(--v-theme-on-surface));
 }
 
 .notification-menu {

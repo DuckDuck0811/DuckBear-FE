@@ -3,20 +3,8 @@ import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import "vuetify/styles";
 
-export const DUCKBEAR_THEME_STORAGE_KEY = "duckbear.theme";
-
-function getInitialTheme() {
-  try {
-    return localStorage.getItem(DUCKBEAR_THEME_STORAGE_KEY) === "duckbearDark"
-      ? "duckbearDark"
-      : "duckbearLight";
-  } catch {
-    return "duckbearLight";
-  }
-}
-
 /**
- * Cấu hình theme Vuetify cho DuckBear (Light + Dark)
+ * Cấu hình giao diện sáng cố định cho DuckBear.
  * Màu theo thiết kế:
  * - primary: #22708F (Teal đậm thương hiệu)
  * - secondary: #2F7BF5 (Xanh dương)
@@ -50,39 +38,13 @@ export const duckbearLight = {
   },
 };
 
-export const duckbearDark = {
-  dark: true,
-  colors: {
-    primary: "#3DA4C9",
-    secondary: "#4E8FFF",
-    accent: "#FFC266",
-    success: "#38B27B",
-    warning: "#FFC266",
-    error: "#E85B5B",
-    info: "#4E8FFF",
-    background: "#0E1821",
-    surface: "#172430",
-    "on-background": "#EDF2F7",
-    "on-surface": "#EDF2F7",
-    "on-primary": "#FFFFFF",
-    "on-secondary": "#FFFFFF",
-    orange: "#FFB066",
-    yellow: "#FFD566",
-    green: "#38B27B",
-    pink: "#FF8AB2",
-    purple: "#987EFC",
-    cyan: "#33D4EB",
-  },
-};
-
 const vuetify = createVuetify({
   components,
   directives,
   theme: {
-    defaultTheme: getInitialTheme(),
+    defaultTheme: "duckbearLight",
     themes: {
       duckbearLight,
-      duckbearDark,
     },
   },
   defaults: {
