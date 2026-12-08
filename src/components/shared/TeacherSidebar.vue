@@ -336,24 +336,4 @@ onBeforeUnmount(() =>
   color: #8492a6;
 }
 
-:global(.v-theme--duckbearDark) .teacher-sidebar {
-  border-color: rgba(var(--v-theme-on-surface), 0.12);
-  background: rgb(var(--v-theme-surface));
-}
-
-:global(.v-theme--duckbearDark) .sidebar-group-title,
-:global(.v-theme--duckbearDark) .coming-soon {
-  color: #9aaaba;
-}
-
-:global(.v-theme--duckbearDark) .sidebar-link {
-  color: #d5dee7;
-}
-
-:global(.v-theme--duckbearDark) .sidebar-link:hover,
-:global(.v-theme--duckbearDark) .sidebar-link:focus-visible,
-:global(.v-theme--duckbearDark) .sidebar-link-active {
-  background: rgba(var(--v-theme-primary), 0.18);
-  color: #72c6e7;
-}
 </style>
