@@ -6,20 +6,16 @@ import { expect, test, type Page } from "@playwright/test";
 
 const root = process.cwd();
 const backendRequire = createRequire(resolve(root, "../../BE/package.json"));
-backendRequire("dotenv").config({
-  path: resolve(root, "../../BE/.env"),
-  quiet: true,
-});
 const { PrismaClient } = backendRequire("@prisma/client");
 const { PrismaPg } = backendRequire("@prisma/adapter-pg");
 const { hash } = backendRequire("bcryptjs");
-const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
-if (!databaseUrl) throw new Error("Missing BE database connection configuration");
+const databaseUrl = process.env.E2E_DATABASE_URL;
+if (!databaseUrl) throw new Error("Missing E2E database configuration");
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
-const apiBaseUrl = "http://127.0.0.1:3000";
+const apiBaseUrl = "http://127.0.0.1:3301";
 const runTag = `TEST_NOTEBOOK_UI_${Date.now()}_${randomUUID().slice(0, 8)}`;
 const password = `${runTag}!Aa1`;
 const accounts: Record<string, { email: string; id: number }> = {};
