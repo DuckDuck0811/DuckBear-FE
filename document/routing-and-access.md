@@ -42,6 +42,12 @@
 | `/teacher/progress` | `teacher/TeacherProgressView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
 | `/assignments/:id/do` | `assignments/AssignmentTakeView.vue` | `STUDENT` | Global guard + role |
 | `/lessons/:id` | `lessons/LessonView.vue` | — | Global guard |
+| `/admin/subjects` | `admin/AdminSubjectsView.vue` | `ADMIN` | Global guard + role |
+| `/admin/curriculum` | `admin/AdminCurriculumView.vue` | `ADMIN` | Global guard + role |
+| `/student/mock-exam` | `student/MockExamSetupView.vue` | `STUDENT` | Global guard + role |
+| `/student/mock-exam/:id` | `student/MockExamRoomView.vue` | `STUDENT` | Global guard + role |
+| `/student/mock-exam/:id/result` | `student/MockExamResultView.vue` | `STUDENT` | Global guard + role |
+| `/student/notes` | `student/StudentNotesView.vue` | `STUDENT` | Global guard + role |
 | `/:pathMatch(.*)*` | `NotFoundView.vue` | — | Global guard |
 
 View paths tính từ `src/views/`.
