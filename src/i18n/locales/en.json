@@ -787,7 +787,8 @@
     "schedule": "Study calendar",
     "results": "Learning results",
     "chatbot": "AI learning assistant",
-    "profile": "Profile"
+    "profile": "Profile",
+    "mastery": "Knowledge mastery"
   },
   "attemptHistory": {
     "attachedWork": "Attached work photo",
@@ -870,7 +871,7 @@
     "nextMonth": "Next month",
     "currentMonth": "This month",
     "deadlinesMonth": "Deadlines this month",
-    "moreEvents": "more",
+    "moreEvents": "+{count} more",
     "teacherSubtitle": "Track deadlines for the assignments you created.",
     "studentSubtitle": "See your assignment deadlines for the week.",
     "previousWeek": "Previous week",
@@ -897,15 +898,13 @@
     "typeNotebook": "Notebook review",
     "typeLesson": "Scheduled lesson",
     "done": "Done",
-    "pending": "Pending",
-    "moreEvents": "+{count} more",
+    "pending": "Not completed",
     "activityTooltip": "+{xp} XP, {lessons} lessons completed",
     "activitySummary": "Activity: +{xp} XP · {lessons} lessons completed",
     "noDayEventsFree": "No tasks yet, feel free to review",
     "dayEventCount": "{count} assignments",
     "studentEventLabel": "{title}, {status}, due {time}",
     "deadlines": "Deadlines this week",
-    "pending": "Not completed",
     "noEvents": "There are no assignment deadlines this month.",
     "noDayEvents": "No deadlines",
     "today": "Today",
@@ -1275,7 +1274,6 @@
     "studentSearch": "Search student name or email",
     "questions": "questions",
     "attempts": "attempts",
-    "studentSearch": "Search student name or email",
     "studentCount": "{count} students attempted",
     "attemptCount": "{count} attempts",
     "notAttempted": "Not attempted",
@@ -2057,5 +2055,24 @@
     "yourAnswer": "Your answer:",
     "correctAnswer": "Correct answer:",
     "explanationLabel": "Explanation:"
+  },
+  "studentMastery": {
+    "title": "Knowledge mastery",
+    "subtitle": "Track your strengths, knowledge gaps, and review suggestions",
+    "refresh": "Refresh",
+    "emptyTitle": "No knowledge data yet",
+    "emptyHint": "Complete assignments, practice, or mock exams to get your mastery assessed.",
+    "weakestTitle": "Topics to prioritize for review",
+    "masteryScore": "Mastery: {score}% ? {count} attempts",
+    "practice": "Practice",
+    "grade": "Grade {grade}",
+    "attempts": "{count} attempts",
+    "minimumAttempts": "At least 3 attempts are needed for an initial assessment.",
+    "insufficient": "Not enough data",
+    "preliminary": "Preliminary",
+    "mastered": "Mastered",
+    "passing": "On track",
+    "needsReview": "Needs review",
+    "loadError": "Could not load mastery data."
   }
 }
