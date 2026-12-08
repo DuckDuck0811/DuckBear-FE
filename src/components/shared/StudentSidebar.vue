@@ -110,6 +110,12 @@ const items = [
     badgeSource: "notebook",
   },
   {
+    label: "Năng lực kiến thức",
+    icon: "mdi-brain",
+    to: "/student/mastery",
+    match: ["student-mastery"],
+  },
+  {
     label: "flashcards.sidebarTitle",
     icon: "mdi-cards-outline",
     to: "/student/flashcards",
