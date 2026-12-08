@@ -788,7 +788,8 @@
     "schedule": "Lịch học",
     "results": "Kết quả học tập",
     "chatbot": "Trợ lý học tập AI",
-    "profile": "Hồ sơ cá nhân"
+    "profile": "Hồ sơ cá nhân",
+    "mastery": "Năng lực kiến thức"
   },
   "attemptHistory": {
     "attachedWork": "Ảnh bài làm đính kèm",
@@ -871,7 +872,7 @@
     "nextMonth": "Tháng sau",
     "currentMonth": "Tháng này",
     "deadlinesMonth": "Hạn nộp trong tháng",
-    "moreEvents": "nữa",
+    "moreEvents": "+{count} việc nữa",
     "teacherSubtitle": "Theo dõi hạn nộp các bài tập bạn đã giao.",
     "studentSubtitle": "Xem lịch hạn nộp bài tập của em trong tuần.",
     "previousWeek": "Tuần trước",
@@ -898,15 +899,13 @@
     "typeNotebook": "Ôn Sổ câu sai",
     "typeLesson": "Bài học theo lịch",
     "done": "Đã xong",
-    "pending": "Chờ làm",
-    "moreEvents": "+{count} việc nữa",
+    "pending": "Chưa hoàn thành",
     "activityTooltip": "+{xp} XP, {lessons} bài đã học",
     "activitySummary": "Hoạt động: +{xp} XP · {lessons} bài đã học",
     "noDayEventsFree": "Chưa có việc, em có thể ôn tự do",
     "dayEventCount": "{count} bài",
     "studentEventLabel": "{title}, {status}, hạn {time}",
     "deadlines": "Hạn nộp trong tuần",
-    "pending": "Chưa hoàn thành",
     "noEvents": "Tháng này chưa có hạn nộp nào.",
     "noDayEvents": "Không có hạn nộp",
     "today": "Hôm nay",
@@ -1270,7 +1269,6 @@
     "studentSearch": "Tìm tên hoặc email học sinh",
     "questions": "câu hỏi",
     "attempts": "lượt làm",
-    "studentSearch": "Tìm tên hoặc email học sinh",
     "studentCount": "{count} học sinh đã làm",
     "attemptCount": "{count} lượt làm",
     "notAttempted": "Chưa làm",
@@ -2052,5 +2050,24 @@
     "yourAnswer": "Em chọn:",
     "correctAnswer": "Đáp án đúng:",
     "explanationLabel": "Giải thích:"
+  },
+  "studentMastery": {
+    "title": "N?ng l?c ki?n th?c",
+    "subtitle": "Theo d?i ?i?m m?nh, l? h?ng ki?n th?c v? g?i ? ?n t?p",
+    "refresh": "L?m m?i",
+    "emptyTitle": "Ch?a c? d? li?u ki?n th?c",
+    "emptyHint": "H?y l?m b?i t?p, luy?n t?p ho?c thi th? ?? h? th?ng ??nh gi? n?ng l?c c?a b?n.",
+    "weakestTitle": "Ki?n th?c c?n ?u ti?n ?n t?p",
+    "masteryScore": "M?c ??t: {score}% ? {count} l??t l?m",
+    "practice": "Luy?n t?p",
+    "grade": "L?p {grade}",
+    "attempts": "{count} l??t l?m",
+    "minimumAttempts": "C?n t?i thi?u 3 l??t l?m ?? ??nh gi? s? b?",
+    "insufficient": "Ch?a ?? d? li?u",
+    "preliminary": "??nh gi? s? b?",
+    "mastered": "V?ng",
+    "passing": "??t",
+    "needsReview": "C?n ?n",
+    "loadError": "Kh?ng th? t?i d? li?u n?ng l?c."
   }
 }
