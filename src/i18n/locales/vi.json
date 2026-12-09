@@ -389,7 +389,9 @@
     "accountManagement": "Tài khoản người dùng",
     "subjectManagement": "Quản lý môn học",
     "adminCurriculum": "Quản lý giáo trình",
-    "comingSoon": "Sắp ra mắt"
+    "comingSoon": "Sắp ra mắt",
+    "pin": "Ghim thanh bên",
+    "unpin": "Bỏ ghim thanh bên"
   },
   "admin": {
     "subjects": {

@@ -4,13 +4,27 @@
     v-model="drawerOpen"
     :permanent="!mobile"
     :temporary="mobile"
-    :width="288"
+    :width="mobile || sidebarPinned ? 288 : 76"
     class="teacher-sidebar"
+    :class="{ 'teacher-sidebar--collapsed': !mobile && !sidebarPinned }"
     :aria-label="t(authStore.user?.role === 'ADMIN' ? 'sidebar.adminAria' : 'sidebar.aria')"
   >
     <nav class="px-3 pt-5 pb-5" :aria-label="t(authStore.user?.role === 'ADMIN' ? 'sidebar.adminMenu' : 'sidebar.menu')">
-      <section v-for="group in groups" :key="group.title" class="mb-4">
-        <h2 class="sidebar-group-title px-3 mb-2">{{ t(group.title) }}</h2>
+      <section v-for="(group, index) in groups" :key="group.title" class="mb-4">
+        <div class="sidebar-group-heading">
+          <h2 v-if="sidebarPinned || mobile" class="sidebar-group-title px-3 mb-2">{{ t(group.title) }}</h2>
+          <button
+            v-if="index === 0 && !mobile"
+            type="button"
+            class="sidebar-pin-button"
+            :aria-label="t(sidebarPinned ? 'sidebar.unpin' : 'sidebar.pin')"
+            :title="t(sidebarPinned ? 'sidebar.unpin' : 'sidebar.pin')"
+            :aria-pressed="sidebarPinned"
+            @click="togglePinned"
+          >
+            <v-icon :icon="sidebarPinned ? 'mdi-pin' : 'mdi-pin-outline'" size="18" />
+          </button>
+        </div>
         <template v-for="item in group.items" :key="item.label">
           <RouterLink
             v-if="item.to"
@@ -18,19 +32,22 @@
             class="sidebar-link"
             :class="{ 'sidebar-link-active': isActive(item) }"
             :aria-current="isActive(item) ? 'page' : undefined"
+            :title="!sidebarPinned && !mobile ? t(item.label) : undefined"
+            :aria-label="!sidebarPinned && !mobile ? t(item.label) : undefined"
             @click="closeOnMobile"
           >
             <v-icon :icon="item.icon" size="20" />
-            <span>{{ t(item.label) }}</span>
+            <span v-if="sidebarPinned || mobile">{{ t(item.label) }}</span>
           </RouterLink>
           <div
             v-else
             class="sidebar-link sidebar-link-disabled"
             aria-disabled="true"
+            :title="!sidebarPinned && !mobile ? t(item.label) : undefined"
           >
             <v-icon :icon="item.icon" size="20" />
-            <span class="sidebar-link-label">{{ t(item.label) }}</span>
-            <span class="coming-soon">{{ t("sidebar.comingSoon") }}</span>
+            <span v-if="sidebarPinned || mobile" class="sidebar-link-label">{{ t(item.label) }}</span>
+            <span v-if="sidebarPinned || mobile" class="coming-soon">{{ t("sidebar.comingSoon") }}</span>
           </div>
         </template>
       </section>
@@ -50,6 +67,7 @@ const authStore = useAuthStore();
 const { mobile } = useDisplay({ mobileBreakpoint: "md" });
 const { t } = useI18n();
 const drawerOpen = ref(false);
+const sidebarPinned = ref(localStorage.getItem("teacher-sidebar-pinned") !== "false");
 const hasManagementSidebar = computed(() =>
   ["TEACHER", "ADMIN"].includes(authStore.user?.role),
 );
@@ -268,6 +286,11 @@ function closeOnMobile() {
   if (mobile.value) drawerOpen.value = false;
 }
 
+function togglePinned() {
+  sidebarPinned.value = !sidebarPinned.value;
+  localStorage.setItem("teacher-sidebar-pinned", String(sidebarPinned.value));
+}
+
 function toggleFromHeader() {
   if (mobile.value && hasManagementSidebar.value) drawerOpen.value = !drawerOpen.value;
 }
@@ -296,6 +319,49 @@ onBeforeUnmount(() =>
   height: calc(100dvh - 70px) !important;
   border-right: 1px solid #e4ecf7;
   background: #fff;
+}
+
+.sidebar-group-heading {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-pin-button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.sidebar-pin-button:hover,
+.sidebar-pin-button:focus-visible {
+  outline: none;
+  background: #f1f6ff;
+  color: #2167d8;
+}
+
+.teacher-sidebar--collapsed .sidebar-group-heading {
+  justify-content: center;
+}
+
+.teacher-sidebar--collapsed .sidebar-pin-button {
+  margin: 0 auto 6px;
+}
+
+.teacher-sidebar--collapsed nav {
+  padding-inline: 8px !important;
+}
+
+.teacher-sidebar--collapsed .sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .sidebar-group-title {

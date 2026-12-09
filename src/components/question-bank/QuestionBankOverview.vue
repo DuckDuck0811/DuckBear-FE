@@ -412,6 +412,7 @@ function lessonTooltip(unit, index, lesson) {
   gap: 12px 20px;
   background: var(--subject-gradient);
   color: rgb(var(--v-theme-on-secondary));
+  box-shadow: 0 12px 28px rgba(var(--v-theme-primary), 0.12);
 }
 .hero-main {
   display: flex;
@@ -468,6 +469,12 @@ function lessonTooltip(unit, index, lesson) {
 .coverage-heading {
   min-width: 0;
 }
+.coverage-toolbar {
+  padding: 14px 16px;
+  border: 1px solid rgba(var(--v-theme-primary), 0.12);
+  border-radius: 16px;
+  background: rgba(var(--v-theme-primary), 0.035);
+}
 .coverage-filters :deep(.v-btn) {
   text-transform: none;
   letter-spacing: normal;
@@ -522,8 +529,16 @@ function lessonTooltip(unit, index, lesson) {
 }
 .unit-row {
   min-width: 0;
-  padding: 8px 2px 10px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+  padding: 14px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.10);
+  border-radius: 16px;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 4px 14px rgba(var(--v-theme-on-surface), 0.035);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.unit-row:hover {
+  border-color: rgba(var(--v-theme-primary), 0.28);
+  box-shadow: 0 8px 22px rgba(var(--v-theme-primary), 0.07);
 }
 .unit-grid--list {
   grid-template-columns: minmax(0, 1fr);
@@ -548,9 +563,9 @@ function lessonTooltip(unit, index, lesson) {
   height: 28px;
   flex: 0 0 28px;
   place-items: center;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-primary), 0.08);
-  color: rgba(var(--v-theme-on-surface), 0.72);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-secondary)));
+  color: rgb(var(--v-theme-on-primary));
   font-size: 13px;
   font-weight: 700;
 }
@@ -564,7 +579,7 @@ function lessonTooltip(unit, index, lesson) {
 .lesson-map {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .lesson-list {
   display: grid;
@@ -578,15 +593,17 @@ function lessonTooltip(unit, index, lesson) {
   min-height: 42px;
   padding: 6px 10px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 .lesson-list-item:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);
   background: rgba(var(--v-theme-primary), 0.04);
+  transform: translateY(-1px);
 }
 .lesson-list-number {
   color: rgba(var(--v-theme-on-surface), 0.72);
@@ -695,6 +712,12 @@ function lessonTooltip(unit, index, lesson) {
 @media (min-width: 1280px) {
   .unit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unit-row,
+  .lesson-list-item {
+    transition: none;
   }
 }
 @media (max-width: 1023.98px) {

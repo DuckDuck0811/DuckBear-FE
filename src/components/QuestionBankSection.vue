@@ -1833,6 +1833,10 @@ async function deleteQuestion() {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(var(--v-theme-primary), 0.12);
+  border-radius: 16px;
+  background: rgba(var(--v-theme-primary), 0.035);
 }
 .question-filter-search {
   min-width: 180px;
@@ -1876,8 +1880,14 @@ async function deleteQuestion() {
 }
 
 .question-item {
-  border: 1px solid #e4ecf7;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.11);
+  border-radius: 16px !important;
   background: rgb(var(--v-theme-surface));
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.question-item:hover {
+  border-color: rgba(var(--v-theme-primary), 0.28);
+  box-shadow: 0 8px 22px rgba(var(--v-theme-primary), 0.06);
 }
 .question-content--clamped {
   display: -webkit-box;
@@ -1948,5 +1958,10 @@ async function deleteQuestion() {
 .empty-bank {
   border: 1px dashed rgba(var(--v-theme-primary), 0.32);
   background: rgba(var(--v-theme-primary), 0.035) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .question-item {
+    transition: none;
+  }
 }
 </style>
