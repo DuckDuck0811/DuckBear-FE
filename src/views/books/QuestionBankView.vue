@@ -5,10 +5,20 @@
 
     <v-main class="pb-16">
       <v-container fluid class="question-bank-container py-4 px-4 px-md-6">
-        <header class="page-heading mb-3">
-          <h1 class="text-h5 font-weight-black text-primary mb-0">
-            {{ t("questionBank.pageTitle") }}
-          </h1>
+        <header class="page-heading mb-4">
+          <div class="page-heading-copy">
+            <span class="page-heading-icon" aria-hidden="true">
+              <v-icon icon="mdi-lightbulb-on-outline" size="22" />
+            </span>
+            <div>
+              <h1 class="text-h5 font-weight-black text-primary mb-1">
+                {{ t("questionBank.pageTitle") }}
+              </h1>
+              <p class="text-body-2 text-medium-emphasis mb-0">
+                {{ t("questionBank.pageSubtitle") }}
+              </p>
+            </div>
+          </div>
         </header>
 
         <v-alert
@@ -534,6 +544,22 @@ onMounted(loadBooks);
   justify-content: space-between;
   gap: 20px;
 }
+.page-heading-copy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.page-heading-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid rgba(var(--v-theme-primary), 0.16);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(var(--v-theme-primary), 0.14), rgba(var(--v-theme-secondary), 0.12));
+  color: rgb(var(--v-theme-primary));
+}
 .question-bank-workspace {
   display: grid;
   grid-template-columns: minmax(280px, 300px) minmax(0, 1fr);
@@ -674,6 +700,15 @@ onMounted(loadBooks);
   .question-bank-sticky-bar {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .page-heading-copy {
+    align-items: flex-start;
+  }
+  .page-heading-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 13px;
   }
   .change-lesson-button {
     align-self: stretch;

@@ -389,7 +389,9 @@
     "accountManagement": "User accounts",
     "subjectManagement": "Subject management",
     "adminCurriculum": "Curriculum management",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "pin": "Pin sidebar",
+    "unpin": "Unpin sidebar"
   },
   "admin": {
     "subjects": {
