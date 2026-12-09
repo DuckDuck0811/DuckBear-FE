@@ -789,8 +789,28 @@
                       <strong>{{ t("questionBank.explanation") }}:</strong>
                       {{ question.explanation }}
                     </p>
+                    <div v-if="question.kcLinks?.length" class="d-flex flex-wrap ga-1 mt-2">
+                      <v-chip
+                        v-for="link in question.kcLinks"
+                        :key="link.kcId"
+                        size="x-small"
+                        color="info"
+                        variant="tonal"
+                      >
+                        {{ link.kc?.name || link.kcId }}
+                      </v-chip>
+                    </div>
                   </div>
                   <div class="d-flex ga-2 question-actions">
+                    <v-btn
+                      v-if="canEditQuestion(question)"
+                      icon="mdi-tag-multiple-outline"
+                      size="small"
+                      variant="text"
+                      aria-label="Gắn kiến thức cho câu hỏi"
+                      title="Gắn kiến thức cho câu hỏi"
+                      @click="openQuestionKcDialog(question)"
+                    />
                     <v-btn
                       v-if="canEditQuestion(question)"
                       :icon="question.isPublic ? 'mdi-earth' : 'mdi-earth-off'"
@@ -903,6 +923,44 @@
       </v-card>
     </v-dialog>
 
+    <v-dialog v-model="questionKcDialog" max-width="560">
+      <v-card rounded="xl">
+        <v-card-title class="d-flex align-center justify-space-between">
+          Gắn kiến thức cho câu hỏi
+          <v-btn icon="mdi-close" variant="text" @click="questionKcDialog = false" />
+        </v-card-title>
+        <v-card-text class="d-flex flex-column ga-3">
+          <div v-if="kcQuestion" class="text-body-2 text-medium-emphasis">
+            {{ kcQuestion.content }}
+          </div>
+          <v-alert v-if="questionKcError" type="error" variant="tonal" density="compact">
+            {{ questionKcError }}
+          </v-alert>
+          <v-progress-linear v-if="questionKcLoading" indeterminate color="primary" />
+          <v-select
+            v-model="selectedQuestionKcIds"
+            :items="questionKcOptions"
+            item-title="name"
+            item-value="id"
+            label="Chọn kiến thức/kỹ năng"
+            multiple
+            chips
+            closable-chips
+            variant="outlined"
+            :loading="questionKcLoading"
+            :disabled="questionKcLoading || Boolean(questionKcError)"
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="questionKcDialog = false">Hủy</v-btn>
+          <v-btn color="primary" :loading="questionKcSaving" @click="saveQuestionKcs">
+            Lưu
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <ConfirmDialog
       v-model="showDeleteConfirm"
       :title="t('questionBank.deleteTitle')"
@@ -936,6 +994,7 @@ import { filterQuestionLists } from "../services/questionBankState.js";
 import { useAuthStore } from "../stores/auth";
 import { useQuestionBankStore } from "../stores/questionBank";
 import { parseWordQuestionFile } from "../services/wordQuestionImport.js";
+import { kcService } from "../services/kc.service";
 import ConfirmDialog from "./shared/ConfirmDialog.vue";
 
 const props = defineProps({
@@ -980,6 +1039,18 @@ const loadingPublicQuestions = ref(false);
 const publicQuestionsError = ref("");
 const copyingPublicId = ref(null);
 const questions = ref([]);
+const questionKcDialog = ref(false);
+const questionKcLoading = ref(false);
+const questionKcSaving = ref(false);
+const questionKcError = ref("");
+const questionKcList = ref([]);
+const selectedQuestionKcIds = ref([]);
+const kcQuestion = ref(null);
+const questionKcOptions = computed(() => {
+  const active = questionKcList.value.filter((kc) => kc.isActive);
+  const linked = kcQuestion.value?.kcLinks?.map((link) => link.kc).filter(Boolean) || [];
+  return [...new Map([...active, ...linked].map((kc) => [kc.id, kc])).values()];
+});
 const visibleQuestionCount = ref(10);
 const questionSearch = ref("");
 const expandedQuestions = ref(new Set());
@@ -1173,6 +1244,41 @@ async function loadQuestions() {
     errorMessage.value = error.message || t("questionBank.loadError");
   } finally {
     isLoading.value = false;
+  }
+}
+
+async function openQuestionKcDialog(question) {
+  kcQuestion.value = question;
+  selectedQuestionKcIds.value = question.kcLinks?.map((link) => link.kcId) || [];
+  questionKcError.value = "";
+  questionKcDialog.value = true;
+  if (questionKcList.value.length) return;
+
+  questionKcLoading.value = true;
+  try {
+    questionKcList.value = await kcService.listKcs({ includeInactive: true });
+  } catch (error) {
+    questionKcError.value = error?.message || "Không thể tải danh sách kiến thức.";
+  } finally {
+    questionKcLoading.value = false;
+  }
+}
+
+async function saveQuestionKcs() {
+  if (!kcQuestion.value) return;
+  questionKcSaving.value = true;
+  questionKcError.value = "";
+  try {
+    const links = await kcService.attachToQuestion(
+      kcQuestion.value.id,
+      selectedQuestionKcIds.value.map((kcId) => ({ kcId })),
+    );
+    kcQuestion.value.kcLinks = links;
+    questionKcDialog.value = false;
+  } catch (error) {
+    questionKcError.value = error?.response?.data?.message || "Không thể gắn kiến thức cho câu hỏi.";
+  } finally {
+    questionKcSaving.value = false;
   }
 }
 

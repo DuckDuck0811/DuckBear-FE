@@ -159,17 +159,6 @@
                 </div>
               </div>
 
-              <div v-if="selectedLesson" class="d-flex flex-wrap align-center ga-2">
-                <v-btn
-                  variant="tonal"
-                  color="primary"
-                  rounded="lg"
-                  prepend-icon="mdi-tag-multiple-outline"
-                  @click="openKcDialog('lesson', selectedLesson.id)"
-                >
-                  Gắn kiến thức bài học
-                </v-btn>
-              </div>
             </div>
 
             <div class="pa-4 pa-md-6 qb-content-inner">
@@ -206,62 +195,6 @@
       </v-container>
     </v-main>
 
-    <!-- Quick KC Attach Dialog -->
-    <v-dialog v-model="kcDialog" max-width="520">
-      <v-card>
-        <v-card-title>Gắn kiến thức cần theo dõi</v-card-title>
-        <v-card-text class="d-flex flex-column ga-3">
-          <p class="text-body-2 text-medium-emphasis mb-0">
-            Chọn những kiến thức hoặc kỹ năng mà bài học rèn luyện. Dựa vào kết quả làm câu hỏi, hệ thống sẽ giúp giáo viên theo dõi học sinh đã vững phần nào và cần ôn phần nào. Đây là nhãn theo dõi, không phải nơi thêm tài liệu học.
-          </p>
-          <v-alert v-if="kcError" type="error" variant="tonal" density="compact">
-            {{ kcError }}
-          </v-alert>
-          <v-progress-linear v-if="kcLoading" indeterminate color="primary" />
-          <v-select
-            v-if="kcList.length > 0"
-            v-model="selectedKcIds"
-            :items="kcList"
-            item-title="name"
-            item-value="id"
-            label="Chọn kiến thức/kỹ năng của bài học"
-            multiple
-            chips
-            variant="outlined"
-            density="compact"
-          />
-          <v-alert
-            v-else-if="!kcLoading && !kcError"
-            type="info"
-            variant="tonal"
-            density="compact"
-          >
-            Chưa có kiến thức nào trong danh mục để gắn. Hãy nhờ Admin tạo danh mục kiến thức trước.
-            <v-btn
-              v-if="authStore.user?.role === 'ADMIN'"
-              to="/teacher/kc"
-              variant="text"
-              size="small"
-              class="mt-1"
-            >
-              Mở quản lý kiến thức
-            </v-btn>
-          </v-alert>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" @click="kcDialog = false">Đóng</v-btn>
-          <v-btn
-            color="primary"
-            :loading="kcSaving"
-            :disabled="kcLoading || Boolean(kcError) || kcList.length === 0"
-            @click="saveLessonKc"
-          >
-            Lưu
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </v-layout>
 </template>
 
@@ -272,7 +205,6 @@ import AppHeader from '../../components/shared/AppHeader.vue';
 import TeacherSidebar from '../../components/shared/TeacherSidebar.vue';
 import QuestionBankSection from '../../components/QuestionBankSection.vue';
 import api from '../../services/api';
-import { kcService } from '../../services/kc.service';
 import { useAuthStore } from '../../stores/auth';
 
 const route = useRoute();
@@ -289,12 +221,6 @@ const drawerOpen = ref(false);
 const selectedLesson = ref(null);
 const selectedLessonId = computed(() => selectedLesson.value?.id ?? null);
 
-const kcDialog = ref(false);
-const kcList = ref([]);
-const kcLoading = ref(false);
-const selectedKcIds = ref([]);
-const kcSaving = ref(false);
-const kcError = ref('');
 
 const filteredBooks = computed(() => {
   const q = treeSearch.value.trim().toLowerCase();
@@ -358,38 +284,6 @@ function selectLesson(book, chapter, lesson) {
   router.replace({
     query: { ...route.query, bookId: String(book.id), lessonId: String(lesson.id) },
   });
-}
-
-async function openKcDialog() {
-  kcDialog.value = true;
-  kcError.value = '';
-  if (kcList.value.length === 0) {
-    kcLoading.value = true;
-    try {
-      kcList.value = await kcService.listKcs();
-    } catch (err) {
-      kcError.value = err?.message || 'Không thể tải danh sách kiến thức.';
-    } finally {
-      kcLoading.value = false;
-    }
-  }
-}
-
-async function saveLessonKc() {
-  if (!selectedLesson.value) return;
-  kcSaving.value = true;
-  kcError.value = '';
-  try {
-    await kcService.attachToLesson(
-      selectedLesson.value.id,
-      selectedKcIds.value.map((kcId) => ({ kcId })),
-    );
-    kcDialog.value = false;
-  } catch (err) {
-    kcError.value = err?.response?.data?.message || 'Không thể gắn KC.';
-  } finally {
-    kcSaving.value = false;
-  }
 }
 
 onMounted(loadBooks);
