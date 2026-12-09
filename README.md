@@ -69,16 +69,18 @@ The router requires a signed-in user for app pages and redirects users who do no
 
 ```text
 src/
-├── components/   # Shared UI and feature components
+├── components/   # Shared UI and feature components, grouped by domain
 ├── composables/  # Reusable Vue composition logic
+├── config/       # Feature configuration
 ├── i18n/         # Vietnamese and English messages
 ├── layouts/      # Page layouts
+├── plugins/      # App plugin setup
 ├── router/       # Routes and navigation guard
+├── schemas/      # Response validation and normalization
 ├── services/     # API client and domain services
 ├── stores/       # Pinia state
-├── styles/       # App styles
 ├── utils/        # Shared utilities
-├── views/        # Route-level pages
+├── views/        # Route-level pages, grouped by domain
 ├── App.vue
 └── main.js       # Vue, router, Pinia, Vuetify, and i18n setup
 ```
