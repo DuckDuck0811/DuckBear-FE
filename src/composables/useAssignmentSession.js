@@ -21,7 +21,7 @@ export function useAssignmentSession() {
   const result = ref(null);
   const answers = reactive({});
   const checkedQuestions = reactive({});  // questionId (string) → { isCorrect: boolean | null }
-  const currentIndex = ref(0);
+  const currentIndex = ref(0);  
   const now = ref(Date.now());
   let timer = null;
   let activityHeartbeat = null;

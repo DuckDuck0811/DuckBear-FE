@@ -1,717 +1,461 @@
-﻿<template>
-  <v-layout class="question-bank-page min-vh-100">
+<template>
+  <v-layout class="qb-shell min-vh-100 bg-grey-lighten-5">
     <AppHeader />
     <TeacherSidebar />
 
-    <v-main class="pb-16">
-      <v-container fluid class="question-bank-container py-4 px-4 px-md-6">
-        <header class="page-heading mb-4">
-          <div class="page-heading-copy">
-            <span class="page-heading-icon" aria-hidden="true">
-              <v-icon icon="mdi-lightbulb-on-outline" size="22" />
-            </span>
-            <div>
-              <h1 class="text-h5 font-weight-black text-primary mb-1">
-                {{ t("questionBank.pageTitle") }}
-              </h1>
-              <p class="text-body-2 text-medium-emphasis mb-0">
-                {{ t("questionBank.pageSubtitle") }}
-              </p>
+    <v-main>
+      <v-container fluid class="pa-0 qb-workspace">
+        <div class="d-flex qb-split">
+          <!-- Left Curriculum Tree (Desktop) -->
+          <aside class="qb-sidebar d-none d-md-flex flex-column border-e bg-surface">
+            <div class="pa-3 border-b">
+              <div class="d-flex align-center justify-space-between mb-2">
+                <span class="text-subtitle-2 font-weight-bold text-primary">
+                  Giáo trình & Bài học
+                </span>
+                <v-chip size="x-small" variant="tonal" color="primary">
+                  {{ books.length }} sách
+                </v-chip>
+              </div>
+              <v-text-field
+                v-model="treeSearch"
+                placeholder="Tìm sách, chương, bài..."
+                prepend-inner-icon="mdi-magnify"
+                density="compact"
+                variant="outlined"
+                hide-details
+                clearable
+              />
             </div>
-          </div>
-        </header>
 
-        <v-alert
-          v-if="errorMessage"
-          type="error"
-          variant="tonal"
-          class="mb-4"
-          role="alert"
-        >
-          <div class="d-flex flex-wrap align-center justify-space-between ga-3">
-            <span>{{ errorMessage }}</span>
-            <v-btn variant="text" @click="loadBooks">{{
-              t("classSeatMap.retry")
-            }}</v-btn>
-          </div>
-        </v-alert>
+            <div class="qb-tree-scroll flex-grow-1 overflow-y-auto pa-2">
+              <v-progress-linear v-if="loadingBooks" indeterminate color="primary" class="mb-2" />
 
-        <div class="question-bank-workspace">
-          <aside
-            class="question-bank-tree-column"
-            :aria-label="t('questionBank.curriculumNavigation')"
-          >
-            <QuestionBankTree
-              :books="visibleBooks"
-              :all-books="books"
-              :book-details="bookDetails"
-              :loading-books="loadingBookIds"
-              :user-id="authStore.user?.id"
-              :my-books-only="myBooksOnly"
-              :search="treeSearch"
-              :selected-book-id="selectedBookId || openedBookId"
-              @update:my-books-only="myBooksOnly = $event"
-              @update:search="treeSearch = $event"
-              @select-book="selectBook"
-            />
+              <v-alert v-if="errorMessage" type="error" variant="tonal" density="compact" class="ma-1">
+                {{ errorMessage }}
+              </v-alert>
+
+              <div v-else-if="filteredBooks.length === 0" class="pa-4 text-center text-caption text-medium-emphasis">
+                Không tìm thấy sách hoặc bài học phù hợp.
+              </div>
+
+              <v-list v-else density="compact" nav class="pa-0">
+                <v-list-group
+                  v-for="book in filteredBooks"
+                  :key="book.id"
+                  :value="`book-${book.id}`"
+                >
+                  <template #activator="{ props }">
+                    <v-list-item
+                      v-bind="props"
+                      prepend-icon="mdi-book-open-variant"
+                      :title="book.title"
+                      :subtitle="`${book.subject || 'Môn'} · Lớp ${book.gradeLevel}`"
+                      @click="ensureBookLoaded(book.id)"
+                    />
+                  </template>
+
+                  <template v-if="bookDetails[book.id]">
+                    <div
+                      v-for="chapter in bookDetails[book.id].chapters"
+                      :key="chapter.id"
+                      class="pl-3"
+                    >
+                      <div class="text-caption font-weight-bold text-medium-emphasis px-3 py-1">
+                        {{ chapter.title }}
+                      </div>
+                      <v-list-item
+                        v-for="lesson in chapter.lessons"
+                        :key="lesson.id"
+                        :active="selectedLessonId === lesson.id"
+                        active-color="primary"
+                        rounded="lg"
+                        class="mb-1"
+                        @click="selectLesson(book, chapter, lesson)"
+                      >
+                        <template #title>
+                          <span class="text-body-2">{{ lesson.title }}</span>
+                        </template>
+                        <template #append>
+                          <v-chip
+                            v-if="lesson._count?.questions !== undefined"
+                            size="x-small"
+                            variant="tonal"
+                          >
+                            {{ lesson._count.questions }}
+                          </v-chip>
+                        </template>
+                      </v-list-item>
+                    </div>
+                  </template>
+                  <v-progress-linear v-else indeterminate color="primary" class="mx-4 my-2" />
+                </v-list-group>
+              </v-list>
+            </div>
           </aside>
 
-          <section class="question-bank-content" aria-live="polite">
-            <div
-              class="question-bank-sticky-bar"
-              :class="{ 'question-bank-sticky-bar--empty': !selectedLesson }"
-            >
-              <div
-                v-if="selectedLesson"
-                class="breadcrumb-path text-body-2 font-weight-bold text-primary"
-                :aria-label="t('questionBank.curriculumPath')"
-              >
-                <v-btn
-                  class="back-to-map"
-                  variant="text"
-                  size="small"
-                  prepend-icon="mdi-arrow-left"
-                  @click="backToMap"
-                  >{{ t("questionBank.backToMap") }}</v-btn
-                >
-                <span class="breadcrumb-separator" aria-hidden="true">|</span>
-                <v-tooltip
-                  :text="`${selectedLesson.bookTitle} › ${selectedLesson.chapterTitle}`"
-                  location="bottom"
-                >
-                  <template #activator="{ props: tooltipProps }">
-                    <span v-bind="tooltipProps" class="breadcrumb-label"
-                      >{{ selectedLesson.bookTitle }} ›
-                      {{ selectedLesson.chapterTitle }}</span
-                    >
-                  </template>
-                </v-tooltip>
-              </div>
-              <v-btn
-                class="change-lesson-button"
-                color="primary"
-                variant="tonal"
-                prepend-icon="mdi-file-tree-outline"
-                @click="drawerOpen = true"
-              >
-                {{ t("questionBank.changeLesson") }}
-              </v-btn>
+          <!-- Mobile Drawer -->
+          <v-navigation-drawer v-model="drawerOpen" temporary width="300" class="d-md-none">
+            <div class="pa-3 border-b d-flex align-center justify-space-between">
+              <span class="text-subtitle-2 font-weight-bold">Chọn bài học</span>
+              <v-btn icon="mdi-close" variant="text" size="small" @click="drawerOpen = false" />
             </div>
+            <div class="pa-2">
+              <v-text-field
+                v-model="treeSearch"
+                placeholder="Tìm bài học..."
+                prepend-inner-icon="mdi-magnify"
+                density="compact"
+                variant="outlined"
+                hide-details
+                class="mb-2"
+              />
+              <v-list density="compact" nav>
+                <v-list-group v-for="book in filteredBooks" :key="book.id" :value="`m-book-${book.id}`">
+                  <template #activator="{ props }">
+                    <v-list-item
+                      v-bind="props"
+                      :title="book.title"
+                      @click="ensureBookLoaded(book.id)"
+                    />
+                  </template>
+                  <template v-if="bookDetails[book.id]">
+                    <template v-for="chapter in bookDetails[book.id].chapters" :key="chapter.id">
+                      <v-list-item
+                        v-for="lesson in chapter.lessons"
+                        :key="lesson.id"
+                        :active="selectedLessonId === lesson.id"
+                        :title="lesson.title"
+                        @click="selectLesson(book, chapter, lesson); drawerOpen = false"
+                      />
+                    </template>
+                  </template>
+                </v-list-group>
+              </v-list>
+            </div>
+          </v-navigation-drawer>
 
-            <template v-if="selectedLesson">
-              <div class="lesson-switcher mb-4">
-                <div
-                  v-if="selectedUnit"
-                  ref="siblingLessonsRef"
-                  class="sibling-lessons"
-                  :aria-label="
-                    t('questionBank.unitLessons', { unit: selectedUnit.title })
-                  "
-                  @keydown="handleSiblingKeydown"
-                >
-                  <v-chip
-                    v-for="(lesson, index) in selectedUnit.lessons"
-                    :key="lesson.id"
-                    :ref="(element) => setSiblingChipRef(element, index)"
-                    :color="
-                      Number(lesson.id) === Number(selectedLesson.id)
-                        ? 'primary'
-                        : undefined
-                    "
-                    :variant="
-                      Number(lesson.id) === Number(selectedLesson.id)
-                        ? 'flat'
-                        : 'outlined'
-                    "
-                    :class="[
-                      'sibling-chip',
-                      { 'sibling-chip--empty': !questionCount(lesson) },
-                    ]"
-                    :title="lesson.title"
-                    :aria-label="
-                      t('questionBank.siblingLessonLabel', {
-                        title: lesson.title,
-                        count: questionCount(lesson),
-                      })
-                    "
-                    :tabindex="
-                      Number(lesson.id) === Number(selectedLesson.id) ? 0 : -1
-                    "
-                    @click="selectLesson({ book: selectedBook, lesson })"
-                    >{{
-                      t("questionBank.siblingLessonShort", {
-                        number: index + 1,
-                        count: questionCount(lesson),
-                      })
-                    }}</v-chip
-                  >
+          <!-- Right Main Workspace -->
+          <main class="flex-grow-1 qb-main">
+            <!-- Sticky Top Header -->
+            <div class="qb-header bg-surface border-b px-4 px-md-6 py-3 d-flex flex-wrap align-center justify-space-between ga-3">
+              <div class="d-flex align-center ga-3">
+                <v-btn
+                  icon="mdi-menu"
+                  variant="tonal"
+                  size="small"
+                  class="d-md-none"
+                  @click="drawerOpen = true"
+                />
+                <div>
+                  <div v-if="selectedLesson" class="qb-lesson-breadcrumb d-flex align-center ga-1 text-caption text-medium-emphasis mb-1">
+                    <span>{{ selectedLesson.bookTitle }}</span>
+                    <v-icon icon="mdi-chevron-right" size="14" />
+                    <span>{{ selectedLesson.chapterTitle }}</span>
+                  </div>
+                  <h1 class="qb-lesson-title text-h6 text-md-h5 font-weight-bold text-high-emphasis">
+                    {{ selectedLesson ? selectedLesson.title : 'Ngân hàng câu hỏi' }}
+                  </h1>
                 </div>
               </div>
+
+              <div v-if="selectedLesson" class="d-flex flex-wrap align-center ga-2">
+                <v-btn
+                  variant="tonal"
+                  color="primary"
+                  rounded="lg"
+                  prepend-icon="mdi-tag-multiple-outline"
+                  @click="openKcDialog('lesson', selectedLesson.id)"
+                >
+                  Gắn kiến thức bài học
+                </v-btn>
+              </div>
+            </div>
+
+            <div class="pa-4 pa-md-6 qb-content-inner">
+
+            <!-- Empty state when no lesson selected -->
+            <v-card v-if="!selectedLesson" variant="outlined" class="pa-10 text-center bg-surface">
+              <v-icon icon="mdi-book-search-outline" size="56" color="primary" class="mb-3" />
+              <div class="text-h6 font-weight-bold mb-1">Chọn một bài học để bắt đầu</div>
+              <div class="text-body-2 text-medium-emphasis mb-4">
+                Duyệt cây giáo trình bên trái để xem, tạo mới, sinh AI hoặc gắn Knowledge Component cho câu hỏi.
+              </div>
+              <v-btn
+                color="primary"
+                class="d-md-none"
+                prepend-icon="mdi-book-open-variant"
+                @click="drawerOpen = true"
+              >
+                Mở danh sách bài học
+              </v-btn>
+            </v-card>
+
+            <!-- Active Lesson Question Bank -->
+            <template v-else>
               <QuestionBankSection
                 :key="selectedLesson.id"
-                :lesson-id="selectedLesson.id"
-                :lesson-title="selectedLesson.title"
-                :can-manage="canManageSelectedBook"
-                :can-create="canCreateQuestions"
                 inline
+                :lesson-id="selectedLesson.id"
+                :can-manage="selectedLesson.canEdit"
               />
             </template>
-            <QuestionBankOverview
-              v-else
-              :book="selectedBook"
-              :loading="
-                Boolean(
-                  activeBookId &&
-                  loadingBookIds[activeBookId] &&
-                  !bookDetails[activeBookId],
-                )
-              "
-              :error="activeBookId ? bookErrors[activeBookId] : ''"
-              :can-manage="canManageSelectedBook"
-              :recent-lesson="recentLesson"
-              @retry="retryBook"
-              @continue="continueRecentLesson"
-              @select-lesson="selectLesson"
-            />
-          </section>
+            </div>
+          </main>
         </div>
-
-        <v-navigation-drawer
-          v-model="drawerOpen"
-          temporary
-          width="360"
-          class="question-bank-drawer"
-          :aria-label="t('questionBank.curriculumNavigation')"
-        >
-          <QuestionBankTree
-            :books="visibleBooks"
-            :all-books="books"
-            :book-details="bookDetails"
-            :loading-books="loadingBookIds"
-            :user-id="authStore.user?.id"
-            :my-books-only="myBooksOnly"
-            :search="treeSearch"
-            :selected-book-id="selectedBookId || openedBookId"
-            @update:my-books-only="myBooksOnly = $event"
-            @update:search="treeSearch = $event"
-            @select-book="selectBook"
-          />
-        </v-navigation-drawer>
       </v-container>
     </v-main>
+
+    <!-- Quick KC Attach Dialog -->
+    <v-dialog v-model="kcDialog" max-width="520">
+      <v-card>
+        <v-card-title>Gắn kiến thức cần theo dõi</v-card-title>
+        <v-card-text class="d-flex flex-column ga-3">
+          <p class="text-body-2 text-medium-emphasis mb-0">
+            Chọn những kiến thức hoặc kỹ năng mà bài học rèn luyện. Dựa vào kết quả làm câu hỏi, hệ thống sẽ giúp giáo viên theo dõi học sinh đã vững phần nào và cần ôn phần nào. Đây là nhãn theo dõi, không phải nơi thêm tài liệu học.
+          </p>
+          <v-alert v-if="kcError" type="error" variant="tonal" density="compact">
+            {{ kcError }}
+          </v-alert>
+          <v-progress-linear v-if="kcLoading" indeterminate color="primary" />
+          <v-select
+            v-if="kcList.length > 0"
+            v-model="selectedKcIds"
+            :items="kcList"
+            item-title="name"
+            item-value="id"
+            label="Chọn kiến thức/kỹ năng của bài học"
+            multiple
+            chips
+            variant="outlined"
+            density="compact"
+          />
+          <v-alert
+            v-else-if="!kcLoading && !kcError"
+            type="info"
+            variant="tonal"
+            density="compact"
+          >
+            Chưa có kiến thức nào trong danh mục để gắn. Hãy nhờ Admin tạo danh mục kiến thức trước.
+            <v-btn
+              v-if="authStore.user?.role === 'ADMIN'"
+              to="/admin/kc"
+              variant="text"
+              size="small"
+              class="mt-1"
+            >
+              Mở quản lý kiến thức
+            </v-btn>
+          </v-alert>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="kcDialog = false">Đóng</v-btn>
+          <v-btn
+            color="primary"
+            :loading="kcSaving"
+            :disabled="kcLoading || Boolean(kcError) || kcList.length === 0"
+            @click="saveLessonKc"
+          >
+            Lưu
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-layout>
 </template>
 
 <script setup>
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-  reactive,
-  ref,
-  watch,
-} from "vue";
-import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
-import { api } from "../../services/api";
-import { useAuthStore } from "../../stores/auth";
-import { useQuestionBankStore } from "../../stores/questionBank";
-import AppHeader from "../../components/shared/AppHeader.vue";
-import TeacherSidebar from "../../components/shared/TeacherSidebar.vue";
-import QuestionBankSection from "../../components/QuestionBankSection.vue";
-import QuestionBankTree from "../../components/question-bank/QuestionBankTree.vue";
-import QuestionBankOverview from "../../components/question-bank/QuestionBankOverview.vue";
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AppHeader from '../../components/shared/AppHeader.vue';
+import TeacherSidebar from '../../components/shared/TeacherSidebar.vue';
+import QuestionBankSection from '../../components/QuestionBankSection.vue';
+import api from '../../services/api';
+import { kcService } from '../../services/kc.service';
+import { useAuthStore } from '../../stores/auth';
 
-const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
-const questionBankStore = useQuestionBankStore();
-const books = ref([]);
-const bookDetails = reactive({});
-const loadingBookIds = reactive({});
-const bookErrors = reactive({});
-const pendingBookLoads = new Map();
-let prefetchRunId = 0;
-const isLoadingBooks = ref(false);
-const hasLoadedBooks = ref(false);
-const errorMessage = ref("");
-const drawerOpen = ref(false);
-const myBooksOnly = ref(false);
-const treeSearch = ref("");
-const recentLesson = ref(null);
-const siblingChipRefs = new Map();
 
-const openedBookId = ref(null);
-const selectedBookId = computed(() => Number(route.query.bookId) || null);
-const selectedLessonId = computed(() => Number(route.query.lessonId) || null);
-const activeBookId = computed(() => selectedBookId.value || openedBookId.value);
-const visibleBooks = computed(() =>
-  myBooksOnly.value
-    ? books.value.filter(
-        (book) => Number(book.createdById) === Number(authStore.user?.id),
-      )
-    : books.value,
-);
-const selectedBook = computed(
-  () =>
-    (selectedBookId.value
-      ? bookDetails[selectedBookId.value]
-      : bookDetails[openedBookId.value]) || null,
-);
-const selectedUnit = computed(
-  () =>
-    selectedBook.value?.chapters?.find((chapter) =>
-      chapter.lessons?.some(
-        (lesson) => Number(lesson.id) === selectedLessonId.value,
-      ),
-    ) || null,
-);
-const selectedLesson = computed(() => {
-  if (!selectedBook.value || !selectedLessonId.value) return null;
-  for (const chapter of selectedBook.value.chapters || []) {
-    const lesson = (chapter.lessons || []).find(
-      (item) => Number(item.id) === selectedLessonId.value,
-    );
-    if (lesson)
-      return {
-        ...lesson,
-        bookTitle: selectedBook.value.title,
-        chapterTitle: chapter.title,
-      };
-  }
-  return null;
+const books = ref([]);
+const bookDetails = ref({});
+const loadingBooks = ref(false);
+const errorMessage = ref('');
+const treeSearch = ref('');
+const drawerOpen = ref(false);
+
+const selectedLesson = ref(null);
+const selectedLessonId = computed(() => selectedLesson.value?.id ?? null);
+
+const kcDialog = ref(false);
+const kcList = ref([]);
+const kcLoading = ref(false);
+const selectedKcIds = ref([]);
+const kcSaving = ref(false);
+const kcError = ref('');
+
+const filteredBooks = computed(() => {
+  const q = treeSearch.value.trim().toLowerCase();
+  if (!q) return books.value;
+  return books.value.filter((b) =>
+    `${b.title} ${b.subject || ''}`.toLowerCase().includes(q),
+  );
 });
-const canManageSelectedBook = computed(
-  () =>
-    authStore.user?.role === "ADMIN" ||
-    Number(selectedBook.value?.createdById) === Number(authStore.user?.id),
-);
-const canCreateQuestions = computed(() =>
-  ["TEACHER", "ADMIN"].includes(authStore.user?.role),
-);
 
 async function loadBooks() {
-  isLoadingBooks.value = true;
-  errorMessage.value = "";
+  loadingBooks.value = true;
+  errorMessage.value = '';
   try {
-    books.value = await api("/books");
-    hasLoadedBooks.value = true;
-    await restoreRecentLesson();
-    await restoreRouteSelection();
-    void prefetchBookDetails();
-  } catch (error) {
-    errorMessage.value = error.message || t("questionBank.loadError");
-  } finally {
-    isLoadingBooks.value = false;
-  }
-}
-
-async function loadBookDetails(bookId) {
-  const id = Number(bookId);
-  if (!id || bookDetails[id]) return bookDetails[id];
-  if (pendingBookLoads.has(id)) return pendingBookLoads.get(id).promise;
-
-  loadingBookIds[id] = true;
-  bookErrors[id] = "";
-  const controller = new AbortController();
-  const request = api(`/books/${id}`, { signal: controller.signal })
-    .then((detail) => {
-      bookDetails[id] = detail;
-      void restoreRecentLesson();
-      return detail;
-    })
-    .catch((error) => {
-      if (error?.name !== "AbortError")
-        bookErrors[id] = error.message || t("questionBank.loadError");
-      return null;
-    })
-    .finally(() => {
-      loadingBookIds[id] = false;
-      pendingBookLoads.delete(id);
-    });
-  pendingBookLoads.set(id, { promise: request, controller });
-  return request;
-}
-
-async function prefetchBookDetails() {
-  const runId = ++prefetchRunId;
-  const pendingIds = books.value
-    .map((book) => Number(book.id))
-    .filter((id) => id && !bookDetails[id] && !pendingBookLoads.has(id));
-  let index = 0;
-  const workerCount = Math.min(2, pendingIds.length);
-  await Promise.all(
-    Array.from({ length: workerCount }, async () => {
-      while (runId === prefetchRunId && index < pendingIds.length) {
-        const id = pendingIds[index++];
-        await loadBookDetails(id);
+    const data = await api.get('/books');
+    books.value = Array.isArray(data) ? data : [];
+    const qBookId = Number(route.query.bookId) || books.value[0]?.id;
+    if (qBookId) {
+      await ensureBookLoaded(qBookId);
+      const detail = bookDetails.value[qBookId];
+      const qLessonId = Number(route.query.lessonId);
+      if (detail?.chapters?.length) {
+        for (const ch of detail.chapters) {
+          const found = qLessonId
+            ? ch.lessons?.find((l) => l.id === qLessonId)
+            : ch.lessons?.[0];
+          if (found) {
+            selectLesson(detail, ch, found);
+            break;
+          }
+        }
       }
-    }),
-  );
-}
-
-function cancelPendingBookLoads() {
-  prefetchRunId += 1;
-  for (const { controller } of pendingBookLoads.values()) controller.abort();
-}
-
-async function selectBook(book) {
-  drawerOpen.value = false;
-  openedBookId.value = Number(book.id);
-  const { lessonId: _lessonId, ...query } = route.query;
-  await router.replace({ query: { ...query, bookId: String(book.id) } });
-  await loadBookDetails(book.id);
-}
-
-function questionCount(lesson) {
-  return Number(lesson?._count?.questions) || 0;
-}
-
-async function backToMap() {
-  await router.replace({ query: { ...route.query, lessonId: undefined } });
-}
-
-async function retryBook() {
-  const id = activeBookId.value;
-  if (id) {
-    delete bookDetails[id];
-    await loadBookDetails(id);
+    }
+  } catch (err) {
+    errorMessage.value = err?.message || 'Không thể tải danh sách sách.';
+  } finally {
+    loadingBooks.value = false;
   }
 }
 
-async function restoreRouteSelection() {
-  const bookId = selectedBookId.value;
-  if (!bookId) return;
-  if (
-    hasLoadedBooks.value &&
-    !books.value.some((book) => Number(book.id) === bookId)
-  ) {
-    const { bookId: _bookId, lessonId: _lessonId, ...query } = route.query;
-    await router.replace({ query });
-    return;
-  }
-  const detail = await loadBookDetails(bookId);
-  const lessonId = selectedLessonId.value;
-  if (
-    detail &&
-    lessonId &&
-    !detail.chapters?.some((chapter) =>
-      chapter.lessons?.some((lesson) => Number(lesson.id) === lessonId),
-    )
-  ) {
-    await router.replace({ query: { ...route.query, lessonId: undefined } });
-  }
-}
-
-async function selectLesson({ book, lesson }) {
-  drawerOpen.value = false;
+async function ensureBookLoaded(bookId) {
+  if (bookDetails.value[bookId]) return;
   try {
-    localStorage.setItem(
-      "questionBank.lastSelection",
-      JSON.stringify({ bookId: Number(book.id), lessonId: Number(lesson.id) }),
-    );
-  } catch {}
-  await router.replace({
-    query: {
-      ...route.query,
-      bookId: String(book.id),
-      lessonId: String(lesson.id),
-    },
+    const detail = await api.get(`/books/${bookId}`);
+    bookDetails.value = { ...bookDetails.value, [bookId]: detail };
+  } catch (err) {
+    errorMessage.value = err?.message || 'Không thể tải chi tiết giáo trình.';
+  }
+}
+
+function selectLesson(book, chapter, lesson) {
+  const userId = authStore.user?.id;
+  const isAdmin = authStore.user?.role === 'ADMIN';
+  selectedLesson.value = {
+    id: lesson.id,
+    title: lesson.title,
+    bookId: book.id,
+    bookTitle: book.title,
+    chapterTitle: chapter.title,
+    canEdit: isAdmin || book.createdById === userId,
+  };
+  router.replace({
+    query: { ...route.query, bookId: String(book.id), lessonId: String(lesson.id) },
   });
 }
 
-function setSiblingChipRef(element, index) {
-  if (element) siblingChipRefs.set(index, element.$el || element);
-  else siblingChipRefs.delete(index);
-}
-
-async function centerSelectedSibling() {
-  await nextTick();
-  const index =
-    selectedUnit.value?.lessons?.findIndex(
-      (lesson) => Number(lesson.id) === selectedLessonId.value,
-    ) ?? -1;
-  const chip = siblingChipRefs.get(index);
-  if (index < 0 || !chip) return;
-  const reduced = window.matchMedia?.(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  chip.scrollIntoView?.({
-    behavior: reduced ? "auto" : "smooth",
-    block: "nearest",
-    inline: "center",
-  });
-}
-
-function handleSiblingKeydown(event) {
-  if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-  const lessons = selectedUnit.value?.lessons || [];
-  const current = lessons.findIndex(
-    (lesson) => Number(lesson.id) === selectedLessonId.value,
-  );
-  const next = current + (event.key === "ArrowRight" ? 1 : -1);
-  if (next < 0 || next >= lessons.length) return;
-  event.preventDefault();
-  const chip = siblingChipRefs.get(next);
-  chip?.focus?.();
-  const lesson = lessons[next];
-  void selectLesson({ book: selectedBook.value, lesson });
-}
-
-watch([() => selectedLessonId.value, selectedUnit], centerSelectedSibling, {
-  flush: "post",
-});
-
-async function restoreRecentLesson() {
-  let saved;
-  try {
-    saved = JSON.parse(
-      localStorage.getItem("questionBank.lastSelection") || "null",
-    );
-  } catch {
-    return;
+async function openKcDialog() {
+  kcDialog.value = true;
+  kcError.value = '';
+  if (kcList.value.length === 0) {
+    kcLoading.value = true;
+    try {
+      kcList.value = await kcService.listKcs();
+    } catch (err) {
+      kcError.value = err?.message || 'Không thể tải danh sách kiến thức.';
+    } finally {
+      kcLoading.value = false;
+    }
   }
-  const bookId = Number(saved?.bookId);
-  const lessonId = Number(saved?.lessonId);
-  const book = books.value.find((item) => Number(item.id) === bookId);
-  if (!book || !lessonId) return;
-  openedBookId.value = bookId;
-  const detail = bookDetails[bookId] || (await loadBookDetails(bookId));
-  if (!detail) return;
-  const chapter = detail?.chapters?.find((item) =>
-    item.lessons?.some((lesson) => Number(lesson.id) === lessonId),
-  );
-  const lesson = chapter?.lessons?.find((item) => Number(item.id) === lessonId);
-  if (lesson)
-    recentLesson.value = {
-      book,
-      lesson,
-      path: `${book.title} › ${chapter.title} › ${lesson.title}`,
-    };
 }
 
-async function continueRecentLesson() {
-  if (recentLesson.value) await selectLesson(recentLesson.value);
+async function saveLessonKc() {
+  if (!selectedLesson.value) return;
+  kcSaving.value = true;
+  kcError.value = '';
+  try {
+    await kcService.attachToLesson(
+      selectedLesson.value.id,
+      selectedKcIds.value.map((kcId) => ({ kcId })),
+    );
+    kcDialog.value = false;
+  } catch (err) {
+    kcError.value = err?.response?.data?.message || 'Không thể gắn KC.';
+  } finally {
+    kcSaving.value = false;
+  }
 }
-
-watch(
-  () => [route.query.bookId, route.query.lessonId],
-  () => {
-    if (hasLoadedBooks.value) void restoreRouteSelection();
-  },
-);
-
-onBeforeRouteLeave(() => {
-  if (
-    questionBankStore.hasPendingDrafts &&
-    !window.confirm(t("questionBank.confirmLeaveWithDrafts"))
-  )
-    return false;
-  cancelPendingBookLoads();
-  return true;
-});
-
-function warnBeforeUnload(event) {
-  if (!questionBankStore.hasPendingDrafts) return;
-  event.preventDefault();
-  event.returnValue = "";
-}
-
-onMounted(() => window.addEventListener("beforeunload", warnBeforeUnload));
-onBeforeUnmount(() => {
-  window.removeEventListener("beforeunload", warnBeforeUnload);
-  cancelPendingBookLoads();
-});
 
 onMounted(loadBooks);
 </script>
 
 <style scoped>
-.question-bank-page {
-  background: rgb(var(--v-theme-background));
+.qb-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
 }
-.question-bank-container {
-  width: 100%;
-  max-width: 1400px;
-  margin-inline: 0 auto;
-  box-sizing: border-box;
+.qb-workspace {
+  height: calc(100dvh - 70px);
+  overflow: hidden;
 }
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
+.qb-split {
+  height: 100%;
+  min-height: 0;
 }
-.page-heading-copy {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.qb-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-main) !important;
+  background-color: #f8fafc !important;
 }
-.page-heading-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  place-items: center;
-  border: 1px solid rgba(var(--v-theme-primary), 0.16);
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(var(--v-theme-primary), 0.14), rgba(var(--v-theme-secondary), 0.12));
-  color: rgb(var(--v-theme-primary));
+.qb-sidebar :deep(.v-list-item-title),
+.qb-sidebar :deep(.v-list-item-subtitle),
+.qb-sidebar :deep(.v-field),
+.qb-sidebar :deep(.v-field__input),
+.qb-sidebar :deep(.v-field input),
+.qb-sidebar :deep(.v-field input::placeholder) {
+  font-family: var(--font-main) !important;
 }
-.question-bank-workspace {
-  display: grid;
-  grid-template-columns: minmax(280px, 300px) minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-}
-.question-bank-tree-column {
-  position: sticky;
-  top: 86px;
-  min-width: 0;
-  max-height: calc(100vh - 102px);
-  max-height: calc(100dvh - 102px);
-  overflow-x: hidden;
-  overflow-y: auto;
+.qb-tree-scroll {
+  min-height: 0;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
-.question-bank-content {
-  min-width: 0;
+.qb-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-height: 104px;
+  padding-block: 14px !important;
+  box-shadow: 0 6px 18px rgba(24, 47, 78, 0.06);
 }
-.lesson-switcher {
-  display: grid;
-  gap: 10px;
+.qb-lesson-title {
+  margin: 0;
+  line-height: 1.2;
 }
-.sibling-lessons {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 2px 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(var(--v-theme-primary), 0.35) transparent;
-}
-.sibling-chip {
-  flex: 0 0 auto;
-  min-height: 34px;
+.qb-lesson-breadcrumb {
+  color: #718096;
   font-size: 13px;
 }
-.sibling-chip:focus-visible {
-  outline: 3px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-.sibling-chip--empty {
-  border-style: dashed !important;
-}
-.question-bank-sticky-bar {
-  position: sticky;
-  top: 70px;
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  margin-bottom: 12px;
-  padding: 4px 8px;
-  border: 1px solid rgba(var(--v-theme-primary), 0.16);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-  box-shadow: 0 4px 12px rgba(var(--v-theme-primary), 0.05);
-  backdrop-filter: blur(8px);
-}
-.breadcrumb-path {
-  display: flex;
-  align-items: center;
+.qb-main {
   min-width: 0;
-  gap: 8px;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: #f1f5f9;
 }
-.back-to-map {
-  flex: 0 0 auto;
-}
-.breadcrumb-separator {
-  color: rgba(var(--v-theme-on-surface), 0.45);
-  font-weight: 400;
-}
-.breadcrumb-label {
-  display: block;
-  max-width: min(70vw, 620px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.question-bank-placeholder {
-  min-height: 220px;
-  border: 1px dashed rgba(var(--v-theme-primary), 0.42);
-  background: rgba(var(--v-theme-primary), 0.045);
-}
-.question-bank-drawer {
-  display: none;
-}
-.min-width-0 {
-  min-width: 0;
-}
-@media (max-width: 1023.98px) {
-  .question-bank-workspace {
-    display: block;
-    height: auto;
-  }
-  .question-bank-sticky-bar {
-    position: static;
-  }
-  .question-bank-tree-column {
-    display: none;
-  }
-  .question-bank-drawer {
-    display: block;
-  }
-  .change-lesson-button {
-    display: inline-flex;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .question-bank-page *,
-  .question-bank-page *::before,
-  .question-bank-page *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-@media (min-width: 1024px) {
-  .question-bank-sticky-bar--empty {
-    display: none;
-  }
-  .question-bank-drawer {
-    display: none !important;
-  }
-  .change-lesson-button {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  .page-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .question-bank-sticky-bar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .page-heading-copy {
-    align-items: flex-start;
-  }
-  .page-heading-icon {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-    border-radius: 13px;
-  }
-  .change-lesson-button {
-    align-self: stretch;
-  }
+.qb-content-inner {
+  max-width: 1440px;
+  margin: 0 auto;
 }
 </style>

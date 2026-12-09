@@ -41,9 +41,19 @@
             >
               {{ t("questionBank.eyebrow") }}
             </div>
-            <h2 class="question-bank-heading-title text-h6 font-weight-black">
-              {{ lessonTitle }}
-            </h2>
+            <div class="question-bank-heading-title-row">
+              <h2 class="question-bank-heading-title text-h6 font-weight-black">
+                {{ inline ? t("questionBank.listTitle") : lessonTitle }}
+              </h2>
+              <v-chip
+                v-if="inline"
+                size="small"
+                color="primary"
+                variant="tonal"
+              >
+                {{ t("questionBank.count", { count: questionBankCount }) }}
+              </v-chip>
+            </div>
           </div>
           <div
             v-if="inline && canCreate"
@@ -311,17 +321,6 @@
           </div>
 
           <template v-else>
-            <div class="question-list-heading mb-3">
-              <div>
-                <h3 class="text-subtitle-1 font-weight-black mb-0">
-                  {{ t("questionBank.listTitle") }}
-                </h3>
-              </div>
-              <span class="text-body-2 text-secondary">{{
-                t("questionBank.count", { count: questionBankCount })
-              }}</span>
-            </div>
-
             <div v-if="questionBankCount" class="question-filters mb-4">
               <v-text-field
                 class="question-filter-search"
@@ -685,7 +684,7 @@
               <v-card
                 v-for="question in pagedQuestions"
                 :key="question.id"
-                class="question-item pa-3"
+                class="question-item pa-4"
                 rounded="lg"
               >
                 <div
@@ -1816,35 +1815,34 @@ async function deleteQuestion() {
   overflow-wrap: anywhere;
   white-space: normal;
 }
+.question-bank-heading-title-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
 
 .question-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.question-list-heading {
-  display: flex;
-  min-height: 28px;
-  align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
 }
 .question-filters {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(170px, 200px) minmax(170px, 200px) auto;
   align-items: center;
   gap: 8px;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid rgba(var(--v-theme-primary), 0.12);
-  border-radius: 16px;
-  background: rgba(var(--v-theme-primary), 0.035);
+  border-radius: 14px;
+  background: #f7fafc;
 }
 .question-filter-search {
-  min-width: 180px;
-  flex: 1 1 auto;
+  min-width: 0;
 }
 .question-filter-select {
-  min-width: 140px;
-  flex: 0 1 160px;
+  min-width: 0;
 }
 .question-filters :deep(.v-field) {
   min-height: 36px;
@@ -1880,14 +1878,21 @@ async function deleteQuestion() {
 }
 
 .question-item {
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.11);
+  border: 1px solid #e4ebf3;
   border-radius: 16px !important;
   background: rgb(var(--v-theme-surface));
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 .question-item:hover {
-  border-color: rgba(var(--v-theme-primary), 0.28);
-  box-shadow: 0 8px 22px rgba(var(--v-theme-primary), 0.06);
+  border-color: rgba(var(--v-theme-primary), 0.36);
+  box-shadow: 0 8px 22px rgba(24, 47, 78, 0.07);
+  transform: translateY(-1px);
+}
+.question-item .question-content {
+  line-height: 1.55;
 }
 .question-content--clamped {
   display: -webkit-box;
@@ -1899,11 +1904,18 @@ async function deleteQuestion() {
 .question-actions {
   flex: 0 0 auto;
 }
+.question-actions :deep(.v-btn) {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f6f8fb;
+}
 .question-bank-heading-actions {
   flex: 0 0 auto;
 }
 @media (max-width: 1023.98px) {
   .question-filters {
+    display: flex;
     flex-wrap: wrap;
   }
   .question-filter-search {
