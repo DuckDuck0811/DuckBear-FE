@@ -1,302 +1,406 @@
 <template>
-  <v-layout class="min-vh-100 bg-shub-light">
+  <v-layout class="min-vh-100 bg-grey-lighten-5">
     <AppHeader />
     <TeacherSidebar />
 
-    <v-main class="bg-shub-light">
-      <v-container class="py-4 py-md-6" fluid>
-        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
+    <v-main>
+      <v-container class="py-6 px-4 px-md-8" style="max-width: 1240px">
+        <!-- Header -->
+        <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-5">
           <div>
-            <h1 class="text-h5 font-weight-bold">Quản lý kiến thức bài học</h1>
+            <h1 class="text-h5 font-weight-bold text-high-emphasis mb-1">
+              Quản lý kiến thức bài học (KC)
+            </h1>
             <p class="text-body-2 text-medium-emphasis mb-0">
-              Tạo các kiến thức cần theo dõi rồi gắn chúng vào bài học hoặc câu hỏi. Mã KC được tạo tự động; ID hệ thống tự tăng.
+              Quản lý danh mục kiến thức; gắn KC trực tiếp trong từng câu hỏi.
             </p>
           </div>
           <div class="d-flex ga-2">
-            <v-btn variant="tonal" prepend-icon="mdi-link-variant" @click="attachDialog = true">
-              Gắn KC
-            </v-btn>
-            <v-btn color="primary" prepend-icon="mdi-plus" @click="openCreate">
+            <v-btn
+              color="primary"
+              rounded="lg"
+              prepend-icon="mdi-plus"
+              @click="openCreate"
+            >
               Thêm KC
             </v-btn>
           </div>
         </div>
 
-        <v-alert v-if="error" type="error" variant="tonal" class="mb-4" closable>
+        <!-- KPI Summary Strip -->
+        <v-row dense class="mb-5">
+          <v-col cols="12" sm="4">
+            <v-card variant="outlined" rounded="xl" class="bg-surface pa-4 d-flex align-center ga-3">
+              <v-avatar color="primary" variant="tonal" rounded="lg" size="44">
+                <v-icon icon="mdi-tag-multiple-outline" />
+              </v-avatar>
+              <div>
+                <div class="text-caption text-medium-emphasis">Tổng số KC</div>
+                <div class="text-h6 font-weight-bold">{{ kcs.length }}</div>
+              </div>
+            </v-card>
+          </v-col>
+          <v-col cols="6" sm="4">
+            <v-card variant="outlined" rounded="xl" class="bg-surface pa-4 d-flex align-center ga-3">
+              <v-avatar color="success" variant="tonal" rounded="lg" size="44">
+                <v-icon icon="mdi-check-circle-outline" />
+              </v-avatar>
+              <div>
+                <div class="text-caption text-medium-emphasis">Đang hoạt động</div>
+                <div class="text-h6 font-weight-bold">{{ activeCount }}</div>
+              </div>
+            </v-card>
+          </v-col>
+          <v-col cols="6" sm="4">
+            <v-card variant="outlined" rounded="xl" class="bg-surface pa-4 d-flex align-center ga-3">
+              <v-avatar color="info" variant="tonal" rounded="lg" size="44">
+                <v-icon icon="mdi-book-education-outline" />
+              </v-avatar>
+              <div>
+                <div class="text-caption text-medium-emphasis">Nhóm Môn / Khối</div>
+                <div class="text-h6 font-weight-bold">{{ groupedKcs.length }}</div>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
+
+        <v-alert v-if="error" type="error" variant="tonal" rounded="lg" class="mb-4" closable>
           {{ error }}
         </v-alert>
 
-        <v-card variant="outlined">
-          <v-progress-linear v-if="loading" indeterminate color="primary" />
-          <v-table v-if="kcs.length > 0" density="comfortable">
-            <thead>
+        <!-- Filter & View Toggle Bar -->
+        <v-card variant="outlined" rounded="xl" class="bg-surface mb-5 pa-3">
+          <v-row dense align="center">
+            <v-col cols="12" sm="5" md="4">
+              <v-text-field
+                v-model="search"
+                placeholder="Tìm theo mã hoặc tên kiến thức..."
+                prepend-inner-icon="mdi-magnify"
+                density="compact"
+                variant="outlined"
+                rounded="lg"
+                hide-details
+                clearable
+              />
+            </v-col>
+            <v-col cols="6" sm="3" md="3">
+              <v-select
+                v-model="filterSubject"
+                :items="subjectOptions"
+                label="Môn học"
+                density="compact"
+                variant="outlined"
+                rounded="lg"
+                hide-details
+                clearable
+              />
+            </v-col>
+            <v-col cols="6" sm="4" md="3">
+              <v-select
+                v-model="filterStatus"
+                :items="[
+                  { title: 'Hoạt động', value: 'active' },
+                  { title: 'Đang ẩn', value: 'inactive' },
+                ]"
+                label="Trạng thái"
+                density="compact"
+                variant="outlined"
+                rounded="lg"
+                hide-details
+                clearable
+              />
+            </v-col>
+            <v-col cols="12" md="2" class="d-flex justify-end">
+              <v-btn-toggle v-model="viewMode" mandatory color="primary" density="compact" rounded="lg">
+                <v-btn value="cards" icon="mdi-view-grid-outline" title="Dạng thẻ nhóm" />
+                <v-btn value="table" icon="mdi-table" title="Dạng bảng" />
+              </v-btn-toggle>
+            </v-col>
+          </v-row>
+        </v-card>
+
+        <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4 rounded" />
+
+        <v-card
+          v-if="!loading && filteredKcs.length === 0"
+          variant="outlined"
+          rounded="xl"
+          class="bg-surface pa-10 text-center"
+        >
+          <v-icon icon="mdi-tag-off-outline" size="48" color="medium-emphasis" class="mb-2" />
+          <div class="text-subtitle-1 font-weight-medium">Không có Knowledge Component nào phù hợp</div>
+        </v-card>
+
+        <!-- Grouped Card View -->
+        <template v-else-if="viewMode === 'cards'">
+          <div v-for="group in groupedKcs" :key="group.label" class="mb-6">
+            <div class="d-flex align-center ga-2 mb-3">
+              <v-icon icon="mdi-folder-outline" size="18" color="primary" />
+              <span class="text-subtitle-1 font-weight-bold">{{ group.label }}</span>
+              <v-chip size="x-small" variant="tonal" color="primary">{{ group.items.length }}</v-chip>
+            </div>
+            <v-row>
+              <v-col v-for="kc in group.items" :key="kc.id" cols="12" sm="6" lg="4">
+                <v-card variant="outlined" rounded="xl" class="bg-surface h-100 d-flex flex-column justify-space-between pa-4">
+                  <div>
+                    <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                      <v-chip size="x-small" variant="tonal" color="primary" class="font-weight-medium">
+                        {{ kc.code }}
+                      </v-chip>
+                      <v-switch
+                        :model-value="kc.isActive"
+                        color="success"
+                        density="compact"
+                        hide-details
+                        inset
+                        @update:model-value="toggleActive(kc, $event)"
+                      />
+                    </div>
+                    <div class="text-subtitle-2 font-weight-bold mb-1">{{ kc.name }}</div>
+                    <div v-if="kc.description" class="text-caption text-medium-emphasis">
+                      {{ kc.description }}
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-center justify-end ga-1 mt-3 pt-2 border-t">
+                    <v-btn
+                      size="small"
+                      variant="text"
+                      color="primary"
+                      prepend-icon="mdi-pencil-outline"
+                      @click="openEdit(kc)"
+                    >
+                      Sửa
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      variant="text"
+                      color="error"
+                      prepend-icon="mdi-delete-outline"
+                      @click="confirmDelete(kc)"
+                    >
+                      Xóa
+                    </v-btn>
+                  </div>
+                </v-card>
+              </v-col>
+            </v-row>
+          </div>
+        </template>
+
+        <!-- Table View -->
+        <v-card v-else variant="outlined" rounded="xl" class="bg-surface overflow-hidden">
+          <v-table density="comfortable" hover>
+            <thead class="bg-grey-lighten-4">
               <tr>
-                <th>Mã kiến thức (tự tạo)</th>
-                <th>Tên kiến thức</th>
-                <th>Môn / Khối</th>
-                <th>Trạng thái</th>
-                <th class="text-right">Thao tác</th>
+                <th class="text-caption font-weight-bold text-uppercase text-no-wrap">Mã KC</th>
+                <th class="text-caption font-weight-bold text-uppercase text-no-wrap">Tên kiến thức</th>
+                <th class="text-caption font-weight-bold text-uppercase text-no-wrap">Môn / Khối</th>
+                <th class="text-caption font-weight-bold text-uppercase text-no-wrap">Hoạt động</th>
+                <th class="text-caption font-weight-bold text-uppercase text-no-wrap text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="kc in kcs" :key="kc.id">
-                <td class="font-weight-medium">{{ kc.code }}</td>
-                <td>
-                  <div>{{ kc.name }}</div>
-                  <div v-if="kc.description" class="text-caption text-medium-emphasis">
+              <tr v-for="kc in filteredKcs" :key="kc.id">
+                <td style="width: 200px">
+                  <v-chip size="small" variant="tonal" color="primary" class="font-weight-medium">
+                    {{ kc.code }}
+                  </v-chip>
+                </td>
+                <td class="py-3">
+                  <div class="font-weight-medium text-body-2">{{ kc.name }}</div>
+                  <div v-if="kc.description" class="text-caption text-medium-emphasis mt-0.5">
                     {{ kc.description }}
                   </div>
                 </td>
-                <td>{{ kc.subject || '—' }}{{ kc.gradeLevel ? ` · Lớp ${kc.gradeLevel}` : '' }}</td>
-                <td>
-                  <v-chip size="x-small" :color="kc.isActive ? 'success' : 'grey'" variant="tonal">
-                    {{ kc.isActive ? 'Hoạt động' : 'Ẩn' }}
-                  </v-chip>
+                <td style="width: 150px">
+                  <span class="text-body-2">{{ kc.subject || '—' }}</span>
+                  <span v-if="kc.gradeLevel" class="text-caption text-medium-emphasis">
+                    · Lớp {{ kc.gradeLevel }}
+                  </span>
                 </td>
-                <td class="text-right">
-                  <v-btn icon="mdi-pencil" size="small" variant="text" @click="openEdit(kc)" />
-                  <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="removeKc(kc.id)" />
+                <td class="text-no-wrap">
+                  <v-switch
+                    :model-value="kc.isActive"
+                    color="success"
+                    density="compact"
+                    hide-details
+                    inset
+                    @update:model-value="toggleActive(kc, $event)"
+                  />
+                </td>
+                <td class="text-right text-no-wrap">
+                  <div class="d-inline-flex align-center ga-1 flex-nowrap">
+                    <v-btn icon="mdi-pencil-outline" size="small" variant="text" color="primary" @click="openEdit(kc)" />
+                    <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" @click="confirmDelete(kc)" />
+                  </div>
                 </td>
               </tr>
             </tbody>
           </v-table>
-          <div v-else-if="!loading" class="pa-8 text-center text-body-2 text-medium-emphasis">
-            Chưa có Knowledge Component nào.
-          </div>
         </v-card>
-
-        <!-- Create/Edit Dialog -->
-        <v-dialog v-model="formDialog" max-width="600">
-          <v-card class="kc-form-card" rounded="xl">
-            <div class="kc-form-header">
-              <v-avatar color="primary" variant="tonal" rounded="lg" size="44">
-                <v-icon icon="mdi-brain" />
-              </v-avatar>
-              <div class="kc-form-copy">
-                <h2 class="text-h6 font-weight-bold">
-                  {{ editingId ? 'Cập nhật kiến thức' : 'Thêm kiến thức mới' }}
-                </h2>
-                <p class="text-body-2 text-medium-emphasis mb-0">
-                  Khai báo kiến thức hoặc kỹ năng cần theo dõi ở bài học.
-                </p>
-              </div>
-              <v-btn
-                icon="mdi-close"
-                variant="text"
-                aria-label="Đóng biểu mẫu"
-                @click="formDialog = false"
-              />
-            </div>
-            <v-divider />
-
-            <v-form ref="formRef" @submit.prevent="saveKc">
-              <v-card-text class="kc-form-fields">
-                <v-alert
-                  v-if="formError"
-                  type="error"
-                  variant="tonal"
-                  density="compact"
-                  class="mb-1"
-                >
-                  {{ formError }}
-                </v-alert>
-                <v-text-field
-                  v-model="form.name"
-                  label="Tên kiến thức"
-                  placeholder="Ví dụ: Phép cộng trong phạm vi 100"
-                  variant="outlined"
-                  density="comfortable"
-                  :rules="[requiredNameRule]"
-                  hide-details="auto"
-                  autofocus
-                />
-                <template v-if="!editingId">
-                  <v-autocomplete
-                    v-model="selectedBookId"
-                    :items="books"
-                    item-title="title"
-                    item-value="id"
-                    label="Chọn giáo trình"
-                    placeholder="Tìm và chọn giáo trình"
-                    variant="outlined"
-                    density="comfortable"
-                    :loading="booksLoading"
-                    :rules="[requiredSelectionRule]"
-                    hide-details="auto"
-                    no-data-text="Bạn chưa có giáo trình nào để chọn."
-                    @update:model-value="loadBookLessons"
-                  />
-                  <v-autocomplete
-                    v-model="selectedLessonId"
-                    :items="availableLessons"
-                    item-title="label"
-                    item-value="id"
-                    label="Chọn bài học để liên kết"
-                    placeholder="Chọn giáo trình trước"
-                    variant="outlined"
-                    density="comfortable"
-                    :loading="lessonsLoading"
-                    :disabled="!selectedBookId || lessonsLoading"
-                    :rules="[requiredSelectionRule]"
-                    hide-details="auto"
-                    no-data-text="Giáo trình này chưa có bài học."
-                  />
-                </template>
-                <v-textarea
-                  v-model="form.description"
-                  label="Mô tả"
-                  placeholder="Mô tả ngắn học sinh cần hiểu hoặc thực hiện được"
-                  variant="outlined"
-                  density="comfortable"
-                  rows="3"
-                  auto-grow
-                  hide-details="auto"
-                />
-                <v-row v-if="editingId" class="kc-form-classification" dense>
-                  <v-col cols="12" sm="7">
-                    <v-text-field
-                      v-model="form.subject"
-                      label="Môn học"
-                      placeholder="Ví dụ: Toán"
-                      variant="outlined"
-                      density="comfortable"
-                      hide-details="auto"
-                    />
-                  </v-col>
-                  <v-col cols="12" sm="5">
-                    <v-text-field
-                      v-model.number="form.gradeLevel"
-                      label="Khối lớp"
-                      type="number"
-                      min="1"
-                      max="12"
-                      variant="outlined"
-                      density="comfortable"
-                      hide-details="auto"
-                    />
-                  </v-col>
-                </v-row>
-                <v-alert
-                  class="kc-code-note"
-                  type="info"
-                  variant="tonal"
-                  density="compact"
-                  prepend-icon="mdi-auto-fix"
-                >
-                  {{ editingId
-                    ? 'Mã KC hiện tại được giữ nguyên khi cập nhật.'
-                    : 'ID và mã KC sẽ được hệ thống tự tạo khi lưu.' }}
-                </v-alert>
-                <div class="kc-status-row">
-                  <div>
-                    <div class="text-body-2 font-weight-bold">Đang hoạt động</div>
-                    <p class="text-caption text-medium-emphasis mb-0">
-                      KC đang hoạt động mới dùng được để gắn vào bài học và câu hỏi.
-                    </p>
-                  </div>
-                  <v-switch
-                    v-model="form.isActive"
-                    color="primary"
-                    hide-details
-                    inset
-                    :aria-label="'Bật hoặc tắt trạng thái kiến thức'"
-                  />
-                </div>
-              </v-card-text>
-              <v-divider />
-              <v-card-actions class="kc-form-actions">
-                <v-spacer />
-                <v-btn variant="text" :disabled="saving" @click="formDialog = false">
-                  Hủy
-                </v-btn>
-                <v-btn color="primary" type="submit" :loading="saving">
-                  {{ editingId ? 'Lưu thay đổi' : 'Tạo kiến thức' }}
-                </v-btn>
-              </v-card-actions>
-            </v-form>
-          </v-card>
-        </v-dialog>
-
-        <!-- Attach Dialog -->
-        <v-dialog v-model="attachDialog" max-width="520">
-          <v-card>
-            <v-card-title>Gắn KC vào Bài học / Câu hỏi</v-card-title>
-            <v-card-text class="d-flex flex-column ga-3">
-              <v-btn-toggle v-model="attachTargetType" mandatory color="primary" density="compact">
-                <v-btn value="lesson">Bài học</v-btn>
-                <v-btn value="question">Câu hỏi</v-btn>
-              </v-btn-toggle>
-              <v-text-field
-                v-model.number="attachTargetId"
-                :label="attachTargetType === 'lesson' ? 'Lesson ID' : 'Question ID'"
-                type="number"
-                variant="outlined"
-                density="compact"
-              />
-              <v-select
-                v-model="attachKcIds"
-                :items="kcs.filter((k) => k.isActive)"
-                item-title="name"
-                item-value="id"
-                label="Chọn các KC"
-                multiple
-                chips
-                variant="outlined"
-                density="compact"
-              />
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer />
-              <v-btn variant="text" @click="attachDialog = false">Đóng</v-btn>
-              <v-btn color="primary" :loading="attaching" @click="submitAttach">Lưu gắn KC</v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
       </v-container>
     </v-main>
+
+    <!-- Create / Edit Dialog -->
+    <v-dialog v-model="formDialog" max-width="560" persistent>
+      <v-card rounded="xl">
+        <v-card-title class="d-flex align-center justify-space-between px-6 pt-5 pb-3">
+          <span class="text-h6 font-weight-bold">
+            {{ editingId ? 'Cập nhật Knowledge Component' : 'Thêm Knowledge Component' }}
+          </span>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="formDialog = false" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="px-6 py-5 d-flex flex-column ga-4">
+          <v-text-field
+            v-model="form.code"
+            label="Mã KC"
+            placeholder="VD: MATH1-CONG-10"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            hide-details="auto"
+          />
+          <v-text-field
+            v-model="form.name"
+            label="Tên kiến thức"
+            placeholder="VD: Phép cộng trong phạm vi 10"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            hide-details="auto"
+          />
+          <v-textarea
+            v-model="form.description"
+            label="Mô tả ngắn"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            rows="2"
+            hide-details="auto"
+          />
+          <v-row dense>
+            <v-col cols="6">
+              <v-text-field
+                v-model="form.subject"
+                label="Môn học"
+                variant="outlined"
+                rounded="lg"
+                density="comfortable"
+                hide-details
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.number="form.gradeLevel"
+                label="Khối lớp"
+                type="number"
+                variant="outlined"
+                rounded="lg"
+                density="comfortable"
+                hide-details
+              />
+            </v-col>
+          </v-row>
+          <v-switch
+            v-model="form.isActive"
+            label="Kích hoạt (hiển thị để giáo viên chọn)"
+            color="primary"
+            hide-details
+          />
+        </v-card-text>
+        <v-divider />
+        <v-card-actions class="px-6 py-4">
+          <v-spacer />
+          <v-btn variant="text" rounded="lg" @click="formDialog = false">Hủy</v-btn>
+          <v-btn color="primary" variant="flat" rounded="lg" :loading="saving" @click="saveKc">
+            {{ editingId ? 'Lưu thay đổi' : 'Tạo KC' }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Delete Confirm Dialog -->
+    <v-dialog v-model="deleteDialog" max-width="420">
+      <v-card rounded="xl">
+        <v-card-title class="px-6 pt-5 text-h6 font-weight-bold">Xác nhận xóa KC</v-card-title>
+        <v-card-text class="px-6 py-3 text-body-2">
+          Bạn có chắc muốn xóa <strong>{{ deletingKc?.name }}</strong> ({{ deletingKc?.code }})?
+        </v-card-text>
+        <v-card-actions class="px-6 pb-4">
+          <v-spacer />
+          <v-btn variant="text" rounded="lg" @click="deleteDialog = false">Hủy</v-btn>
+          <v-btn color="error" variant="flat" rounded="lg" :loading="deleting" @click="executeDelete">
+            Xóa
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-layout>
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import AppHeader from '../../components/shared/AppHeader.vue';
 import TeacherSidebar from '../../components/shared/TeacherSidebar.vue';
 import { kcService } from '../../services/kc.service';
-import api from '../../services/api';
 
 const kcs = ref([]);
 const loading = ref(false);
 const error = ref('');
 
+const viewMode = ref('cards');
+const search = ref('');
+const filterSubject = ref(null);
+const filterStatus = ref(null);
+
+const activeCount = computed(() => kcs.value.filter((k) => k.isActive).length);
+
+const subjectOptions = computed(() => {
+  const set = new Set(kcs.value.map((k) => k.subject).filter(Boolean));
+  return [...set];
+});
+
+const filteredKcs = computed(() => {
+  const q = search.value.trim().toLowerCase();
+  return kcs.value.filter((kc) => {
+    if (q && !`${kc.code} ${kc.name} ${kc.description || ''}`.toLowerCase().includes(q)) {
+      return false;
+    }
+    if (filterSubject.value && kc.subject !== filterSubject.value) return false;
+    if (filterStatus.value === 'active' && !kc.isActive) return false;
+    if (filterStatus.value === 'inactive' && kc.isActive) return false;
+    return true;
+  });
+});
+
+const groupedKcs = computed(() => {
+  const map = new Map();
+  for (const kc of filteredKcs.value) {
+    const label = `${kc.subject || 'Khác'}${kc.gradeLevel ? ` · Lớp ${kc.gradeLevel}` : ''}`;
+    const list = map.get(label) ?? [];
+    list.push(kc);
+    map.set(label, list);
+  }
+  return [...map.entries()].map(([label, items]) => ({ label, items }));
+});
+
 const formDialog = ref(false);
-const formRef = ref(null);
-const formError = ref('');
 const saving = ref(false);
 const editingId = ref(null);
 const form = ref({
+  code: '',
   name: '',
   description: '',
   subject: 'Toán',
-  gradeLevel: 9,
+  gradeLevel: 1,
   isActive: true,
 });
-const requiredNameRule = (value) =>
-  Boolean(String(value ?? '').trim()) || 'Vui lòng nhập tên kiến thức.';
-const requiredSelectionRule = (value) => Boolean(value) || 'Vui lòng chọn mục này.';
-const books = ref([]);
-const booksLoading = ref(false);
-const bookDetails = ref({});
-const lessonsLoading = ref(false);
-const selectedBookId = ref(null);
-const selectedLessonId = ref(null);
-const availableLessons = ref([]);
-const pendingCreatedKc = ref(null);
 
-const attachDialog = ref(false);
-const attaching = ref(false);
-const attachTargetType = ref('lesson');
-const attachTargetId = ref(null);
-const attachKcIds = ref([]);
+const deleteDialog = ref(false);
+const deleting = ref(false);
+const deletingKc = ref(null);
 
 async function loadKcs() {
   loading.value = true;
@@ -310,203 +414,70 @@ async function loadKcs() {
   }
 }
 
-async function loadBooks() {
-  booksLoading.value = true;
+async function toggleActive(kc, value) {
   try {
-    const data = await api.get('/books');
-    books.value = Array.isArray(data) ? data : [];
+    await kcService.updateKc(kc.id, { isActive: Boolean(value) });
+    kc.isActive = Boolean(value);
   } catch (err) {
-    error.value = err?.message || 'Không thể tải danh sách giáo trình.';
-  } finally {
-    booksLoading.value = false;
+    error.value = err?.response?.data?.message || 'Không thể cập nhật trạng thái KC.';
   }
 }
 
-async function loadBookLessons(bookId) {
-  selectedLessonId.value = null;
-  availableLessons.value = [];
-  if (!bookId) return;
-  lessonsLoading.value = true;
-  try {
-    let detail = bookDetails.value[bookId];
-    if (!detail) {
-      detail = await api.get(`/books/${bookId}`);
-      bookDetails.value = { ...bookDetails.value, [bookId]: detail };
-    }
-    if (Number(selectedBookId.value) !== Number(bookId)) return;
-    availableLessons.value = (detail?.chapters || []).flatMap((chapter) =>
-      (chapter.lessons || []).map((lesson) => ({
-        id: lesson.id,
-        label: `${chapter.title} · ${lesson.title}`,
-      })),
-    );
-  } catch (err) {
-    formError.value = err?.message || 'Không thể tải bài học của giáo trình.';
-  } finally {
-    lessonsLoading.value = false;
-  }
-}
-
-async function openCreate() {
+function openCreate() {
   editingId.value = null;
-  form.value = { name: '', description: '', subject: 'Toán', gradeLevel: 9, isActive: true };
-  selectedBookId.value = null;
-  selectedLessonId.value = null;
-  availableLessons.value = [];
-  pendingCreatedKc.value = null;
-  formError.value = '';
+  form.value = { code: '', name: '', description: '', subject: 'Toán', gradeLevel: 1, isActive: true };
   formDialog.value = true;
-  await nextTick();
-  formRef.value?.resetValidation();
 }
 
-async function openEdit(kc) {
+function openEdit(kc) {
   editingId.value = kc.id;
   form.value = {
+    code: kc.code,
     name: kc.name,
     description: kc.description || '',
     subject: kc.subject || '',
-    gradeLevel: kc.gradeLevel || 9,
+    gradeLevel: kc.gradeLevel || 1,
     isActive: kc.isActive,
   };
-  formError.value = '';
   formDialog.value = true;
-  await nextTick();
-  formRef.value?.resetValidation();
 }
 
 async function saveKc() {
-  const validation = await formRef.value?.validate();
-  if (validation && !validation.valid) return;
   saving.value = true;
-  formError.value = '';
+  error.value = '';
   try {
     if (editingId.value) {
       await kcService.updateKc(editingId.value, form.value);
     } else {
-      const selectedBook = books.value.find((book) => Number(book.id) === Number(selectedBookId.value));
-      if (!selectedBook || !selectedLessonId.value) {
-        formError.value = 'Vui lòng chọn giáo trình và bài học cần liên kết.';
-        return;
-      }
-      if (!pendingCreatedKc.value) {
-        pendingCreatedKc.value = await kcService.createKc({
-          ...form.value,
-          subject: selectedBook.subject || '',
-          gradeLevel: selectedBook.gradeLevel,
-        });
-      }
-      await kcService.attachToLesson(selectedLessonId.value, [{ kcId: pendingCreatedKc.value.id }]);
+      await kcService.createKc(form.value);
     }
     formDialog.value = false;
     await loadKcs();
   } catch (err) {
-    formError.value = pendingCreatedKc.value
-      ? `KC đã được tạo nhưng chưa liên kết được. Thử lưu lại để hoàn tất. ${err?.message || ''}`
-      : err?.message || 'Không thể lưu kiến thức.';
+    error.value = err?.response?.data?.message || 'Không thể lưu KC.';
   } finally {
     saving.value = false;
   }
 }
 
-async function removeKc(id) {
+function confirmDelete(kc) {
+  deletingKc.value = kc;
+  deleteDialog.value = true;
+}
+
+async function executeDelete() {
+  if (!deletingKc.value) return;
+  deleting.value = true;
   try {
-    await kcService.deleteKc(id);
+    await kcService.deleteKc(deletingKc.value.id);
+    deleteDialog.value = false;
     await loadKcs();
   } catch (err) {
     error.value = err?.response?.data?.message || 'Không thể xóa KC.';
-  }
-}
-
-async function submitAttach() {
-  if (!attachTargetId.value) return;
-  attaching.value = true;
-  error.value = '';
-  try {
-    const payload = attachKcIds.value.map((kcId) => ({ kcId }));
-    if (attachTargetType.value === 'lesson') {
-      await kcService.attachToLesson(attachTargetId.value, payload);
-    } else {
-      await kcService.attachToQuestion(attachTargetId.value, payload);
-    }
-    attachDialog.value = false;
-  } catch (err) {
-    error.value = err?.response?.data?.message || 'Không thể gắn KC.';
   } finally {
-    attaching.value = false;
+    deleting.value = false;
   }
 }
 
-onMounted(() => Promise.all([loadKcs(), loadBooks()]));
+onMounted(loadKcs);
 </script>
-
-<style scoped>
-.kc-form-card {
-  overflow: hidden;
-  border: 1px solid #e5edf6;
-  box-shadow: 0 24px 64px rgba(24, 47, 78, 0.18);
-}
-
-.kc-form-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px 24px;
-}
-
-.kc-form-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-.kc-form-copy h2 {
-  margin: 0 0 3px;
-}
-
-.kc-form-fields {
-  display: grid;
-  gap: 18px;
-  padding: 24px;
-}
-
-.kc-form-classification {
-  margin-top: -6px;
-}
-
-.kc-code-note {
-  margin-top: -4px;
-}
-
-.kc-status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
-  border: 1px solid #e5edf6;
-  border-radius: 14px;
-  background: #f8fafc;
-}
-
-.kc-form-actions {
-  gap: 8px;
-  padding: 16px 24px;
-}
-
-@media (max-width: 599.98px) {
-  .kc-form-header {
-    align-items: flex-start;
-    gap: 10px;
-    padding: 18px 18px 14px;
-  }
-
-  .kc-form-fields {
-    gap: 14px;
-    padding: 18px;
-  }
-
-  .kc-form-actions {
-    padding: 12px 18px;
-  }
-}
-</style>
