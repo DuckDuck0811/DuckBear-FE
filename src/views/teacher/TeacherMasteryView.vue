@@ -132,7 +132,7 @@
                 <strong>{{ t("teacherMastery.noKnowledge") }}</strong>
                 <p>{{ t("teacherMastery.configureKnowledge") }}</p>
               </div>
-              <v-btn v-if="isAdmin" to="/admin/kc" color="primary" variant="tonal" append-icon="mdi-arrow-right">
+              <v-btn to="/teacher/kc" color="primary" variant="tonal" append-icon="mdi-arrow-right">
                 {{ t("teacherMastery.manageKnowledge") }}
               </v-btn>
             </div>
@@ -257,15 +257,12 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '../../stores/auth';
 import AppHeader from '../../components/shared/AppHeader.vue';
 import TeacherSidebar from '../../components/shared/TeacherSidebar.vue';
 import api from '../../services/api';
 import { kcService } from '../../services/kc.service';
 
-const authStore = useAuthStore();
 const { t, locale } = useI18n();
-const isAdmin = computed(() => authStore.user?.role === 'ADMIN');
 const classes = ref([]);
 const selectedClassId = ref(null);
 const classesLoading = ref(true);

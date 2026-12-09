@@ -239,7 +239,7 @@
             Chưa có kiến thức nào trong danh mục để gắn. Hãy nhờ Admin tạo danh mục kiến thức trước.
             <v-btn
               v-if="authStore.user?.role === 'ADMIN'"
-              to="/admin/kc"
+              to="/teacher/kc"
               variant="text"
               size="small"
               class="mt-1"
