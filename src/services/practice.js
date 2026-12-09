@@ -15,6 +15,13 @@ export function createPracticeSession(lessonId, mode = "LESSON", count = 5) {
   });
 }
 
+export function createKcPracticeSession(kcId, count = 5) {
+  return api("/practice/sessions/kc", {
+    method: "POST",
+    body: JSON.stringify({ kcId: Number(kcId), count: Number(count) }),
+  });
+}
+
 export function answerPracticeQuestion(sessionId, questionId, selectedOptionId) {
   return api(`/practice/sessions/${encodeURIComponent(String(sessionId))}/answer`, {
     method: "POST",

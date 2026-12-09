@@ -7,9 +7,9 @@ const componentSource = readFileSync(
   "utf8",
 );
 
-test("caps the desktop curriculum column at 300px", () => {
+test("caps the desktop curriculum column at 320px", () => {
   assert.match(
     componentSource,
-    /\.question-bank-workspace\s*\{[^}]*grid-template-columns:\s*minmax\(280px,\s*300px\)\s+minmax\(0,\s*1fr\);/,
+    /\.qb-sidebar\s*\{[^}]*width:\s*320px;/,
   );
 });

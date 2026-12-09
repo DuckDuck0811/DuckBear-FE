@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import {
   answerPracticeQuestion,
+  createKcPracticeSession,
   createPracticeSession,
   finishPracticeSession,
   getPracticeSessions,
@@ -46,6 +47,23 @@ export const usePracticeStore = defineStore("practice", () => {
       return data;
     } catch (err) {
       error.value = err?.message || "Failed to start practice session";
+      throw err;
+    } finally {
+      generating.value = false;
+    }
+  }
+
+  async function startKcSession(kcId, count = 5) {
+    generating.value = true;
+    error.value = "";
+    summary.value = null;
+    answers.value = {};
+    try {
+      const data = await createKcPracticeSession(kcId, count);
+      currentSession.value = data;
+      return data;
+    } catch (err) {
+      error.value = err?.message || "Failed to start topic practice";
       throw err;
     } finally {
       generating.value = false;
@@ -112,6 +130,7 @@ export const usePracticeStore = defineStore("practice", () => {
     loadSuggestions,
     loadSessions,
     startSession,
+    startKcSession,
     submitAnswer,
     finish,
     reportQuestion,

@@ -1,5 +1,6 @@
 <template>
-  <v-container class="py-4 py-md-6" fluid>
+  <StudentDashboardLayout>
+    <v-container class="py-4 py-md-6" fluid>
     <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
       <div>
         <h1 class="text-h5 font-weight-bold">{{ t("studentMastery.title") }}</h1>
@@ -60,7 +61,7 @@
                 color="primary"
                 size="small"
                 variant="flat"
-                to="/student/notebook"
+                :to="{ path: '/student/practice', query: { kcId: String(kc.kcId) } }"
               >
                 {{ t("studentMastery.practice") }}
               </v-btn>
@@ -101,12 +102,14 @@
         </v-col>
       </v-row>
     </template>
-  </v-container>
+    </v-container>
+  </StudentDashboardLayout>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import StudentDashboardLayout from '../../layouts/StudentDashboardLayout.vue';
 import { kcService } from '../../services/kc.service';
 
 const { t } = useI18n();
@@ -139,7 +142,7 @@ async function loadDashboard() {
     items.value = data.items || [];
     weakestKcs.value = data.weakestKcs || [];
   } catch (err) {
-    error.value = err?.response?.data?.message || t('studentMastery.loadError');
+    error.value = err?.message || t('studentMastery.loadError');
   } finally {
     loading.value = false;
   }

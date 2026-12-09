@@ -116,6 +116,12 @@ const items = [
     match: ["student-mastery"],
   },
   {
+    label: "Lộ trình học tập",
+    icon: "mdi-map-marker-path",
+    to: "/student/path",
+    match: ["student-path"],
+  },
+  {
     label: "flashcards.sidebarTitle",
     icon: "mdi-cards-outline",
     to: "/student/flashcards",
