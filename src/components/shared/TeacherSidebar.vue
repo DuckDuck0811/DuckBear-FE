@@ -99,6 +99,12 @@ const teacherGroups = [
         to: "/question-bank",
         match: ["question-bank"],
       },
+      {
+        label: "sidebar.knowledgeManagement",
+        icon: "mdi-brain",
+        to: "/teacher/kc",
+        match: ["kc-management"],
+      },
     ],
   },
   {
@@ -259,10 +265,10 @@ const adminGroups = [
         match: ["admin-accounts"],
       },
       {
-        label: "Quản lý KC",
+        label: "sidebar.knowledgeManagement",
         icon: "mdi-tag-multiple-outline",
-        to: "/admin/kc",
-        match: ["admin-kc"],
+        to: "/teacher/kc",
+        match: ["kc-management"],
       },
     ],
   },

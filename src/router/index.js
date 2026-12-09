@@ -30,10 +30,14 @@ const routes = [
     meta: { roles: ["ADMIN"] },
   },
   {
-    path: "/admin/kc",
-    name: "admin-kc",
+    path: "/teacher/kc",
+    name: "kc-management",
     component: () => import("../views/admin/AdminKcView.vue"),
-    meta: { roles: ["ADMIN"] },
+    meta: { roles: ["TEACHER", "ADMIN"] },
+  },
+  {
+    path: "/admin/kc",
+    redirect: "/teacher/kc",
   },
   {
     path: "/student/mastery",
