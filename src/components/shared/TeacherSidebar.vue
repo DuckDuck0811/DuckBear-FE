@@ -348,11 +348,22 @@ onBeforeUnmount(() =>
 }
 
 .teacher-sidebar--collapsed .sidebar-group-heading {
-  justify-content: center;
+  display: none;
 }
 
-.teacher-sidebar--collapsed .sidebar-pin-button {
-  margin: 0 auto 6px;
+.teacher-sidebar--collapsed nav > section {
+  margin-bottom: 0 !important;
+}
+
+.teacher-sidebar--collapsed nav > section:first-child .sidebar-group-heading {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+
+.teacher-sidebar--collapsed nav > section:first-child .sidebar-pin-button {
+  margin: 0 auto;
 }
 
 .teacher-sidebar--collapsed nav {
@@ -361,6 +372,8 @@ onBeforeUnmount(() =>
 
 .teacher-sidebar--collapsed .sidebar-link {
   justify-content: center;
+  min-height: 42px;
+  margin: 1px 0;
   padding-inline: 0;
 }
 
