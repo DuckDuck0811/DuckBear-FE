@@ -2,7 +2,9 @@ import api from './api';
 
 export const kcService = {
   listKcs(params = {}) {
-    const query = new URLSearchParams(params).toString();
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, value]) => value !== undefined && value !== null),
+    ).toString();
     return api.get(`/kc${query ? `?${query}` : ''}`);
   },
   createKc(payload) {
@@ -27,8 +29,21 @@ export const kcService = {
     return api.get(`/kc/dashboard/teacher/classes/${classId}`);
   },
   getTeacherStudentDetail(classId, studentId) {
-    return api.get(
-      `/kc/dashboard/teacher/classes/${classId}/students/${studentId}`,
-    );
+    return api.get(`/kc/dashboard/teacher/classes/${classId}/students/${studentId}`);
+  },
+  getStudentPath() {
+    return api.get('/kc/path/student/me');
+  },
+  recordPathEvent(kcId, action) {
+    return api.post('/kc/path/student/me/events', { kcId, action });
+  },
+  listClassPins(classId) {
+    return api.get(`/kc/path/pins/classes/${classId}`);
+  },
+  createPin(payload) {
+    return api.post('/kc/path/pins', payload);
+  },
+  deletePin(id) {
+    return api.delete(`/kc/path/pins/${id}`);
   },
 };

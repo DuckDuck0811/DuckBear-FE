@@ -260,8 +260,8 @@ export function useAssignmentSession() {
             };
           }
         }
-      } catch {
-        /* Bỏ qua bản nháp hỏng */
+      } catch(error) {
+        console.error("Error parsing saved attempt data:", error);
       }
     } catch (error) {
       errorMessage.value = error.message;

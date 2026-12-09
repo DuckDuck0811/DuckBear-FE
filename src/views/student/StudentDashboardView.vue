@@ -1,6 +1,7 @@
 <template>
   <StudentDashboardLayout :grade-style="gradeStyle">
     <v-container class="py-8 px-4 px-md-8" style="max-width: 1240px">
+      <NextStepsWidget class="mb-6" />
       <StudentWelcomeCard
         :name="firstName"
         :grade-style="gradeStyle"
@@ -151,6 +152,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import NextStepsWidget from "../../components/student/NextStepsWidget.vue";
 import { useI18n } from "vue-i18n";
 import { useAuthStore } from "../../stores/auth";
 import { useStudentDashboardStore } from "../../stores/studentDashboard";

@@ -152,6 +152,12 @@ const teacherGroups = [
         match: ["teacher-mastery"],
       },
       {
+        label: "Ghim lộ trình",
+        icon: "mdi-pin-outline",
+        to: "/teacher/pins",
+        match: ["teacher-pins"],
+      },
+      {
         label: "sidebar.activityLog",
         icon: "mdi-history",
         to: "/activity-log",
@@ -234,6 +240,12 @@ const adminGroups = [
         icon: "mdi-brain",
         to: "/teacher/mastery",
         match: ["teacher-mastery"],
+      },
+      {
+        label: "Ghim lộ trình",
+        icon: "mdi-pin-outline",
+        to: "/teacher/pins",
+        match: ["teacher-pins"],
       },
       {
         label: "sidebar.studentWork",
