@@ -792,7 +792,8 @@
     "results": "Kết quả học tập",
     "chatbot": "Trợ lý học tập AI",
     "profile": "Hồ sơ cá nhân",
-    "mastery": "Năng lực kiến thức"
+    "mastery": "Năng lực kiến thức",
+    "learningPath": "Lộ trình học tập"
   },
   "attemptHistory": {
     "attachedWork": "Ảnh bài làm đính kèm",
@@ -2053,6 +2054,23 @@
     "yourAnswer": "Em chọn:",
     "correctAnswer": "Đáp án đúng:",
     "explanationLabel": "Giải thích:"
+  },
+  "studentPath": {
+    "title": "Lộ trình học tập",
+    "subtitle": "Gợi ý kiến thức nên học hoặc ôn tập tiếp theo dựa trên năng lực hiện tại của bạn",
+    "grade": "Lớp {grade}",
+    "refresh": "Làm mới",
+    "disabled": "Tính năng Lộ trình học tập đang tạm tắt",
+    "emptyTitle": "Chưa có đề xuất lộ trình",
+    "emptyHint": "Hãy làm bài tập hoặc luyện tập để hệ thống xây dựng lộ trình phù hợp cho bạn.",
+    "priority": "Nên học trước",
+    "next": "Tiếp theo",
+    "teacherAssigned": "Giáo viên giao",
+    "dismiss": "Bỏ qua",
+    "startPractice": "Bắt đầu luyện",
+    "showMore": "Xem thêm ({count} bước khác)",
+    "collapse": "Thu gọn",
+    "loadError": "Không thể tải lộ trình học tập."
   },
   "studentMastery": {
     "title": "Năng lực kiến thức",

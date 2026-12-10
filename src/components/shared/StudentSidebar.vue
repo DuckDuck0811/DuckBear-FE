@@ -116,7 +116,7 @@ const items = [
     match: ["student-mastery"],
   },
   {
-    label: "Lộ trình học tập",
+    label: "studentSidebar.learningPath",
     icon: "mdi-map-marker-path",
     to: "/student/path",
     match: ["student-path"],
