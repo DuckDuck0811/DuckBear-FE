@@ -791,7 +791,8 @@
     "results": "Learning results",
     "chatbot": "AI learning assistant",
     "profile": "Profile",
-    "mastery": "Knowledge mastery"
+    "mastery": "Knowledge mastery",
+    "learningPath": "Learning path"
   },
   "attemptHistory": {
     "attachedWork": "Attached work photo",
@@ -2058,6 +2059,23 @@
     "yourAnswer": "Your answer:",
     "correctAnswer": "Correct answer:",
     "explanationLabel": "Explanation:"
+  },
+  "studentPath": {
+    "title": "Learning path",
+    "subtitle": "Suggested topics to learn or review based on your current mastery",
+    "grade": "Grade {grade}",
+    "refresh": "Refresh",
+    "disabled": "The learning path is temporarily unavailable",
+    "emptyTitle": "No learning path suggestions yet",
+    "emptyHint": "Complete assignments or practice so we can build a learning path for you.",
+    "priority": "Recommended first",
+    "next": "Up next",
+    "teacherAssigned": "Assigned by teacher",
+    "dismiss": "Skip",
+    "startPractice": "Start practicing",
+    "showMore": "See {count} more steps",
+    "collapse": "Show less",
+    "loadError": "Could not load your learning path."
   },
   "studentMastery": {
     "title": "Knowledge mastery",
