@@ -18,8 +18,9 @@ Có widget nổi trong App cho Student/Teacher; không có trang chatbot riêng.
 ## Giao diện
 
 - Component: `LearningChatbot.vue`, được mount trong `App.vue`.
-- Widget ẩn khi route name là `assignment-take`.
+- Widget chỉ hiện với Student/Teacher và ẩn khi route name là `assignment-take`.
 - UI cảnh báo AI có thể sai, có loading/error state và giới hạn nhập 1.500 ký tự.
+- Widget có thể mở từ sidebar bằng sự kiện `open-learning-chatbot`; hội thoại được xóa khi đổi tài khoản.
 
 ## Quy tắc và trạng thái UI
 
@@ -29,7 +30,9 @@ Có widget nổi trong App cho Student/Teacher; không có trang chatbot riêng.
 
 ## API liên quan
 
-Context retrieval, lưu ActivityLog, giới hạn DTO và role: [tài liệu BE: Chatbot](https://github.com/DuckDuck0811/DuckBear---BE/blob/main/document/features/07-chatbot.md).
+FE gửi `POST /chatbot/ask` với `message` và tối đa 8 message history gần nhất; hiển thị `answer`, `matchedQuestion` (nếu có) và `sources`.
+
+Context retrieval, lưu ActivityLog, giới hạn DTO và role: [tài liệu BE: Chatbot](../../../../BE/document/features/07-chatbot.md).
 
 ## Cách test tay
 

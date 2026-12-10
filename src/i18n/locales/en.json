@@ -1800,6 +1800,7 @@
     "error403": "Please submit your active assignment first!",
     "error429": "You're practicing too fast, please wait a moment!",
     "error503": "Could not generate enough questions, please try again!",
+    "kcNoQuestions": "There are no linked questions or assigned lesson content available for this topic.",
     "emptyTitle": "No lesson selected",
     "emptyDesc": "Pick a lesson to start practicing!",
     "sessionNotFound": "Practice session not found. Please start a new one!"
@@ -2070,6 +2071,7 @@
     "emptyHint": "Complete assignments or practice so we can build a learning path for you.",
     "priority": "Recommended first",
     "next": "Up next",
+    "wrongCount": "{count} incorrect",
     "teacherAssigned": "Assigned by teacher",
     "dismiss": "Skip",
     "startPractice": "Start practicing",

@@ -226,7 +226,9 @@ async function startKcPractice() {
     const session = await store.startKcSession(kcId, questionCount.value);
     router.push(`/student/practice/session/${session.sessionId}`);
   } catch (err) {
-    errorMsg.value = err?.status === 400 ? "Ch\u01b0a c\u00f3 c\u00e2u h\u1ecfi g\u1eafn v\u1edbi ki\u1ebfn th\u1ee9c n\u00e0y trong n\u1ed9i dung em \u0111\u01b0\u1ee3c giao." : err?.message || t("practice.error503");
+    errorMsg.value = err?.status === 400
+      ? t("practice.kcNoQuestions")
+      : err?.message || t("practice.error503");
   }
 }
 
