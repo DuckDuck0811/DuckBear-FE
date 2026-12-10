@@ -1795,6 +1795,7 @@
     "error403": "Em hãy nộp bài tập đang làm trước nhé!",
     "error429": "Em luyện hơi nhanh, đợi một chút nhé!",
     "error503": "Chưa tạo đủ câu hỏi, thử lại sau nhé!",
+    "kcNoQuestions": "Chưa có câu hỏi hoặc nội dung bài học được giao phù hợp để luyện kiến thức này.",
     "emptyTitle": "Chưa chọn bài",
     "emptyDesc": "Chọn một bài học để bắt đầu luyện tập nhé!",
     "sessionNotFound": "Không tìm thấy phiên luyện tập. Hãy bắt đầu phiên mới nhé!"
@@ -2065,6 +2066,7 @@
     "emptyHint": "Hãy làm bài tập hoặc luyện tập để hệ thống xây dựng lộ trình phù hợp cho bạn.",
     "priority": "Nên học trước",
     "next": "Tiếp theo",
+    "wrongCount": "Sai {count} câu",
     "teacherAssigned": "Giáo viên giao",
     "dismiss": "Bỏ qua",
     "startPractice": "Bắt đầu luyện",

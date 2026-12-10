@@ -132,6 +132,15 @@
                           {{ t('studentPath.next') }}
                         </v-chip>
                         <v-chip
+                          v-if="step.wrongCount > 0"
+                          size="x-small"
+                          color="deep-orange"
+                          variant="tonal"
+                          class="font-weight-bold"
+                        >
+                          {{ t('studentPath.wrongCount', { count: step.wrongCount }) }}
+                        </v-chip>
+                        <v-chip
                           v-if="step.isTeacherPinned"
                           size="x-small"
                           color="error"
@@ -304,7 +313,10 @@ async function loadPath() {
 
 async function startStep(step) {
   kcService.recordPathEvent(step.kcId, 'CLICK').catch(() => {});
-  router.push('/student/practice');
+  router.push({
+    name: 'student-practice',
+    query: { kcId: String(step.kcId) },
+  });
 }
 
 async function dismissStep(step) {
