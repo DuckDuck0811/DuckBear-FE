@@ -1,18 +1,19 @@
 <template>
-  <v-layout class="min-vh-100 bg-grey-lighten-5">
+  <v-layout class="pins-page min-vh-100">
     <AppHeader />
     <TeacherSidebar />
 
     <v-main>
       <v-container class="py-6 px-4 px-md-8" style="max-width: 1240px">
         <!-- Top Header -->
-        <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-6">
-          <div>
-            <h1 class="text-h5 font-weight-bold mb-1">Ghim lộ trình học tập</h1>
-            <p class="text-body-2 text-medium-emphasis mb-0">
-              Giao kiến thức ưu tiên cho cả lớp chủ nhiệm hoặc từng học sinh
+        <v-row align="center" class="mb-6">
+          <v-col cols="12" md="7">
+            <h1 class="pins-title mb-1">Ghim lộ trình học tập</h1>
+            <p class="pins-subtitle mb-0">
+              Cắm cột mốc để cả lớp hoặc từng bạn biết cần học gì trước
             </p>
-          </div>
+          </v-col>
+          <v-col cols="12" md="5" class="d-flex justify-md-end">
           <v-select
             v-model="selectedClassId"
             :items="classes"
@@ -22,19 +23,25 @@
             prepend-inner-icon="mdi-google-classroom"
             density="comfortable"
             variant="outlined"
-            rounded="lg"
+            rounded="pill"
             bg-color="surface"
             hide-details
-            style="min-width: 220px; max-width: 260px"
+            class="pins-class-select"
             @update:model-value="loadClassData"
           />
-        </div>
+          </v-col>
+        </v-row>
 
         <v-alert v-if="error" type="error" variant="tonal" rounded="lg" class="mb-4" closable>
           {{ error }}
         </v-alert>
 
-        <v-card v-if="!selectedClassId && !loading" variant="flat" rounded="xl" class="pa-10 text-center bg-surface border">
+        <v-card v-if="loading && !selectedClassId" variant="flat" rounded="xl" class="pins-empty-class pa-10 text-center">
+          <v-progress-circular indeterminate color="primary" class="mb-3" />
+          <div class="text-body-1">Đang tải lớp và kiến thức…</div>
+        </v-card>
+
+        <v-card v-else-if="!selectedClassId" variant="flat" rounded="xl" class="pins-empty-class pa-10 text-center">
           <v-icon icon="mdi-pin-off-outline" size="48" color="medium-emphasis" class="mb-2" />
           <div class="text-subtitle-1 font-weight-medium">Chưa có lớp chủ nhiệm</div>
           <div class="text-body-2 text-medium-emphasis mt-1">
@@ -42,30 +49,24 @@
           </div>
         </v-card>
 
-        <v-row v-else>
-          <!-- Left Column: Create Pin Panel -->
-          <v-col cols="12" md="5" lg="4">
-            <v-card variant="flat" rounded="xl" class="bg-surface border pa-5" style="position: sticky; top: 84px">
-              <div class="d-flex align-center ga-2 mb-4">
-                <v-avatar color="primary" variant="tonal" size="36" rounded="lg">
-                  <v-icon icon="mdi-pin-outline" size="20" />
-                </v-avatar>
-                <span class="text-subtitle-1 font-weight-bold">Giao kiến thức mới</span>
-              </div>
+        <v-row v-else align="start">
+          <!-- Left Column: Sticky Note Form -->
+          <v-col cols="12" md="5" lg="4" class="pins-left-col">
+            <v-card variant="flat" class="pins-note-card pa-5">
+              <div class="pins-note-heading mb-4">Tạo cột mốc mới</div>
 
               <div class="d-flex flex-column ga-4">
                 <v-btn-toggle
                   v-model="targetMode"
                   mandatory
-                  color="primary"
-                  rounded="lg"
+                  class="pins-toggle"
                   density="comfortable"
                   @update:model-value="onTargetModeChange"
                 >
-                  <v-btn value="class" class="flex-grow-1" prepend-icon="mdi-account-group-outline">
+                  <v-btn value="class" class="flex-grow-1">
                     Cả lớp
                   </v-btn>
-                  <v-btn value="student" class="flex-grow-1" prepend-icon="mdi-account-outline">
+                  <v-btn value="student" class="flex-grow-1">
                     Cá nhân
                   </v-btn>
                 </v-btn-toggle>
@@ -79,44 +80,55 @@
                   label="Chọn học sinh"
                   variant="outlined"
                   rounded="lg"
+                  bg-color="surface"
                   density="comfortable"
                   hide-details
                   clearable
                 />
 
-                <v-autocomplete
-                  v-model="form.kcId"
-                  :items="kcs"
-                  item-title="name"
-                  item-value="id"
-                  label="Chọn Knowledge Component (KC)"
-                  variant="outlined"
-                  rounded="lg"
-                  density="comfortable"
-                  hide-details
-                  clearable
-                />
+                <div>
+                  <div class="pins-field-label mb-1">Kiến thức (KC)</div>
+                  <v-autocomplete
+                    v-model="form.kcId"
+                    :items="kcs"
+                    item-title="name"
+                    item-value="id"
+                    placeholder="Chọn kiến thức"
+                    variant="outlined"
+                    rounded="lg"
+                    bg-color="surface"
+                    density="comfortable"
+                    hide-details
+                    clearable
+                  />
+                </div>
 
-                <v-text-field
-                  v-model="form.dueDate"
-                  label="Hạn hoàn thành (tùy chọn)"
-                  type="date"
-                  variant="outlined"
-                  rounded="lg"
-                  density="comfortable"
-                  hide-details
-                />
+                <div>
+                  <div class="pins-field-label mb-1">Hạn hoàn thành (tùy chọn)</div>
+                  <v-text-field
+                    v-model="form.dueDate"
+                    type="date"
+                    variant="outlined"
+                    rounded="lg"
+                    bg-color="surface"
+                    density="comfortable"
+                    hide-details
+                  />
+                </div>
 
-                <v-textarea
-                  v-model="form.note"
-                  label="Ghi chú cho học sinh"
-                  placeholder="VD: Ôn kỹ phần này trước khi kiểm tra 15 phút"
-                  variant="outlined"
-                  rounded="lg"
-                  density="comfortable"
-                  rows="2"
-                  hide-details
-                />
+                <div>
+                  <div class="pins-field-label mb-1">Lời nhắn cho học sinh</div>
+                  <v-textarea
+                    v-model="form.note"
+                    placeholder="Ví dụ: Ôn kỹ trước khi kiểm tra"
+                    variant="outlined"
+                    rounded="lg"
+                    bg-color="surface"
+                    density="comfortable"
+                    rows="3"
+                    hide-details
+                  />
+                </div>
 
                 <v-btn
                   color="primary"
@@ -124,81 +136,111 @@
                   rounded="lg"
                   size="large"
                   block
-                  prepend-icon="mdi-pin"
+                  class="pins-submit-btn text-white"
                   :loading="saving"
                   :disabled="!form.kcId || (targetMode === 'student' && !form.studentId)"
                   @click="createPin"
                 >
-                  Ghim kiến thức
+                  Ghim lên lộ trình
                 </v-btn>
               </div>
             </v-card>
           </v-col>
 
-          <!-- Right Column: Active Pins Board -->
+          <!-- Right Column: Learning Path -->
           <v-col cols="12" md="7" lg="8">
             <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-              <div class="text-subtitle-1 font-weight-bold">
-                Ghim đang hoạt động ({{ filteredPins.length }})
+              <div class="pins-section-heading">
+                Đường học đang ghim ({{ pins.length }})
               </div>
-              <v-chip-group v-model="pinFilter" mandatory color="primary">
-                <v-chip value="all" size="small" variant="tonal">Tất cả</v-chip>
-                <v-chip value="class" size="small" variant="tonal">Cả lớp</v-chip>
-                <v-chip value="student" size="small" variant="tonal">Cá nhân</v-chip>
+              <v-chip-group v-model="pinFilter" mandatory class="pins-filter-group">
+                <v-chip value="all" size="small" variant="flat" class="pins-filter-chip">Tất cả</v-chip>
+                <v-chip value="class" size="small" variant="flat" class="pins-filter-chip">Cả lớp</v-chip>
+                <v-chip value="student" size="small" variant="flat" class="pins-filter-chip">Cá nhân</v-chip>
               </v-chip-group>
             </div>
 
             <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4 rounded" />
 
-            <v-card
-              v-if="!loading && filteredPins.length === 0"
-              variant="flat"
-              rounded="xl"
-              class="bg-surface border pa-10 text-center"
-            >
-              <v-icon icon="mdi-pin-outline" size="44" color="medium-emphasis" class="mb-2" />
-              <div class="text-subtitle-1 font-weight-medium">Chưa có ghim nào</div>
-              <div class="text-body-2 text-medium-emphasis mt-1">
-                Chọn kiến thức ở cột bên trái để ghim ưu tiên cho học sinh.
+            <div class="pins-path-board pa-4 pa-md-6">
+              <div v-if="!loading && filteredPins.length === 0" class="pins-empty-path text-center py-5">
+                <v-icon icon="mdi-map-marker-path" size="36" class="mb-2" aria-hidden="true" />
+                <div class="text-subtitle-1 font-weight-bold">Chưa có cột mốc nào</div>
+                <div class="text-body-2 mt-1">
+                  Tạo cột mốc ở giấy note bên trái để bắt đầu con đường học tập.
+                </div>
               </div>
-            </v-card>
 
-            <v-row v-else dense>
-              <v-col v-for="p in filteredPins" :key="p.id" cols="12" sm="6">
-                <v-card variant="flat" rounded="xl" class="bg-surface border pa-4 h-100 d-flex flex-column justify-space-between">
-                  <div>
-                    <div class="d-flex align-center justify-space-between ga-2 mb-2">
-                      <v-chip
-                        size="x-small"
-                        :color="p.studentId ? 'secondary' : 'primary'"
-                        variant="tonal"
-                        :prepend-icon="p.studentId ? 'mdi-account' : 'mdi-account-group'"
-                      >
-                        {{ p.studentId ? studentNameById(p.studentId) : 'Cả lớp' }}
-                      </v-chip>
+              <v-timeline
+                v-if="!loading"
+                side="end"
+                align="start"
+                density="comfortable"
+                line-color="rgba(255, 255, 255, 0.55)"
+                class="pins-timeline"
+              >
+                <v-timeline-item
+                  v-for="(p, idx) in filteredPins"
+                  :key="p.id"
+                  dot-color="#FFB84D"
+                  fill-dot
+                  :size="40"
+                  class="pins-timeline-item"
+                >
+                  <template #icon>
+                    <span class="pins-node-number">{{ idx + 1 }}</span>
+                  </template>
+
+                  <v-card variant="flat" rounded="xl" class="pins-item-card pa-4">
+                    <div class="d-flex align-start justify-space-between ga-3">
+                      <div class="pins-item-content">
+                        <div class="d-flex flex-wrap align-center ga-2 mb-2">
+                          <v-chip
+                            size="small"
+                            variant="tonal"
+                            :color="p.studentId ? 'secondary' : 'primary'"
+                            class="font-weight-bold"
+                          >
+                            {{ p.studentId ? studentNameById(p.studentId) : 'Cả lớp' }}
+                          </v-chip>
+                          <v-chip
+                            size="small"
+                            variant="tonal"
+                            :color="p.dueDate ? 'warning' : 'orange'"
+                            class="font-weight-bold"
+                          >
+                            {{ p.dueDate ? `Hạn ${formatDueDate(p.dueDate)}` : 'Không có hạn' }}
+                          </v-chip>
+                        </div>
+                        <div class="pins-item-title mb-1">{{ kcNameById(p.kcId) }}</div>
+                        <div class="pins-item-note">{{ p.note || 'Không có ghi chú' }}</div>
+                      </div>
+
                       <v-btn
                         icon="mdi-delete-outline"
-                        size="x-small"
-                        variant="text"
+                        size="small"
+                        variant="tonal"
                         color="error"
+                        aria-label="Xóa ghim"
                         @click="deletePin(p.id)"
                       />
                     </div>
-                    <div class="text-subtitle-2 font-weight-bold mb-1">
-                      {{ kcNameById(p.kcId) }}
-                    </div>
-                    <div class="text-caption text-medium-emphasis">
-                      {{ p.note || 'Không có ghi chú' }}
-                    </div>
-                  </div>
+                  </v-card>
+                </v-timeline-item>
 
-                  <div v-if="p.dueDate" class="mt-3 pt-2 border-t d-flex align-center ga-1 text-caption text-medium-emphasis">
-                    <v-icon icon="mdi-calendar-clock" size="14" />
-                    <span>Hạn: {{ String(p.dueDate).slice(0, 10) }}</span>
+                <v-timeline-item
+                  dot-color="transparent"
+                  icon="mdi-plus"
+                  icon-color="white"
+                  :size="40"
+                  class="pins-timeline-end"
+                >
+                  <div class="pins-end-label align-self-center">
+                    Chặng tiếp theo đang chờ bạn ghim
                   </div>
-                </v-card>
-              </v-col>
-            </v-row>
+                </v-timeline-item>
+              </v-timeline>
+            </div>
           </v-col>
         </v-row>
       </v-container>
@@ -252,6 +294,12 @@ function studentNameById(id) {
   return students.value.find((s) => s.id === id)?.fullName || `HS #${id}`;
 }
 
+function formatDueDate(dateStr) {
+  const iso = String(dateStr).slice(0, 10);
+  const [y, m, d] = iso.split('-');
+  return y && m && d ? `${d}/${m}/${y}` : iso;
+}
+
 async function init() {
   loading.value = true;
   error.value = '';
@@ -267,7 +315,7 @@ async function init() {
       await loadClassData();
     }
   } catch (err) {
-    error.value = err?.response?.data?.message || 'Không thể tải dữ liệu.';
+    error.value = err?.message || 'Không thể tải dữ liệu.';
   } finally {
     loading.value = false;
   }
@@ -324,3 +372,202 @@ async function deletePin(id) {
 
 onMounted(init);
 </script>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap');
+
+.pins-page {
+  font-family: 'Nunito', sans-serif;
+  background-color: #F4F8FF;
+}
+
+.pins-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.85rem;
+  line-height: 1.2;
+  color: #1D2939;
+}
+
+.pins-subtitle {
+  color: #64748B;
+  font-size: 0.95rem;
+}
+
+.pins-class-select {
+  min-width: 220px;
+  max-width: 280px;
+}
+
+.pins-empty-class {
+  color: #1D2939;
+  background-color: #FFFFFF;
+  border: 1px solid #E4ECF7;
+}
+
+.pins-left-col {
+  max-width: 420px;
+}
+
+.pins-note-card {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFF8E6 100%) !important;
+  border: 1px solid #E4ECF7;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 24px rgba(47, 124, 246, 0.07) !important;
+}
+
+.pins-note-heading {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #1D2939;
+}
+
+.pins-field-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1D2939;
+}
+
+.pins-toggle {
+  background: transparent;
+  gap: 8px;
+}
+
+.pins-toggle :deep(.v-btn) {
+  border-radius: 10px !important;
+  border: 1px solid #E4ECF7 !important;
+  font-weight: 700;
+  color: #1D2939;
+}
+
+.pins-toggle :deep(.v-btn--active) {
+  background: linear-gradient(135deg, #2F7CF6 0%, #1F5FD0 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 18px rgba(47, 124, 246, 0.22) !important;
+}
+
+.pins-submit-btn {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.pins-section-heading {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #1D2939;
+}
+
+.pins-filter-chip {
+  background-color: #FFFFFF !important;
+  color: #64748B !important;
+  border: 1px solid #E4ECF7;
+  font-weight: 700;
+}
+
+.pins-filter-group :deep(.v-chip--selected) {
+  background: linear-gradient(135deg, #2F7CF6 0%, #1F5FD0 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent;
+}
+
+.pins-path-board {
+  background: linear-gradient(135deg, #22708F 0%, #2F7CF6 100%);
+  border-radius: 32px;
+  min-height: 190px;
+  box-shadow: 0 12px 28px rgba(47, 124, 246, 0.12);
+}
+
+.pins-empty-path {
+  color: #FFFFFF;
+  opacity: 0.92;
+}
+
+.pins-timeline {
+  color: #FFFFFF;
+}
+
+.pins-timeline :deep(.v-timeline-divider__before),
+.pins-timeline :deep(.v-timeline-divider__after) {
+  background-color: transparent !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.62) 0 5px,
+    transparent 5px 10px
+  ) !important;
+}
+
+.pins-timeline :deep(.pins-timeline-item .v-timeline-divider__inner-dot) {
+  display: grid;
+  place-items: center;
+}
+
+.pins-node-number {
+  color: #1D2939;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.pins-timeline :deep(.pins-timeline-end .v-timeline-divider__dot) {
+  background: transparent !important;
+  border: 2px dashed rgba(255, 255, 255, 0.8);
+  box-shadow: none !important;
+}
+
+.pins-timeline :deep(.pins-timeline-end .v-timeline-divider__inner-dot) {
+  background: transparent !important;
+}
+
+.pins-item-card {
+  background-color: #FFFFFF !important;
+  border-radius: 16px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.pins-item-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pins-item-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #1D2939;
+}
+
+.pins-item-note {
+  font-size: 0.875rem;
+  color: #64748B;
+}
+
+.pins-end-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 600px) {
+  .pins-title {
+    font-size: 1.65rem;
+  }
+
+  .pins-class-select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pins-path-board {
+    border-radius: 24px;
+    padding-inline: 12px !important;
+  }
+
+  .pins-item-card {
+    padding: 12px !important;
+  }
+}
+</style>

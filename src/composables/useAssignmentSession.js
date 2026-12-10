@@ -67,7 +67,7 @@ export function useAssignmentSession() {
       );
     return times.length ? Math.min(...times) : null;
   });
-
+  
   const remainingSeconds = computed(() =>
     endTime.value === null
       ? null
