@@ -315,7 +315,10 @@ async function startStep(step) {
   kcService.recordPathEvent(step.kcId, 'CLICK').catch(() => {});
   router.push({
     name: 'student-practice',
-    query: { kcId: String(step.kcId) },
+    query: {
+      kcId: String(step.kcId),
+      kcName: step.name,
+    },
   });
 }
 

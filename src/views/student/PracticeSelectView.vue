@@ -76,6 +76,7 @@
               hide-details
               :loading="loadingLessons"
               :disabled="store.generating"
+              @update:model-value="selectedLessonMatchesKc = true"
             />
           </v-col>
           <v-col cols="12" sm="6" md="2">
@@ -97,7 +98,7 @@
               rounded="lg"
               :loading="store.generating"
               :disabled="!selectedLessonId"
-              @click="startWithLesson(selectedLessonId, 'LESSON')"
+              @click="route.query.kcId ? startKcPractice(selectedLessonId) : startWithLesson(selectedLessonId, 'LESSON')"
             >
               <v-icon start>mdi-lightning-bolt</v-icon>
               {{ t("practice.startBtn") }}
@@ -167,6 +168,7 @@ const store = usePracticeStore();
 const lessonOptions = ref([]);
 const loadingLessons = ref(false);
 const selectedLessonId = ref(null);
+const selectedLessonMatchesKc = ref(false);
 const questionCount = ref(5);
 const errorMsg = ref("");
 
@@ -196,6 +198,20 @@ async function loadAccessibleLessons() {
     const queryLessonId = Number(route.query.lessonId);
     if (queryLessonId && opts.some((o) => o.id === queryLessonId)) {
       selectedLessonId.value = queryLessonId;
+      selectedLessonMatchesKc.value = Boolean(route.query.kcId);
+    } else if (route.query.kcId) {
+      const normalize = (value) => String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      const topicName = normalize(route.query.kcName);
+      const topicMatch = topicName
+        ? opts.find((option) => normalize(option.label).includes(topicName))
+        : null;
+      selectedLessonMatchesKc.value = Boolean(topicMatch);
+      selectedLessonId.value = topicMatch?.id ?? null;
     } else if (opts.length > 0 && !selectedLessonId.value) {
       selectedLessonId.value = opts[0].id;
     }
@@ -218,12 +234,16 @@ async function startWithLesson(lessonId, mode) {
   }
 }
 
-async function startKcPractice() {
+async function startKcPractice(fallbackLessonId) {
   const kcId = Number(route.query.kcId);
   if (!Number.isInteger(kcId) || kcId < 1) return;
 
   try {
-    const session = await store.startKcSession(kcId, questionCount.value);
+    const session = await store.startKcSession(
+      kcId,
+      questionCount.value,
+      fallbackLessonId,
+    );
     router.push(`/student/practice/session/${session.sessionId}`);
   } catch (err) {
     errorMsg.value = err?.status === 400
@@ -236,7 +256,10 @@ onMounted(async () => {
   store.loadSuggestions();
   store.loadSessions();
   if (route.query.kcId) {
-    await startKcPractice();
+    await loadAccessibleLessons();
+    await startKcPractice(
+      selectedLessonMatchesKc.value ? selectedLessonId.value : undefined,
+    );
     return;
   }
   await loadAccessibleLessons();

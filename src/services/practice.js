@@ -15,10 +15,14 @@ export function createPracticeSession(lessonId, mode = "LESSON", count = 5) {
   });
 }
 
-export function createKcPracticeSession(kcId, count = 5) {
+export function createKcPracticeSession(kcId, count = 5, lessonId) {
   return api("/practice/sessions/kc", {
     method: "POST",
-    body: JSON.stringify({ kcId: Number(kcId), count: Number(count) }),
+    body: JSON.stringify({
+      kcId: Number(kcId),
+      count: Number(count),
+      ...(lessonId ? { lessonId: Number(lessonId) } : {}),
+    }),
   });
 }
 
