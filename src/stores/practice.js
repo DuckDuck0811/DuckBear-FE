@@ -53,13 +53,13 @@ export const usePracticeStore = defineStore("practice", () => {
     }
   }
 
-  async function startKcSession(kcId, count = 5, lessonId) {
+  async function startKcSession(kcId, count = 5, lessonId, forceGenerate = false) {
     generating.value = true;
     error.value = "";
     summary.value = null;
     answers.value = {};
     try {
-      const data = await createKcPracticeSession(kcId, count, lessonId);
+      const data = await createKcPracticeSession(kcId, count, lessonId, forceGenerate);
       currentSession.value = data;
       return data;
     } catch (err) {

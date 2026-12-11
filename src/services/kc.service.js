@@ -34,6 +34,9 @@ export const kcService = {
   getStudentPath() {
     return api.get('/kc/path/student/me');
   },
+  getStudentLearnKc(kcId) {
+    return api.get(`/kc/path/student/me/learn/${kcId}`);
+  },
   recordPathEvent(kcId, action) {
     return api.post('/kc/path/student/me/events', { kcId, action });
   },

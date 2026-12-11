@@ -61,13 +61,7 @@
                 color="primary"
                 size="small"
                 variant="flat"
-                :to="{
-                  path: '/student/practice',
-                  query: {
-                    kcId: String(kc.kcId),
-                    kcName: kc.name,
-                  },
-                }"
+                :to="`/student/learn/${kc.kcId}`"
               >
                 {{ t("studentMastery.practice") }}
               </v-btn>
