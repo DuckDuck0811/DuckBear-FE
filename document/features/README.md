@@ -16,6 +16,7 @@ Danh mục này phản ánh các route và trải nghiệm tìm thấy trong `FE
 | Lớp, nội dung, ngân hàng câu hỏi và bài tập | Student, Teacher, Admin | [09-classroom-and-assignments.md](09-classroom-and-assignments.md) |
 | Thi thử | Student | [10-mock-exam.md](10-mock-exam.md) |
 | Ghi chú và highlight bài học | Student | [11-lesson-annotations.md](11-lesson-annotations.md) |
+| Lộ trình học thích ứng và trang học theo kiến thức | Student, Teacher, Admin theo màn hình | [12-adaptive-learning-path.md](12-adaptive-learning-path.md) |
 | Hạng mục chưa thấy trong source | — | [99-roadmap.md](99-roadmap.md) |
 
 Các tài liệu kỹ thuật chung: [định tuyến và truy cập](../routing-and-access.md), [state và dữ liệu](../state-and-data.md), [kiến trúc](../architecture.md), [kiểm thử](../testing.md), [triển khai](../deployment.md).

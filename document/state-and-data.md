@@ -33,6 +33,7 @@ Store `auth` là nơi router, header và các màn hình dùng để đọc thô
 | `services/questionBankState.js` | Lọc saved questions và drafts ở phía client; không gọi API. |
 | `services/wordQuestionImport.js` | Phân tích file Word thành câu hỏi ở phía trình duyệt. |
 | `services/teacherProgressExport.js` | Tạo và tải workbook tiến độ giáo viên ở phía trình duyệt. |
+| `services/kc.service.js` | Đọc dashboard mức độ thành thạo và lộ trình học; tải nội dung kiến thức, ghi sự kiện tương tác và quản lý cột mốc lộ trình của lớp. |
 
 Các màn hình quản lý lớp, sách, bài tập, hồ sơ và một số tính năng khác gọi trực tiếp `api()`; không phải mọi domain đều có service riêng.
 

@@ -38,6 +38,29 @@
           <p class="text-body-1 text-medium-emphasis mb-0">{{ activeTab === 'learn' ? (isEn ? 'Read the lesson, then continue to a short practice made for this topic.' : 'Đọc bài học bên dưới, rồi chuyển sang bài tập được tạo riêng cho kiến thức này.') : (isEn ? 'Answer each question and review the explanation.' : 'Trả lời từng câu và xem giải thích sau mỗi lượt.') }}</p>
         </header>
 
+        <section class="memory-panel mb-5" aria-live="polite">
+          <div class="memory-panel__top">
+            <div class="memory-panel__status">
+              <v-icon :icon="progressIcon" :color="progressColor" size="22" />
+              <div>
+                <div class="memory-panel__title">{{ progressLabel }}</div>
+                <div class="memory-panel__detail">{{ progressDetail }}</div>
+              </div>
+            </div>
+            <v-chip v-if="data.progress.attemptCount" size="small" variant="tonal" :color="progressColor">
+              {{ Math.round((data.progress.masteryScore || 0) * 100) }}% · {{ data.progress.correctCount }}/{{ data.progress.attemptCount }}
+            </v-chip>
+          </div>
+          <v-progress-linear
+            v-if="data.progress.attemptCount"
+            :model-value="Math.round((data.progress.masteryScore || 0) * 100)"
+            :color="progressColor"
+            height="6"
+            rounded
+            class="mt-3"
+          />
+        </section>
+
         <v-tabs v-model="activeTab" color="primary" class="learn-tabs mb-5" hide-slider>
           <v-tab value="learn" prepend-icon="mdi-book-open-page-variant" rounded="lg">
             {{ isEn ? 'Lesson content' : 'Nội dung bài học' }}
@@ -78,8 +101,15 @@
                   </div>
                 </article>
               </template>
-              <div v-else class="text-body-1 lesson-content__body">
-                {{ data.kc.description || (isEn ? 'Lesson content has not been attached to this topic yet.' : 'Giáo viên chưa gắn nội dung bài học giáo trình cho kiến thức này.') }}
+              <div v-else class="lesson-empty-state">
+                <v-icon icon="mdi-book-alert-outline" size="32" color="warning" />
+                <div class="lesson-empty-state__title">
+                  {{ isEn ? 'No textbook lesson is linked yet' : 'Chưa có bài giáo trình được gắn cho kiến thức này' }}
+                </div>
+                <p v-if="data.kc.description" class="lesson-empty-state__summary">
+                  <strong>{{ isEn ? 'Topic summary:' : 'Mô tả kiến thức:' }}</strong>
+                  {{ data.kc.description }}
+                </p>
               </div>
 
               <v-alert
@@ -89,7 +119,7 @@
                 rounded="lg"
                 class="mt-5"
               >
-                {{ isEn ? 'This is the topic summary. The full textbook lesson is not attached or available to your account yet.' : 'Đây là mô tả kiến thức. Bài học giáo trình đầy đủ chưa được gắn hoặc chưa được cấp quyền truy cập.' }}
+                {{ isEn ? 'Ask your teacher or an administrator to link the relevant lesson from an available textbook.' : 'Giáo viên hoặc quản trị viên cần gắn bài học phù hợp từ giáo trình đã có và được cấp quyền truy cập.' }}
               </v-alert>
 
               <div class="lesson-footer mt-8">
@@ -210,11 +240,35 @@ const lessonSectionKinds = {
   'TU THU': { title: 'Tự thử', kind: 'try' },
   'THUC HANH': { title: 'Thực hành', kind: 'try' },
 };
+const lessonReadSaved = ref(false);
 
 const session = computed(() => practiceStore.currentSession);
 const summary = computed(() => practiceStore.summary);
 const currentQuestion = computed(() => session.value?.questions?.[questionIndex.value] ?? null);
 const currentAnswer = computed(() => currentQuestion.value ? practiceStore.answers[currentQuestion.value.id] ?? null : null);
+const progressLabel = computed(() => {
+  if (data.value?.progress.status === 'REVIEW') return isEn.value ? 'Ready for review' : 'Đến lúc ôn lại';
+  if (data.value?.progress.status === 'MASTERED') return isEn.value ? 'Strongly remembered' : 'Đã ghi nhớ tốt';
+  if (data.value?.progress.status === 'LEARNING') return isEn.value ? 'Building recall' : 'Đang ghi nhớ';
+  return data.value?.progress.hasReadLesson
+    ? (isEn.value ? 'Lesson read · practice to track recall' : 'Đã học bài · làm bài để theo dõi ghi nhớ')
+    : (isEn.value ? 'Not started yet' : 'Chưa bắt đầu');
+});
+const progressColor = computed(() => ({ REVIEW: 'warning', MASTERED: 'success', LEARNING: 'primary' }[data.value?.progress.status] || 'primary'));
+const progressIcon = computed(() => ({ REVIEW: 'mdi-refresh', MASTERED: 'mdi-check-decagram', LEARNING: 'mdi-progress-clock' }[data.value?.progress.status] || 'mdi-book-open-outline'));
+const progressDetail = computed(() => {
+  const progress = data.value?.progress;
+  if (!progress) return '';
+  if (progress.reviewDueAt) {
+    const date = new Intl.DateTimeFormat(isEn.value ? 'en-US' : 'vi-VN', { day: 'numeric', month: 'short' }).format(new Date(progress.reviewDueAt));
+    return progress.status === 'REVIEW'
+      ? (isEn.value ? `Review now · was due ${date}` : `Nên ôn ngay · đã đến hạn ${date}`)
+      : (isEn.value ? `Next review: ${date}` : `Lịch ôn tiếp theo: ${date}`);
+  }
+  return progress.hasReadLesson
+    ? (isEn.value ? 'Your practice results will help schedule a review.' : 'Kết quả luyện tập sẽ giúp hệ thống xếp lịch ôn cho em.')
+    : (isEn.value ? 'Study and practice to build your memory.' : 'Học và luyện tập để hệ thống ghi nhận tiến độ.');
+});
 
 function normalizeSectionHeading(value) {
   return value
@@ -261,10 +315,12 @@ async function loadKc() {
   loadError.value = '';
   data.value = null;
   practiceLoaded.value = false;
+  lessonReadSaved.value = false;
   activeTab.value = 'learn';
   practiceStore.resetSession();
   try {
     data.value = await kcService.getStudentLearnKc(route.params.kcId);
+    await kcService.recordPathEvent(data.value.kc.id, 'CLICK').catch(() => {});
   } catch (err) {
     loadError.value = err?.message || (isEn.value ? 'Failed to load lesson content.' : 'Không thể tải nội dung bài học.');
   } finally {
@@ -274,7 +330,19 @@ async function loadKc() {
 
 function openPractice() {
   activeTab.value = 'practice';
-  generatePractice();
+}
+
+async function markLessonRead() {
+  if (!data.value || lessonReadSaved.value) return;
+  lessonReadSaved.value = true;
+  const now = new Date().toISOString();
+  await kcService.recordPathEvent(data.value.kc.id, 'COMPLETE').catch(() => {
+    lessonReadSaved.value = false;
+  });
+  if (data.value.progress) {
+    data.value.progress.hasReadLesson = true;
+    data.value.progress.lastStudiedAt = now;
+  }
 }
 
 async function generatePractice() {
@@ -339,13 +407,18 @@ async function finishPractice() {
       gamificationStore.pushToast({ type: 'xp', amount: result.xpAwarded });
       gamificationStore.loadMe();
     }
+    const latest = await kcService.getStudentLearnKc(data.value.kc.id).catch(() => null);
+    if (latest?.progress) data.value.progress = latest.progress;
   } catch (err) {
     practiceError.value = err?.message || (isEn.value ? 'Could not finish this practice.' : 'Không thể hoàn thành bài tập.');
   }
 }
 
 watch(activeTab, (tab) => {
-  if (tab === 'practice' && !practiceLoaded.value && !practiceError.value) generatePractice();
+  if (tab === 'practice') {
+    markLessonRead();
+    if (!practiceLoaded.value && !practiceError.value) generatePractice();
+  }
 });
 watch(() => route.params.kcId, loadKc, { immediate: true });
 </script>
@@ -413,6 +486,38 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   font-weight: 600;
 }
 
+.memory-panel {
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.09);
+  border-radius: 16px;
+  background: rgb(var(--v-theme-surface));
+}
+
+.memory-panel__top,
+.memory-panel__status {
+  display: flex;
+  align-items: center;
+}
+
+.memory-panel__top {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.memory-panel__status {
+  gap: 12px;
+  min-width: 0;
+}
+
+.memory-panel__title {
+  font-weight: 700;
+}
+
+.memory-panel__detail {
+  color: rgb(var(--v-theme-on-surface-variant));
+  font-size: 0.875rem;
+}
+
 .learn-tabs {
   display: flex;
   width: 100%;
@@ -476,6 +581,28 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   font-size: 1.05rem;
   white-space: pre-line;
   line-height: 1.9;
+}
+
+.lesson-empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px dashed rgba(var(--v-theme-on-surface), 0.2);
+  border-radius: 14px;
+  background: rgba(var(--v-theme-on-surface), 0.025);
+}
+
+.lesson-empty-state__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lesson-empty-state__summary {
+  max-width: 82ch;
+  margin: 0;
+  color: rgb(var(--v-theme-on-surface-variant));
+  line-height: 1.7;
 }
 
 .lesson-sections {
@@ -596,6 +723,10 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
 
   .lesson-footer :deep(.v-btn) {
     width: 100%;
+  }
+
+  .memory-panel__top {
+    align-items: flex-start;
   }
 }
 </style>

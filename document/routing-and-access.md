@@ -9,6 +9,8 @@
 | `/login` | `auth/LoginView.vue` | — | Route xác thực công khai |
 | `/ops/7f3a9c/entry` | `auth/LoginView.vue` | — | Route xác thực công khai |
 | `/admin/accounts` | `admin/AdminUsersView.vue` | `ADMIN` | Global guard + role |
+| `/teacher/kc` | `admin/AdminKcView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
+| `/admin/kc` | Chuyển hướng đến `/teacher/kc` | — | Route redirect |
 | `/forgot-password` | `auth/ForgotPasswordView.vue` | — | Route xác thực công khai |
 | `/reset-password` | `auth/ResetPasswordView.vue` | — | Route xác thực công khai |
 | `/register` | `auth/RegisterRoleView.vue` | — | Route xác thực công khai |
@@ -17,6 +19,9 @@
 | `/student/notebook` | `student/NotebookView.vue` | `STUDENT` | Global guard + role |
 | `/student/notebook/review` | `student/NotebookReviewView.vue` | `STUDENT` | Global guard + role |
 | `/student/notebook/practice/:sessionId` | `student/NotebookPracticeView.vue` | `STUDENT` | Global guard + role |
+| `/student/mastery` | `student/StudentMasteryView.vue` | `STUDENT` | Global guard + role |
+| `/student/path` | `student/StudentPathView.vue` | `STUDENT` | Global guard + role |
+| `/student/learn/:kcId` | `student/StudentLearnKcView.vue` | `STUDENT` | Global guard + role |
 | `/student/flashcards` | `student/FlashcardsView.vue` | `STUDENT` | Global guard + role |
 | `/student/flashcards/decks/:id` | `student/FlashcardDeckView.vue` | `STUDENT` | Global guard + role |
 | `/student/flashcards/decks/:id/review` | `student/FlashcardReviewView.vue` | `STUDENT` | Global guard + role |
@@ -40,6 +45,8 @@
 | `/schedule` | `schedule/ScheduleView.vue` | `TEACHER`, `STUDENT` | Global guard + role |
 | `/activity-log` | `assignments/ActivityLogView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
 | `/teacher/progress` | `teacher/TeacherProgressView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
+| `/teacher/mastery` | `teacher/TeacherMasteryView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
+| `/teacher/pins` | `teacher/TeacherPinsView.vue` | `TEACHER`, `ADMIN` | Global guard + role |
 | `/assignments/:id/do` | `assignments/AssignmentTakeView.vue` | `STUDENT` | Global guard + role |
 | `/lessons/:id` | `lessons/LessonView.vue` | — | Global guard |
 | `/admin/subjects` | `admin/AdminSubjectsView.vue` | `ADMIN` | Global guard + role |
@@ -88,7 +95,7 @@ flowchart TD
 
 Guard này chỉ điều khiển giao diện và điều hướng phía trình duyệt. Nó không thay thế xác thực hoặc phân quyền phía server; API backend cần kiểm tra token, quyền của người dùng và quyền trên từng tài nguyên.
 
-**TODO(BE): cần xác nhận từ repo backend** ma trận role thực tế cho từng nhóm API, quyền truy cập tài nguyên theo user/class, và cách backend xử lý token thiếu/hết hạn. `meta.roles` ở đây chỉ phản ánh khai báo frontend, không chứng minh quyền tương ứng được backend enforce.
+Backend áp dụng global JWT/role guards và kiểm tra quyền tài nguyên theo service; ma trận route được ghi trong [tài liệu BE](../../../BE/document/roles-and-permissions.md). `meta.roles` ở đây chỉ phản ánh khai báo frontend, không thay thế phân quyền phía server.
 
 ## Lưu ý cần đối chiếu
 
