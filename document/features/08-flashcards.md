@@ -18,7 +18,7 @@ Có route danh sách deck, chi tiết deck, review và luồng tạo deck từ l
 
 ## Giao diện
 
-- Routes: `/student/flashcards`, `/student/flashcards/decks/:id`, `/student/flashcards/decks/:id/review`.
+- Các route: `/student/flashcards`, `/student/flashcards/decks/:id`, `/student/flashcards/decks/:id/review`.
 - Views: `FlashcardsView.vue`, `FlashcardDeckView.vue`, `FlashcardReviewView.vue`; luồng tạo từ lesson nằm trong `LessonView.vue`.
 - Route khai báo `meta.roles: ['STUDENT']`; router guard kiểm soát UX theo role lưu ở client.
 

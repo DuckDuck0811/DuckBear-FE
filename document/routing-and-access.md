@@ -4,7 +4,7 @@
 
 `roles` dưới đây là giá trị `meta.roles` nếu được khai báo. `—` nghĩa là route không có giới hạn role riêng trong meta; route vẫn chịu global guard.
 
-| Path | View | `meta.roles` | Guard |
+| Đường dẫn | Giao diện | `meta.roles` | Guard |
 | --- | --- | --- | --- |
 | `/login` | `auth/LoginView.vue` | — | Route xác thực công khai |
 | `/ops/7f3a9c/entry` | `auth/LoginView.vue` | — | Route xác thực công khai |

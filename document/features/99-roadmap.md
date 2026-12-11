@@ -1,4 +1,4 @@
-# Roadmap frontend và chức năng chưa thấy triển khai
+# Lộ trình frontend và chức năng chưa thấy triển khai
 
 ## Trạng thái theo source FE
 

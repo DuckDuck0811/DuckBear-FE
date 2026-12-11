@@ -1,97 +1,97 @@
 # DuckBear Frontend
 
-Vue 3 web app for DuckBear Classroom. The NestJS API and PostgreSQL database live in the private [backend repository](https://github.com/DuckDuck0811/DuckBear---BE).
+Ứng dụng web Vue 3 cho DuckBear Classroom. NestJS API và cơ sở dữ liệu PostgreSQL nằm trong [backend repository riêng tư](https://github.com/DuckDuck0811/DuckBear---BE).
 
-## Requirements
+## Yêu cầu
 
-- Node.js compatible with Vite 8 (`^20.19.0` or `>=22.12.0`)
+- Node.js tương thích Vite 8 (`^20.19.0` hoặc `>=22.12.0`)
 - npm
-- A running DuckBear backend for data-backed features
+- DuckBear backend đang chạy để dùng các chức năng có dữ liệu
 
-## Run locally
+## Chạy ở môi trường local
 
-Start the backend using the [backend repository README](https://github.com/DuckDuck0811/DuckBear---BE), then open a second terminal in `FE/FE`:
+Khởi chạy backend theo [README của backend repository](https://github.com/DuckDuck0811/DuckBear---BE), sau đó mở terminal thứ hai tại `FE/FE`:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Vite prints the local URL when it starts. The app uses `http://localhost:3000` as its API by default. To change it, create `.env.local` in `FE/FE`:
+Vite sẽ in ra URL local khi khởi chạy. Mặc định ứng dụng dùng `http://localhost:3000` làm API. Để thay đổi, tạo `.env.local` trong `FE/FE`:
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:3000
 VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
 ```
 
-For Google sign-in, use the same OAuth client ID as `GOOGLE_CLIENT_ID` in the backend. Restart Vite after changing environment variables. The backend must allow requests from the frontend origin through CORS.
+Với đăng nhập Google, dùng OAuth client ID giống giá trị `GOOGLE_CLIENT_ID` trong backend. Khởi động lại Vite sau khi thay đổi biến môi trường. Backend phải cho phép yêu cầu từ frontend origin qua CORS.
 
-## Scripts
+## Các lệnh
 
-Run from `FE/FE`:
+Chạy tại `FE/FE`:
 
-| Command | Description |
+| Lệnh | Mô tả |
 | --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Create a production build in `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm test` | Run the Node.js test suite |
-| `npm run test:e2e` | Run Playwright end-to-end tests |
+| `npm run dev` | Khởi chạy Vite development server |
+| `npm run build` | Tạo production build trong `dist/` |
+| `npm run preview` | Xem trước production build ở local |
+| `npm test` | Chạy bộ test Node.js |
+| `npm run test:e2e` | Chạy end-to-end test bằng Playwright |
 
-## Documentation
+## Tài liệu
 
-See the [frontend documentation index](./document/README.md) for architecture, routing and access, state and data, i18n and UI, testing, deployment, and technical decisions.
+Xem [mục lục tài liệu frontend](./document/README.md) về kiến trúc, routing và quyền truy cập, state và dữ liệu, i18n và UI, kiểm thử, triển khai và quyết định kỹ thuật.
 
-## Routes
+## Các route
 
-The router requires a signed-in user for app pages and redirects users who do not have the required role. Public account routes are login, registration, and password recovery.
+Router yêu cầu người dùng đã đăng nhập cho các trang ứng dụng và chuyển hướng người dùng không đủ role. Các route tài khoản công khai gồm đăng nhập, đăng ký và khôi phục mật khẩu.
 
-| Route | Purpose | Access |
+| Route | Mục đích | Quyền truy cập |
 | --- | --- | --- |
-| `/login`, `/ops/7f3a9c/entry` | Sign in (including the admin entry) | Public |
-| `/register`, `/register/:role` | Choose a role or register | Public |
-| `/forgot-password`, `/reset-password` | Recover an account | Public |
-| `/` and `/books/:id`, `/lessons/:id` | Browse books and study lessons | Signed-in users |
-| `/student`, `/results` | Student dashboard and attempt history | Students |
-| `/student/notebook`, `/student/notebook/review` | Review saved questions | Students |
-| `/student/leaderboard`, `/student/assistant` | Leaderboard and learning assistant | Students |
-| `/student/practice`, `/student/practice/session/:id` | Practice sessions | Students |
-| `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Configure a timed practice exam, take it, and review results | Students |
-| `/classes`, `/classes/:id` | Class list and class details | Signed-in users; detail for teachers/admins |
-| `/manual-assignments`, `/classes/:id/manual-assignments` | Manual class assignments | Students, teachers, admins |
-| `/assignments`, `/assignments/:id/do` | Assignments and taking an assignment | Signed-in users; taking for students |
-| `/submissions`, `/submissions/:assignmentId` | Review assignment submissions | Teachers/admins; detail for teachers |
-| `/question-bank`, `/exam-bank` | Manage questions and exams | Teachers/admins |
-| `/schedule`, `/teacher/progress`, `/activity-log` | Schedule, progress, and assignment activity | Role-limited |
-| `/profile`, `/admin/accounts` | Profile and account management | Signed-in users; accounts for admins |
+| `/login`, `/ops/7f3a9c/entry` | Đăng nhập, gồm cả cổng admin | Công khai |
+| `/register`, `/register/:role` | Chọn role hoặc đăng ký | Công khai |
+| `/forgot-password`, `/reset-password` | Khôi phục tài khoản | Công khai |
+| `/` và `/books/:id`, `/lessons/:id` | Duyệt sách và học bài | Người dùng đã đăng nhập |
+| `/student`, `/results` | Bảng điều khiển học sinh và lịch sử lượt làm | Học sinh |
+| `/student/notebook`, `/student/notebook/review` | Ôn câu hỏi đã lưu | Học sinh |
+| `/student/leaderboard`, `/student/assistant` | Bảng xếp hạng và trợ lý học tập | Học sinh |
+| `/student/practice`, `/student/practice/session/:id` | Phiên luyện tập | Học sinh |
+| `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Cấu hình thi thử có giờ, làm bài và xem kết quả | Học sinh |
+| `/classes`, `/classes/:id` | Danh sách lớp và chi tiết lớp | Người dùng đã đăng nhập; chi tiết dành cho giáo viên/admin |
+| `/manual-assignments`, `/classes/:id/manual-assignments` | Bài tập thủ công trong lớp | Học sinh, giáo viên, admin |
+| `/assignments`, `/assignments/:id/do` | Danh sách bài tập và làm bài | Người dùng đã đăng nhập; làm bài dành cho học sinh |
+| `/submissions`, `/submissions/:assignmentId` | Xem bài nộp | Giáo viên/admin; chi tiết dành cho giáo viên |
+| `/question-bank`, `/exam-bank` | Quản lý câu hỏi và đề thi | Giáo viên/admin |
+| `/schedule`, `/teacher/progress`, `/activity-log` | Lịch, tiến độ và hoạt động bài tập | Giới hạn theo role |
+| `/profile`, `/admin/accounts` | Hồ sơ và quản lý tài khoản | Người dùng đã đăng nhập; quản lý tài khoản dành cho admin |
 
-## Project structure
+## Cấu trúc dự án
 
 ```text
 src/
-├── components/   # Shared UI and feature components, grouped by domain
-├── composables/  # Reusable Vue composition logic
-├── config/       # Feature configuration
-├── i18n/         # Vietnamese and English messages
-├── layouts/      # Page layouts
-├── plugins/      # App plugin setup
-├── router/       # Routes and navigation guard
-├── schemas/      # Response validation and normalization
-├── services/     # API client and domain services
-├── stores/       # Pinia state
-├── utils/        # Shared utilities
-├── views/        # Route-level pages, grouped by domain
+├── components/   # Thành phần giao diện dùng chung và theo tính năng, nhóm theo domain
+├── composables/  # Logic Composition API của Vue có thể tái sử dụng
+├── config/       # Cấu hình tính năng
+├── i18n/         # Nội dung tiếng Việt và tiếng Anh
+├── layouts/      # Bố cục các trang
+├── plugins/      # Cấu hình plugin của ứng dụng
+├── router/       # Route và navigation guard
+├── schemas/      # Kiểm tra và chuẩn hóa response
+├── services/     # API client và service theo domain
+├── stores/       # State của Pinia
+├── utils/        # Tiện ích dùng chung
+├── views/        # Trang theo route, nhóm theo domain
 ├── App.vue
-└── main.js       # Vue, router, Pinia, Vuetify, and i18n setup
+└── main.js       # Khởi tạo Vue, router, Pinia, Vuetify và i18n
 ```
 
-## Production build
+## Bản build production
 
-Set `VITE_API_BASE_URL` to the deployed API origin before building:
+Đặt `VITE_API_BASE_URL` bằng origin API đã triển khai trước khi build:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Deploy `dist/` to a static host configured to serve `index.html` for app routes, and configure the backend CORS policy to allow the deployed frontend origin. The access token, user session, and language preference are stored in browser `localStorage`.
+Triển khai `dist/` lên static host được cấu hình trả `index.html` cho route của ứng dụng, đồng thời cấu hình CORS của backend cho phép frontend origin đã triển khai. Access token, phiên người dùng và ngôn ngữ được lưu trong `localStorage` của trình duyệt.

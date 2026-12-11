@@ -13,4 +13,4 @@ Tài liệu được đối chiếu với source tại `FE/FE/src`. Trạng thá
 | [deployment.md](./deployment.md) | Build, biến môi trường và cấu hình triển khai trong repo. |
 | [decisions.md](./decisions.md) | Lựa chọn kỹ thuật và giới hạn đã biết. |
 
-Backend counterpart: [BE documentation](../../../BE/document/README.md).
+Tài liệu backend tương ứng: [tài liệu BE](../../../BE/document/README.md).

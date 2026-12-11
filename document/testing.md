@@ -31,7 +31,7 @@ Nếu máy chưa cài browser của Playwright, cài Chromium bằng `npx playwr
 
 Các test dùng `node:test` và `node:assert/strict`; test Pinia khởi tạo store bằng Pinia instance mới.
 
-### End-to-end
+### Kiểm thử đầu cuối
 
 `e2e/notebook.spec.ts` kiểm tra luồng dashboard/notebook của học sinh, lọc và phân trang, loading/error/retry, feedback ôn tập, cập nhật badge, hoàn thành phiên, đổi ngôn ngữ, mobile layout và điều hướng theo role.
 
