@@ -1,15 +1,21 @@
 <template>
   <StudentDashboardLayout>
-    <v-container class="py-6 px-4 px-md-8" style="max-width: 960px">
-      <v-btn
-        class="mb-4"
-        variant="text"
-        color="primary"
-        prepend-icon="mdi-arrow-left"
-        to="/student/path"
-      >
-        {{ isEn ? 'Back to learning path' : 'Quay lại lộ trình' }}
-      </v-btn>
+    <v-container class="learn-page py-6 px-4 px-md-8">
+      <div class="learn-topbar mb-5">
+        <v-btn
+          variant="text"
+          color="primary"
+          prepend-icon="mdi-arrow-left"
+          to="/student/path"
+        >
+          {{ isEn ? 'Back to learning path' : 'Quay lại lộ trình' }}
+        </v-btn>
+        <div class="lesson-steps" aria-label="Learning progress">
+          <div class="lesson-steps__step is-active"><span>1</span><small>{{ isEn ? 'Learn' : 'Học' }}</small></div>
+          <div class="lesson-steps__line" :class="{ 'is-active': activeTab === 'practice' }" />
+          <div class="lesson-steps__step" :class="{ 'is-active': activeTab === 'practice' }"><span>2</span><small>{{ isEn ? 'Practice' : 'Luyện tập' }}</small></div>
+        </div>
+      </div>
 
       <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4 rounded" />
       <v-alert v-else-if="loadError" type="error" variant="tonal" rounded="xl" class="mb-4">
@@ -20,44 +26,56 @@
       </v-alert>
 
       <template v-else-if="data">
-        <v-card variant="flat" rounded="xl" class="bg-surface border pa-5 pa-md-6 mb-5">
-          <div class="text-overline text-primary mb-1">
-            {{ activeTab === 'learn' ? (isEn ? 'STEP 1 OF 2 · LEARN' : 'BƯỚC 1/2 · HỌC NỘI DUNG') : (isEn ? 'STEP 2 OF 2 · PRACTICE' : 'BƯỚC 2/2 · LUYỆN TẬP') }}
-          </div>
-          <div class="d-flex flex-wrap align-center ga-2 mb-2">
-            <v-chip size="small" color="primary" variant="tonal">
+        <header class="lesson-heading mb-6">
+          <div class="d-flex flex-wrap align-center ga-2 mb-3">
+            <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-book-open-variant">
               {{ data.kc.subject || (isEn ? 'Subject' : 'Môn học') }}
               {{ data.kc.gradeLevel ? `· ${isEn ? 'Grade' : 'Lớp'} ${data.kc.gradeLevel}` : '' }}
             </v-chip>
-            <v-chip size="small" variant="outlined">{{ data.kc.code }}</v-chip>
+            <span class="lesson-heading__code">{{ data.kc.code }}</span>
           </div>
-          <h1 class="text-h5 font-weight-bold">{{ data.kc.name }}</h1>
-        </v-card>
+          <h1 class="text-h4 font-weight-bold mb-2">{{ data.kc.name }}</h1>
+          <p class="text-body-1 text-medium-emphasis mb-0">{{ activeTab === 'learn' ? (isEn ? 'Read the lesson, then continue to a short practice made for this topic.' : 'Đọc bài học bên dưới, rồi chuyển sang bài tập được tạo riêng cho kiến thức này.') : (isEn ? 'Answer each question and review the explanation.' : 'Trả lời từng câu và xem giải thích sau mỗi lượt.') }}</p>
+        </header>
 
-        <v-tabs v-model="activeTab" color="primary" class="mb-4" grow>
-          <v-tab value="learn" prepend-icon="mdi-book-open-page-variant">
+        <v-tabs v-model="activeTab" color="primary" class="learn-tabs mb-5" hide-slider>
+          <v-tab value="learn" prepend-icon="mdi-book-open-page-variant" rounded="lg">
             {{ isEn ? 'Lesson content' : 'Nội dung bài học' }}
           </v-tab>
-          <v-tab value="practice" prepend-icon="mdi-pencil-outline">
+          <v-tab value="practice" prepend-icon="mdi-pencil-outline" rounded="lg">
             {{ isEn ? 'Practice' : 'Bài tập' }}
           </v-tab>
         </v-tabs>
 
         <v-window v-model="activeTab">
           <v-window-item value="learn">
-            <v-card variant="flat" rounded="xl" class="bg-surface border pa-5 pa-md-6">
+            <v-card variant="flat" rounded="xl" class="lesson-sheet pa-5 pa-md-8">
               <template v-if="data.lessons.length">
                 <article
                   v-for="(lesson, index) in data.lessons"
                   :key="lesson.id"
                   class="lesson-content"
-                  :class="{ 'mt-6 pt-6 border-t': index > 0 }"
+                  :class="{ 'lesson-content--separated': index > 0 }"
                 >
-                  <div class="text-caption text-medium-emphasis mb-1">
-                    {{ lesson.bookTitle }}<span v-if="lesson.chapterTitle"> › {{ lesson.chapterTitle }}</span>
+                  <div class="lesson-content__eyebrow mb-2">
+                    <v-icon icon="mdi-book-open-page-variant" size="16" />
+                    <span>{{ lesson.bookTitle }}<span v-if="lesson.chapterTitle"> · {{ lesson.chapterTitle }}</span></span>
                   </div>
-                  <h2 class="text-h6 font-weight-bold mb-3">{{ lesson.title }}</h2>
-                  <div class="text-body-1 lesson-content__body">{{ lesson.content }}</div>
+                  <h2 class="text-h5 font-weight-bold mb-5">{{ lesson.title }}</h2>
+                  <div class="lesson-sections">
+                    <section
+                      v-for="(section, sectionIndex) in parseLessonSections(lesson.content)"
+                      :key="`${lesson.id}-${sectionIndex}`"
+                      class="lesson-section"
+                      :class="`lesson-section--${section.kind}`"
+                    >
+                      <div v-if="section.title" class="lesson-section__heading">
+                        <v-icon :icon="sectionIcon(section.kind)" size="20" />
+                        <h3>{{ section.title }}</h3>
+                      </div>
+                      <div class="lesson-section__text">{{ section.content }}</div>
+                    </section>
+                  </div>
                 </article>
               </template>
               <div v-else class="text-body-1 lesson-content__body">
@@ -74,8 +92,12 @@
                 {{ isEn ? 'This is the topic summary. The full textbook lesson is not attached or available to your account yet.' : 'Đây là mô tả kiến thức. Bài học giáo trình đầy đủ chưa được gắn hoặc chưa được cấp quyền truy cập.' }}
               </v-alert>
 
-              <div class="d-flex justify-end mt-6">
-                <v-btn color="primary" rounded="pill" append-icon="mdi-arrow-right" @click="openPractice">
+              <div class="lesson-footer mt-8">
+                <div class="lesson-footer__copy">
+                  <v-icon icon="mdi-check-circle-outline" color="success" size="22" />
+                  <span>{{ isEn ? 'Ready to check what you learned?' : 'Em đã đọc xong bài học chưa?' }}</span>
+                </div>
+                <v-btn color="primary" rounded="lg" append-icon="mdi-arrow-right" size="large" @click="openPractice">
                   {{ isEn ? 'I’m done learning · Go to practice' : 'Em học xong · Sang bài tập' }}
                 </v-btn>
               </div>
@@ -83,7 +105,7 @@
           </v-window-item>
 
           <v-window-item value="practice">
-            <v-card variant="flat" rounded="xl" class="bg-surface border pa-5 pa-md-6">
+            <v-card variant="flat" rounded="xl" class="lesson-sheet practice-sheet pa-5 pa-md-8">
               <v-progress-linear v-if="generating" indeterminate color="primary" class="mb-5 rounded" />
               <div v-if="generating" class="text-center py-8">
                 <v-icon icon="mdi-creation" color="primary" size="40" class="mb-2" />
@@ -106,7 +128,10 @@
                   <v-chip size="small" variant="tonal" color="info">{{ isEn ? 'AI generated' : 'Câu hỏi AI tạo' }}</v-chip>
                 </div>
                 <v-progress-linear :model-value="((questionIndex + 1) / session.questions.length) * 100" color="primary" height="8" rounded class="mb-5" />
-                <h2 class="text-h6 font-weight-bold mb-4">{{ currentQuestion.content }}</h2>
+                <div class="question-prompt mb-5">
+                  <span class="question-prompt__label">{{ isEn ? 'YOUR QUESTION' : 'CÂU HỎI CỦA EM' }}</span>
+                  <h2 class="text-h6 font-weight-bold">{{ currentQuestion.content }}</h2>
+                </div>
                 <div class="d-flex flex-column ga-3 mb-5">
                   <v-btn
                     v-for="option in currentQuestion.options"
@@ -115,11 +140,11 @@
                     :variant="optionVariant(option.id)"
                     size="large"
                     rounded="lg"
-                    class="justify-start text-none py-3 px-4"
+                    class="question-option justify-start text-none py-3 px-4"
                     style="height: auto; white-space: normal; text-align: left"
                     :disabled="Boolean(currentAnswer) || practiceStore.loading"
                     @click="selectedOptionId = option.id"
-                  >{{ option.content }}</v-btn>
+                  >{{ optionContent(option) }}</v-btn>
                 </div>
                 <v-alert v-if="currentAnswer" :type="currentAnswer.isCorrect ? 'success' : 'error'" variant="tonal" class="mb-4">
                   <div class="font-weight-bold mb-1">{{ currentAnswer.isCorrect ? (isEn ? 'Correct!' : 'Chính xác!') : (isEn ? 'Not quite' : 'Chưa đúng') }}</div>
@@ -177,10 +202,59 @@ const practiceLoaded = ref(false);
 const questionIndex = ref(0);
 const selectedOptionId = ref(null);
 
+const lessonSectionKinds = {
+  'MUC TIEU': { title: 'Mục tiêu', kind: 'goal' },
+  'CUNG HOC': { title: 'Cùng học', kind: 'learn' },
+  'VI DU': { title: 'Ví dụ', kind: 'example' },
+  'EM GHI NHO': { title: 'Em ghi nhớ', kind: 'remember' },
+  'TU THU': { title: 'Tự thử', kind: 'try' },
+  'THUC HANH': { title: 'Thực hành', kind: 'try' },
+};
+
 const session = computed(() => practiceStore.currentSession);
 const summary = computed(() => practiceStore.summary);
 const currentQuestion = computed(() => session.value?.questions?.[questionIndex.value] ?? null);
 const currentAnswer = computed(() => currentQuestion.value ? practiceStore.answers[currentQuestion.value.id] ?? null : null);
+
+function normalizeSectionHeading(value) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleUpperCase('vi-VN')
+    .replace(/[:：]$/, '')
+    .trim();
+}
+
+function parseLessonSections(content) {
+  const sections = [];
+  let current = { title: '', kind: 'intro', lines: [] };
+  const flush = () => {
+    const text = current.lines.join('\n').trim();
+    if (text) sections.push({ ...current, content: text });
+  };
+
+  for (const line of String(content || '').split(/\r?\n/)) {
+    const heading = lessonSectionKinds[normalizeSectionHeading(line)];
+    if (heading) {
+      flush();
+      current = { ...heading, lines: [] };
+    } else if (line.trim()) {
+      current.lines.push(line.trim());
+    }
+  }
+  flush();
+  return sections;
+}
+
+function sectionIcon(kind) {
+  return {
+    goal: 'mdi-target',
+    learn: 'mdi-school-outline',
+    example: 'mdi-calculator-variant-outline',
+    remember: 'mdi-lightbulb-on-outline',
+    try: 'mdi-pencil-outline',
+  }[kind] || 'mdi-book-open-page-variant';
+}
 
 async function loadKc() {
   loading.value = true;
@@ -236,6 +310,14 @@ function optionVariant(optionId) {
   return optionId === answer.correctOptionId || optionId === answer.selectedOptionId ? 'tonal' : 'outlined';
 }
 
+function optionContent(option) {
+  if (currentQuestion.value?.type !== 'TRUE_FALSE') return option.content;
+  const normalized = option.content.trim().toLocaleLowerCase('vi-VN');
+  if (['true', 'đúng', 'dung'].includes(normalized)) return isEn.value ? 'True' : 'Đúng';
+  if (['false', 'sai'].includes(normalized)) return isEn.value ? 'False' : 'Sai';
+  return option.content;
+}
+
 async function checkAnswer() {
   if (!currentQuestion.value || !selectedOptionId.value) return;
   try {
@@ -269,8 +351,251 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
 </script>
 
 <style scoped>
+.learn-page {
+  max-width: 1040px;
+}
+
+.learn-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lesson-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-steps__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--v-theme-on-surface-variant));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lesson-steps__step span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+
+.lesson-steps__step.is-active {
+  color: rgb(var(--v-theme-primary));
+}
+
+.lesson-steps__step.is-active span {
+  color: white;
+  border-color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-primary));
+}
+
+.lesson-steps__line {
+  width: 44px;
+  height: 2px;
+  background: rgba(var(--v-theme-on-surface), 0.14);
+}
+
+.lesson-steps__line.is-active {
+  background: rgb(var(--v-theme-primary));
+}
+
+.lesson-heading__code {
+  color: rgb(var(--v-theme-on-surface-variant));
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.learn-tabs {
+  display: flex;
+  width: 100%;
+  border-radius: 14px;
+  background: rgba(var(--v-theme-primary), 0.07);
+}
+
+.learn-tabs :deep(.v-slide-group__content) {
+  gap: 4px;
+  padding: 4px;
+}
+
+.learn-tabs :deep(.v-tab) {
+  min-height: 44px;
+  flex: 1;
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 600;
+}
+
+.learn-tabs :deep(.v-tab--selected) {
+  color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 1px 4px rgba(20, 40, 80, 0.12);
+}
+
+.lesson-sheet {
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 8px 28px rgba(30, 55, 95, 0.06);
+}
+
+.question-prompt {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(var(--v-theme-primary), 0.06);
+}
+
+.question-prompt__label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgb(var(--v-theme-primary));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.question-option {
+  min-height: 54px;
+  border-color: rgba(var(--v-theme-on-surface), 0.16);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.question-option:hover:not(:disabled) {
+  border-color: rgb(var(--v-theme-primary));
+}
+
 .lesson-content__body {
+  max-width: 82ch;
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 1.05rem;
   white-space: pre-line;
+  line-height: 1.9;
+}
+
+.lesson-sections {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+}
+
+.lesson-section {
+  padding: 0;
+}
+
+.lesson-section__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.lesson-section__heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lesson-section__text {
+  max-width: 82ch;
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 1.05rem;
   line-height: 1.85;
+  white-space: pre-line;
+}
+
+.lesson-section--goal .lesson-section__heading {
+  color: rgb(var(--v-theme-primary));
+}
+
+.lesson-section--example {
+  padding: 14px 18px;
+  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-radius: 4px 12px 12px 4px;
+  background: rgba(var(--v-theme-primary), 0.055);
+}
+
+.lesson-section--remember {
+  padding: 14px 18px;
+  border-left: 3px solid rgb(var(--v-theme-success));
+  border-radius: 4px 12px 12px 4px;
+  background: rgba(var(--v-theme-success), 0.055);
+}
+
+.lesson-section--try {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(var(--v-theme-warning), 0.07);
+}
+
+.lesson-section--example .lesson-section__heading {
+  color: rgb(var(--v-theme-primary));
+}
+
+.lesson-section--remember .lesson-section__heading {
+  color: rgb(var(--v-theme-success));
+}
+
+.lesson-section--try .lesson-section__heading {
+  color: rgb(var(--v-theme-warning));
+}
+
+.lesson-content__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--v-theme-primary));
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.lesson-content--separated {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+}
+
+.lesson-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+}
+
+.lesson-footer__copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .learn-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lesson-steps {
+    align-self: center;
+    padding: 4px 0;
+  }
+
+  .lesson-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lesson-footer :deep(.v-btn) {
+    width: 100%;
+  }
 }
 </style>
