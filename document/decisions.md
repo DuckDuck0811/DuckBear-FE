@@ -16,7 +16,7 @@ Các lựa chọn dưới đây được suy ra từ implementation hiện có; 
 | Cập nhật realtime | Socket.IO client tải động trong `App.vue`, chỉ kết nối với role hỗ trợ. | Tránh kết nối khi chưa đăng nhập; cần backend duy trì cùng auth/event contract và xử lý kết nối lại. |
 | Một số tiện ích trình duyệt | Import Word và export workbook được thực hiện trong browser. | Không cần API riêng cho thao tác chuyển đổi/tải tệp; khả năng xử lý phụ thuộc bộ nhớ và môi trường trình duyệt. |
 
-## Known limitations
+## Giới hạn đã biết
 
 ### Bảo mật và phiên
 
