@@ -56,6 +56,7 @@ Router yêu cầu người dùng đã đăng nhập cho các trang ứng dụng 
 | `/student/notebook`, `/student/notebook/review` | Ôn câu hỏi đã lưu | Học sinh |
 | `/student/leaderboard`, `/student/assistant` | Bảng xếp hạng và trợ lý học tập | Học sinh |
 | `/student/practice`, `/student/practice/session/:id` | Phiên luyện tập | Học sinh |
+| `/student/mastery`, `/student/path`, `/student/learn/:kcId` | Mức độ thành thạo, lộ trình học và nội dung/luyện tập theo kiến thức | Học sinh |
 | `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Cấu hình thi thử có giờ, làm bài và xem kết quả | Học sinh |
 | `/classes`, `/classes/:id` | Danh sách lớp và chi tiết lớp | Người dùng đã đăng nhập; chi tiết dành cho giáo viên/admin |
 | `/manual-assignments`, `/classes/:id/manual-assignments` | Bài tập thủ công trong lớp | Học sinh, giáo viên, admin |
@@ -63,6 +64,8 @@ Router yêu cầu người dùng đã đăng nhập cho các trang ứng dụng 
 | `/submissions`, `/submissions/:assignmentId` | Xem bài nộp | Giáo viên/admin; chi tiết dành cho giáo viên |
 | `/question-bank`, `/exam-bank` | Quản lý câu hỏi và đề thi | Giáo viên/admin |
 | `/schedule`, `/teacher/progress`, `/activity-log` | Lịch, tiến độ và hoạt động bài tập | Giới hạn theo role |
+| `/teacher/pins` | Ghim cột mốc học tập cho lớp hoặc từng học sinh | Giáo viên, admin |
+| `/teacher/kc`, `/admin/kc`, `/teacher/mastery` | Quản lý KC, gắn kiến thức và xem mức độ thành thạo của lớp/học sinh | Giáo viên, admin |
 | `/profile`, `/admin/accounts` | Hồ sơ và quản lý tài khoản | Người dùng đã đăng nhập; quản lý tài khoản dành cho admin |
 
 ## Cấu trúc dự án

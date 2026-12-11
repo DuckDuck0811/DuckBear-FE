@@ -167,6 +167,15 @@
                       size="small"
                       variant="text"
                       color="primary"
+                      prepend-icon="mdi-book-multiple-outline"
+                      @click="openCurriculumDialog(kc)"
+                    >
+                      Giáo trình
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      variant="text"
+                      color="primary"
                       prepend-icon="mdi-pencil-outline"
                       @click="openEdit(kc)"
                     >
@@ -231,6 +240,7 @@
                 </td>
                 <td class="text-right text-no-wrap">
                   <div class="d-inline-flex align-center ga-1 flex-nowrap">
+                    <v-btn icon="mdi-book-multiple-outline" size="small" variant="text" color="primary" title="Gắn bài giáo trình" @click="openCurriculumDialog(kc)" />
                     <v-btn icon="mdi-pencil-outline" size="small" variant="text" color="primary" @click="openEdit(kc)" />
                     <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" @click="confirmDelete(kc)" />
                   </div>
@@ -321,6 +331,52 @@
       </v-card>
     </v-dialog>
 
+    <v-dialog v-model="curriculumDialog" max-width="760" persistent>
+      <v-card rounded="xl">
+        <v-card-title class="d-flex align-center justify-space-between px-6 pt-5 pb-3">
+          <div>
+            <div class="text-h6 font-weight-bold">Gắn bài học giáo trình</div>
+            <div class="text-body-2 text-medium-emphasis mt-1">{{ curriculumKc?.name }}</div>
+          </div>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="curriculumDialog = false" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="px-6 py-5">
+          <p class="text-body-2 text-medium-emphasis mb-4">
+            Chọn bài trực tiếp từ sách và chương. Các bài đã chọn sẽ được lưu thành liên kết dữ liệu với KC này.
+          </p>
+          <v-progress-linear v-if="curriculumLoading" indeterminate color="primary" class="mb-4 rounded" />
+          <v-alert v-if="curriculumError" type="error" variant="tonal" rounded="lg" class="mb-4">
+            {{ curriculumError }}
+          </v-alert>
+          <v-select
+            v-model="selectedCurriculumLessonIds"
+            :items="curriculumLessonOptions"
+            item-title="label"
+            item-value="id"
+            label="Bài học trong giáo trình"
+            hint="Có thể chọn nhiều bài thuộc cùng một năng lực."
+            persistent-hint
+            multiple
+            chips
+            closable-chips
+            variant="outlined"
+            rounded="lg"
+            :disabled="curriculumLoading"
+            no-data-text="Không tìm thấy bài học trong giáo trình có thể truy cập."
+          />
+        </v-card-text>
+        <v-divider />
+        <v-card-actions class="px-6 py-4">
+          <v-spacer />
+          <v-btn variant="text" rounded="lg" @click="curriculumDialog = false">Hủy</v-btn>
+          <v-btn color="primary" variant="flat" rounded="lg" :loading="curriculumSaving" :disabled="curriculumLoading" @click="saveCurriculumLinks">
+            Lưu liên kết
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <!-- Delete Confirm Dialog -->
     <v-dialog v-model="deleteDialog" max-width="420">
       <v-card rounded="xl">
@@ -344,6 +400,7 @@
 import { computed, onMounted, ref } from 'vue';
 import AppHeader from '../../components/shared/AppHeader.vue';
 import TeacherSidebar from '../../components/shared/TeacherSidebar.vue';
+import api from '../../services/api';
 import { kcService } from '../../services/kc.service';
 
 const kcs = ref([]);
@@ -401,6 +458,59 @@ const form = ref({
 const deleteDialog = ref(false);
 const deleting = ref(false);
 const deletingKc = ref(null);
+const curriculumDialog = ref(false);
+const curriculumLoading = ref(false);
+const curriculumSaving = ref(false);
+const curriculumError = ref('');
+const curriculumKc = ref(null);
+const curriculumLessonOptions = ref([]);
+const selectedCurriculumLessonIds = ref([]);
+
+async function openCurriculumDialog(kc) {
+  curriculumKc.value = kc;
+  curriculumDialog.value = true;
+  curriculumLoading.value = true;
+  curriculumError.value = '';
+  curriculumLessonOptions.value = [];
+  selectedCurriculumLessonIds.value = [];
+  try {
+    const [books, linkedLessons] = await Promise.all([
+      api('/books'),
+      kcService.listKcLessons(kc.id),
+    ]);
+    const details = await Promise.all(
+      (Array.isArray(books) ? books : []).map((book) => api(`/books/${book.id}`).catch(() => null)),
+    );
+    curriculumLessonOptions.value = details
+      .filter(Boolean)
+      .flatMap((book) => (book.chapters || []).flatMap((chapter) =>
+        (chapter.lessons || []).map((lesson) => ({
+          id: lesson.id,
+          label: [book.title, chapter.title, lesson.title].filter(Boolean).join(' · '),
+        })),
+      ));
+    selectedCurriculumLessonIds.value = (Array.isArray(linkedLessons) ? linkedLessons : [])
+      .map((link) => link.lessonId);
+  } catch (err) {
+    curriculumError.value = err?.message || 'Không tải được danh sách giáo trình.';
+  } finally {
+    curriculumLoading.value = false;
+  }
+}
+
+async function saveCurriculumLinks() {
+  if (!curriculumKc.value) return;
+  curriculumSaving.value = true;
+  curriculumError.value = '';
+  try {
+    await kcService.setKcLessons(curriculumKc.value.id, selectedCurriculumLessonIds.value);
+    curriculumDialog.value = false;
+  } catch (err) {
+    curriculumError.value = err?.message || 'Không lưu được liên kết giáo trình.';
+  } finally {
+    curriculumSaving.value = false;
+  }
+}
 
 async function loadKcs() {
   loading.value = true;

@@ -9,6 +9,7 @@ FE hiện có luồng quản lý lớp, duyệt yêu cầu tham gia, giao bài t
 - **Teacher/Admin:** xem/tạo lớp; mở sơ đồ chỗ ngồi và danh sách học sinh; xử lý yêu cầu tham gia; quản lý sách, chương, bài học và câu hỏi; nhập câu hỏi từ Word; chia sẻ/sao chép câu hỏi công khai; tạo đề và giao bài; xem hoạt động, bài nộp và tiến độ lớp.
 - **Student:** xem lớp và yêu cầu tham gia; mở bài tập được giao, làm và nộp; xem lịch sử/kết quả; nộp bài tự luận hoặc tệp đính kèm; xem nhận xét/chấm điểm.
 - **Admin:** có màn hình quản trị tài khoản, môn học và chương trình học; các quyền thao tác thực tế còn phụ thuộc API BE.
+- **Gắn Knowledge Component:** question bank cho phép gắn một hoặc nhiều KC vào câu hỏi; màn hình mastery của giáo viên cũng hỗ trợ gắn KC vào lesson hoặc question. Chi tiết ở [quản lý kiến thức và lộ trình thích ứng](./12-adaptive-learning-path.md).
 
 ## Route và màn hình
 

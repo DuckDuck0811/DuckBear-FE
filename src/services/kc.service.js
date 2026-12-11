@@ -19,6 +19,12 @@ export const kcService = {
   attachToLesson(lessonId, kcs) {
     return api.put(`/kc/lessons/${lessonId}`, { kcs });
   },
+  listKcLessons(kcId) {
+    return api.get(`/kc/${kcId}/lessons`);
+  },
+  setKcLessons(kcId, lessonIds) {
+    return api.put(`/kc/${kcId}/lessons`, { lessonIds });
+  },
   attachToQuestion(questionId, kcs) {
     return api.put(`/kc/questions/${questionId}`, { kcs });
   },
