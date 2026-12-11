@@ -185,7 +185,7 @@
                       rounded="pill"
                       class="text-white px-4"
                       prepend-icon="mdi-play"
-                      @click="startStep(step)"
+                      :to="`/student/learn/${step.kcId}`"
                     >
                       {{ t('studentPath.startPractice') }}
                     </v-btn>
@@ -255,13 +255,11 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppHeader from '../../components/shared/AppHeader.vue';
 import StudentSidebar from '../../components/shared/StudentSidebar.vue';
 import { kcService } from '../../services/kc.service';
 
-const router = useRouter();
 const { t } = useI18n();
 const loading = ref(false);
 const error = ref('');
@@ -309,17 +307,6 @@ async function loadPath() {
   } finally {
     loading.value = false;
   }
-}
-
-async function startStep(step) {
-  kcService.recordPathEvent(step.kcId, 'CLICK').catch(() => {});
-  router.push({
-    name: 'student-practice',
-    query: {
-      kcId: String(step.kcId),
-      kcName: step.name,
-    },
-  });
 }
 
 async function dismissStep(step) {

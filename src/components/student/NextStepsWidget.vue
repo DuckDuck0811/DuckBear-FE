@@ -26,7 +26,7 @@
             <div class="text-caption text-medium-emphasis">{{ step.reason }}</div>
           </div>
           <div class="d-flex justify-end mt-2">
-            <v-btn size="x-small" color="primary" variant="flat" rounded="lg" @click="start(step)">
+            <v-btn size="x-small" color="primary" variant="flat" rounded="lg" :to="`/student/learn/${step.kcId}`">
               Bắt đầu luyện
             </v-btn>
           </div>
@@ -38,10 +38,8 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { kcService } from '../../services/kc.service';
 
-const router = useRouter();
 const loading = ref(false);
 const enabled = ref(true);
 const steps = ref([]);
@@ -59,8 +57,4 @@ onMounted(async () => {
   }
 });
 
-function start(step) {
-  kcService.recordPathEvent(step.kcId, 'CLICK').catch(() => {});
-  router.push('/student/practice');
-}
 </script>

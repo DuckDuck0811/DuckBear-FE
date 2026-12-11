@@ -52,6 +52,12 @@ const routes = [
     meta: { roles: ["STUDENT"] },
   },
   {
+    path: "/student/learn/:kcId",
+    name: "student-learn-kc",
+    component: () => import("../views/student/StudentLearnKcView.vue"),
+    meta: { roles: ["STUDENT"] },
+  },
+  {
     path: "/teacher/mastery",
     name: "teacher-mastery",
     component: () => import("../views/teacher/TeacherMasteryView.vue"),
