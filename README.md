@@ -1,6 +1,6 @@
 # DuckBear Frontend
 
-Ứng dụng web Vue 3 cho DuckBear Classroom. NestJS API và cơ sở dữ liệu PostgreSQL nằm trong [backend repository riêng tư](https://github.com/DuckDuck0811/DuckBear---BE).
+Ứng dụng web Vue 3 cho DuckBear Classroom. Trong monorepo này, NestJS API và cơ sở dữ liệu PostgreSQL nằm trong [thư mục backend](../../BE).
 
 ## Yêu cầu
 
