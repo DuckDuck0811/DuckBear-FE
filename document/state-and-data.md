@@ -25,12 +25,15 @@ Store `auth` là nơi router, header và các màn hình dùng để đọc thô
 | `services/api.js` | Gọi API HTTP qua `fetch`, dùng các helper method có sẵn; đây cũng là client chính được nhiều view/component gọi trực tiếp. |
 | `services/assistant.js` | Đọc overview/coach hoặc yêu cầu làm mới coach. |
 | `services/gamification.js` | Đọc hồ sơ, leaderboard và cập nhật cấu hình leaderboard. |
+| `services/annotations.js` | Tạo, liệt kê, cập nhật và xóa ghi chú/highlight bài học. |
 | `services/flashcards.js` | Gọi API deck/card/session/review; `listFlashcardDecks(subject)` thêm query `subject` khi lọc. |
+| `services/mockExam.js` | Tạo cấu hình thi thử, tải session, lưu câu trả lời và kết thúc bài thi. |
 | `config/subjects.config.js` | Lấy danh mục chuẩn từ BE và tạo lựa chọn môn dùng chung cho BooksView/Flashcards/LessonView. |
 | `services/notebook.js` | Đọc notebook, thống kê, phiên ôn tập; tạo, trả lời và kết thúc notebook practice. |
 | `services/practice.js` | Gợi ý luyện tập và thao tác với practice session. |
 | `services/studentDashboard.service.js` | Tải dashboard lớp học sinh và parse response bằng schema. |
 | `services/questionBankState.js` | Lọc saved questions và drafts ở phía client; không gọi API. |
+| `services/api.js` | HTTP qua `fetch`, gắn access token, xoay refresh token và chuẩn hóa lỗi; không xử lý SSE tổng quát. |
 | `services/wordQuestionImport.js` | Phân tích file Word thành câu hỏi ở phía trình duyệt. |
 | `services/teacherProgressExport.js` | Tạo và tải workbook tiến độ giáo viên ở phía trình duyệt. |
 | `services/kc.service.js` | Đọc dashboard mức độ thành thạo và lộ trình học; tải nội dung kiến thức, ghi sự kiện tương tác và quản lý cột mốc lộ trình của lớp. |
