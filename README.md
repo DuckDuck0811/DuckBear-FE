@@ -1,6 +1,6 @@
 # DuckBear Frontend
 
-Ứng dụng web Vue 3 cho DuckBear Classroom. Trong monorepo này, NestJS API và cơ sở dữ liệu PostgreSQL nằm trong [thư mục backend](../../BE).
+Ứng dụng web Vue 3 cho DuckBear Classroom. Frontend dùng NestJS API trong [thư mục backend của workspace](../../BE); hai ứng dụng được phát triển và triển khai riêng.
 
 ## Yêu cầu
 
@@ -10,7 +10,7 @@
 
 ## Chạy ở môi trường local
 
-Khởi chạy backend theo [README của backend repository](https://github.com/DuckDuck0811/DuckBear---BE), sau đó mở terminal thứ hai tại `FE/FE`:
+Từ thư mục gốc workspace, khởi chạy backend theo [README backend](../../BE/README.md). Sau đó mở terminal thứ hai tại `FE/FE`:
 
 ```sh
 npm ci
@@ -97,4 +97,4 @@ npm run build
 npm run preview
 ```
 
-Triển khai `dist/` lên static host được cấu hình trả `index.html` cho route của ứng dụng, đồng thời cấu hình CORS của backend cho phép frontend origin đã triển khai. Access token, phiên người dùng và ngôn ngữ được lưu trong `localStorage` của trình duyệt.
+Triển khai `dist/` lên static host được cấu hình trả `index.html` cho route của ứng dụng, đồng thời cấu hình CORS của backend cho phép frontend origin đã triển khai. Access token, refresh token, phiên người dùng và ngôn ngữ được lưu trong `localStorage` của trình duyệt.

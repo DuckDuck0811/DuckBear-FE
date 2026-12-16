@@ -28,8 +28,11 @@ export const kcService = {
   attachToQuestion(questionId, kcs) {
     return api.put(`/kc/questions/${questionId}`, { kcs });
   },
-  getStudentDashboard() {
-    return api.get('/kc/dashboard/student/me');
+  getStudentDashboard(params = {}) {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, value]) => value !== undefined && value !== null),
+    ).toString();
+    return api.get(`/kc/dashboard/student/me${query ? `?${query}` : ''}`);
   },
   getTeacherClassDashboard(classId) {
     return api.get(`/kc/dashboard/teacher/classes/${classId}`);
