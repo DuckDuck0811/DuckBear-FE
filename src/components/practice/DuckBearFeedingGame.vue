@@ -1,102 +1,109 @@
 <template>
   <div ref="gameRoot" class="feeding-game-shell rounded-xl pa-4 pa-md-6 position-relative overflow-hidden">
-    <!-- Aurora Sky & Top HUD -->
-    <div class="aurora-sky mb-4 pa-3 rounded-xl">
-      <div
-        class="aurora-ribbon"
-        :style="{ opacity: Math.min(1, 0.15 + (completedCount / totalMeals) * 0.85) }"
-      />
-      <div class="d-flex flex-wrap align-center justify-space-between ga-3 position-relative" style="z-index: 2">
-        <div class="d-flex align-center ga-3">
-          <DuckBearMascot :size="52" />
-          <div>
-            <div class="text-subtitle-1 font-weight-bold text-white">
-              DuckBear đi kiếm ăn
-            </div>
-            <div class="text-caption text-blue-lighten-4">
-              Bữa {{ currentIndex + 1 }} / {{ totalMeals }} · No bụng: {{ fullnessPercent }}%
-            </div>
-          </div>
-        </div>
+    <!-- Arctic Night Sky Decorations -->
+    <div class="arctic-moon" aria-hidden="true" />
+    <div class="arctic-stars" aria-hidden="true" />
+    <div
+      class="aurora-ribbon"
+      aria-hidden="true"
+      :style="{ opacity: Math.min(1, 0.35 + (completedCount / totalMeals) * 0.65) }"
+    />
+    <svg class="arctic-mountains" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,220 L0,130 L130,55 L260,140 L410,40 L570,135 L730,50 L890,145 L1050,45 L1200,120 L1200,220 Z" fill="rgba(45, 43, 108, 0.55)" />
+      <path d="M0,220 L0,155 L190,90 L340,165 L520,85 L680,170 L840,95 L1010,160 L1200,105 L1200,220 Z" fill="rgba(78, 76, 158, 0.45)" />
+    </svg>
+    <div class="arctic-ice-floor" aria-hidden="true" />
 
-        <div class="d-flex align-center ga-2">
-          <v-btn
-            :icon="muted ? 'mdi-volume-off' : 'mdi-volume-high'"
-            variant="tonal"
-            color="white"
-            size="small"
-            :aria-label="muted ? 'Bật âm thanh' : 'Tắt âm thanh'"
-            @click="toggleMute"
+    <!-- Top HUD -->
+    <div class="arctic-hud d-flex flex-wrap align-center justify-space-between ga-3 mb-4 position-relative" style="z-index: 3">
+      <div class="d-flex align-center ga-3">
+        <div class="hud-avatar d-flex align-center justify-center">
+          <DuckBearMascot :size="38" />
+        </div>
+        <div class="text-subtitle-1 font-weight-bold text-white">
+          Câu {{ currentIndex + 1 }} / {{ totalMeals }}
+        </div>
+        <!-- Diamond Progress Nodes -->
+        <div class="d-flex align-center ga-2 ml-1" aria-label="Tiến độ các câu">
+          <span
+            v-for="idx in totalMeals"
+            :key="idx"
+            :class="[
+              'diamond-node',
+              idx - 1 < completedCount ? 'diamond-node--done' : '',
+              idx - 1 === currentIndex ? 'diamond-node--active' : '',
+            ]"
           />
-          <v-btn
-            :icon="isFullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
-            variant="tonal"
-            color="white"
-            size="small"
-            :aria-label="isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'"
-            @click="toggleFullscreen"
-          />
-          <v-btn
-            variant="tonal"
-            color="white"
-            size="small"
-            rounded="pill"
-            @click="$emit('exit')"
-          >
-            Thoát
-          </v-btn>
         </div>
       </div>
 
-      <!-- Fullness ("No bụng") Progress -->
-      <div class="mt-3 position-relative" style="z-index: 2">
-        <v-progress-linear
-          :model-value="fullnessPercent"
-          color="#FFD23F"
-          bg-color="rgba(255,255,255,0.25)"
-          height="10"
-          rounded
-        />
-      </div>
-
-      <!-- 5-Meal Stage Map -->
-      <div class="d-flex align-center justify-space-between mt-3 px-2 position-relative" style="z-index: 2">
-        <div
-          v-for="idx in totalMeals"
-          :key="idx"
-          :class="[
-            'meal-node d-flex align-center justify-center',
-            idx - 1 < completedCount ? 'meal-node--done' : '',
-            idx - 1 === currentIndex ? 'meal-node--active' : '',
-          ]"
-        >
+      <div class="d-flex align-center ga-2">
+        <div class="hud-hearts d-none d-sm-flex align-center ga-1 mr-1" :aria-label="`No bụng ${fullnessPercent}%`">
           <v-icon
-            :icon="idx - 1 < completedCount ? 'mdi-check' : 'mdi-fish'"
-            size="16"
-            :color="idx - 1 < completedCount ? 'white' : '#17303D'"
+            v-for="h in 3"
+            :key="h"
+            icon="mdi-heart"
+            size="18"
+            :color="fullnessPercent >= h * 30 ? '#FF6B8B' : 'rgba(255,255,255,0.28)'"
           />
         </div>
+        <div class="hud-fish-badge d-flex align-center ga-1 px-3 py-1 rounded-pill">
+          <v-icon icon="mdi-fish" size="18" color="#FF9F43" />
+          <span class="text-body-2 font-weight-bold text-white">{{ firstTryCorrectCount }}</span>
+        </div>
+        <v-btn
+          :icon="muted ? 'mdi-volume-off' : 'mdi-volume-high'"
+          variant="tonal"
+          color="white"
+          size="small"
+          class="hud-icon-btn"
+          :aria-label="muted ? 'Bật âm thanh' : 'Tắt âm thanh'"
+          @click="toggleMute"
+        />
+        <v-btn
+          :icon="isFullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
+          variant="tonal"
+          color="white"
+          size="small"
+          class="hud-icon-btn"
+          :aria-label="isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'"
+          @click="toggleFullscreen"
+        />
+        <v-btn
+          variant="tonal"
+          color="white"
+          size="small"
+          rounded="pill"
+          class="hud-icon-btn"
+          @click="$emit('exit')"
+        >
+          Thoát
+        </v-btn>
       </div>
     </div>
 
     <!-- Active Meal Question -->
-    <v-card v-if="!finished && currentQuestion" variant="flat" rounded="xl" class="bg-white pa-5 pa-md-6">
-      <div class="d-flex flex-wrap align-center justify-space-between gap-2 mb-4">
-        <h2 class="text-h5 text-md-h4 font-weight-bold" style="color: #17303D">
-          {{ currentQuestion.content }}
-        </h2>
-        <v-btn
-          v-if="hasViVoice"
-          color="primary"
-          variant="tonal"
-          rounded="pill"
-          prepend-icon="mdi-volume-high"
-          aria-label="Nghe câu hỏi"
-          @click="speakQuestion"
-        >
-          Nghe câu hỏi
-        </v-btn>
+    <div v-if="!finished && currentQuestion" class="position-relative" style="z-index: 3">
+      <!-- Center Question Pill -->
+      <div class="d-flex align-center justify-center position-relative mb-4">
+        <div class="question-pill d-inline-flex align-center ga-3 px-6 py-3">
+          <h2 class="text-h4 text-md-h3 font-weight-black mb-0" style="color: #172B4D; letter-spacing: 0.5px">
+            {{ currentQuestion.content }}
+          </h2>
+          <v-btn
+            v-if="hasViVoice"
+            icon="mdi-volume-high"
+            color="primary"
+            variant="tonal"
+            size="small"
+            aria-label="Nghe câu hỏi"
+            @click="speakQuestion"
+          />
+        </div>
       </div>
+
+      <!-- Stage Content with Mascot -->
+      <div class="arctic-stage-area pa-2 pa-md-3">
 
       <!-- Mini-game by interactionType -->
       <TenFrameFishingGame
@@ -117,6 +124,26 @@
         :options="currentQuestion.options"
         :solved="mealSolved"
         :show-arc-hint="wrongAttemptsThisMeal >= 1"
+        @submit="selectOption"
+      />
+
+      <DigIceCountGame
+        v-else-if="activeGame.interactionType === GAME_TYPES.DIG_ICE_COUNT && activeGame.operands"
+        :a="activeGame.operands.a"
+        :b="activeGame.operands.b"
+        :options="currentQuestion.options"
+        :solved="mealSolved"
+        :muted="muted"
+        :on-crack-sound="() => playTone(380, 0.08)"
+        @submit="selectOption"
+      />
+
+      <SledEquationGame
+        v-else-if="activeGame.interactionType === GAME_TYPES.SLED_EQUATION && activeGame.operands"
+        :a="activeGame.operands.a"
+        :b="activeGame.operands.b"
+        :options="currentQuestion.options"
+        :solved="mealSolved"
         @submit="selectOption"
       />
 
@@ -162,17 +189,32 @@
           {{ currentIndex + 1 >= totalMeals ? 'Xem kết quả chặng' : 'Bữa tiếp theo' }}
         </v-btn>
       </div>
-    </v-card>
+      </div>
+    </div>
 
     <!-- Stage Summary -->
     <v-card v-else-if="finished" variant="flat" rounded="xl" class="bg-white pa-6 text-center">
-      <DuckBearMascot :size="80" class="mb-2" />
+      <div class="d-flex justify-center align-end ga-2 mb-2">
+        <DuckBearMascot :size="76" />
+        <DuckBearMascot :size="48" />
+      </div>
       <h2 class="text-h5 font-weight-bold mb-1" style="color: #17303D">
         Gấu con đã no bụng rồi!
       </h2>
       <div class="text-body-1 text-medium-emphasis mb-3">
-        Bé đạt {{ stars }} sao · Đúng lần đầu {{ firstTryCorrectCount }} / {{ totalMeals }} bữa
+        Đúng lần đầu {{ firstTryCorrectCount }} / {{ totalMeals }} bữa · {{ firstTryCorrectCount }} dải cực quang sáng
+        <span v-if="xpAwarded > 0"> · +{{ xpAwarded }} XP</span>
       </div>
+
+      <v-progress-linear
+        :model-value="Math.round((firstTryCorrectCount / totalMeals) * 100)"
+        color="#FFD23F"
+        height="10"
+        rounded
+        class="mb-4 mx-auto"
+        style="max-width: 360px"
+      />
+
       <div class="d-flex justify-center ga-1 mb-4">
         <v-icon
           v-for="s in 3"
@@ -182,9 +224,55 @@
           :color="s <= stars ? '#FFD23F' : 'grey-lighten-2'"
         />
       </div>
+
+      <!-- Newly Unlocked Igloo Item -->
+      <v-alert v-if="newlyUnlockedItem" type="success" variant="tonal" rounded="xl" class="mb-4 text-left">
+        <div class="font-weight-bold">
+          Mở khóa đồ trang trí mới: {{ newlyUnlockedItem.name }}!
+        </div>
+      </v-alert>
+
+      <!-- Wrong Answers Review -->
+      <v-card v-if="firstTryWrongItems.length > 0" variant="outlined" rounded="xl" class="pa-4 mb-4 text-left">
+        <div class="text-subtitle-2 font-weight-bold mb-2">
+          Các câu làm sai lần đầu (đã thêm vào Sổ câu sai):
+        </div>
+        <v-list density="compact" class="pa-0">
+          <v-list-item v-for="w in firstTryWrongItems" :key="w.questionId" class="px-0">
+            <template #title>
+              <span class="text-body-2 font-weight-medium">{{ w.content }}</span>
+            </template>
+            <template #subtitle>
+              Đáp án đúng: <strong>{{ w.correctText }}</strong>
+            </template>
+          </v-list-item>
+        </v-list>
+      </v-card>
+
+      <!-- Igloo Collection -->
+      <v-card variant="outlined" rounded="xl" class="pa-4 mb-5 text-left">
+        <div class="text-subtitle-2 font-weight-bold mb-2">Tổ ấm của DuckBear</div>
+        <div class="d-flex flex-wrap ga-2">
+          <v-chip
+            v-for="item in IGLOO_ITEMS"
+            :key="item.id"
+            size="small"
+            :variant="unlockedIglooIds.includes(item.id) ? 'tonal' : 'outlined'"
+            :color="unlockedIglooIds.includes(item.id) ? 'primary' : 'grey'"
+            :prepend-icon="item.icon"
+            :style="{ opacity: unlockedIglooIds.includes(item.id) ? 1 : 0.45 }"
+          >
+            {{ item.name }}
+          </v-chip>
+        </div>
+      </v-card>
+
       <div class="d-flex flex-wrap justify-center ga-3">
         <v-btn color="primary" variant="flat" rounded="pill" @click="$emit('finish')">
           Hoàn thành chặng
+        </v-btn>
+        <v-btn variant="tonal" rounded="pill" @click="resetGame">
+          Chơi lại
         </v-btn>
         <v-btn variant="outlined" rounded="pill" to="/student/path">
           Quay lại lộ trình
@@ -196,17 +284,37 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import DuckBearMascot from '../shared/DuckBearMascot.vue';
 import TenFrameFishingGame from './TenFrameFishingGame.vue';
 import NumberLineIceGame from './NumberLineIceGame.vue';
+import DigIceCountGame from './DigIceCountGame.vue';
+import SledEquationGame from './SledEquationGame.vue';
 import { GAME_TYPES, mapQuestionToGame } from '../../utils/questionToGameMapper';
+import {
+  computeFeedingStars,
+  createFirstAttemptTracker,
+} from '../../utils/feedingGameAnswer';
+import {
+  IGLOO_ITEMS,
+  getUnlockedIglooIds,
+  unlockNextIglooItem,
+} from '../../config/iglooRewards';
+import { useAuthStore } from '../../stores/auth';
 
 const props = defineProps({
   questions: { type: Array, required: true },
   onAnswer: { type: Function, required: true },
+  xpAwarded: { type: Number, default: 0 },
 });
 
-defineEmits(['exit', 'finish']);
+const emit = defineEmits(['exit', 'finish']);
+const authStore = useAuthStore();
+
+const route = useRoute();
+const submitFirstAttempt = createFirstAttemptTracker((qId, optId) =>
+  props.onAnswer(qId, optId),
+);
 
 const gameRoot = ref(null);
 const isFullscreen = ref(false);
@@ -215,12 +323,14 @@ const hasViVoice = ref(false);
 
 const currentIndex = ref(0);
 const wrongAttemptsThisMeal = ref(0);
-const recordedFirstAttempt = ref({});
 const mealSolved = ref(false);
 const selectedId = ref(null);
 const feedback = ref(null);
 const finished = ref(false);
 const firstTryCorrectCount = ref(0);
+const firstTryWrongItems = ref([]);
+const newlyUnlockedItem = ref(null);
+const unlockedIglooIds = ref([]);
 
 let audioCtx = null;
 
@@ -231,7 +341,8 @@ const activeGame = computed(() => {
   if (!currentQuestion.value) {
     return { interactionType: GAME_TYPES.ICE_CARDS_2X2, operands: null };
   }
-  return mapQuestionToGame(currentQuestion.value, prevGameType.value);
+  const forcedType = import.meta.env.DEV ? route.query.game : null;
+  return mapQuestionToGame(currentQuestion.value, prevGameType.value, forcedType);
 });
 const completedCount = computed(() =>
   mealSolved.value ? currentIndex.value + 1 : currentIndex.value,
@@ -239,12 +350,9 @@ const completedCount = computed(() =>
 const fullnessPercent = computed(() =>
   Math.round((completedCount.value / totalMeals.value) * 100),
 );
-const stars = computed(() => {
-  const ratio = firstTryCorrectCount.value / totalMeals.value;
-  if (ratio >= 0.8) return 3;
-  if (ratio >= 0.5) return 2;
-  return 1;
-});
+const stars = computed(() =>
+  computeFeedingStars(firstTryCorrectCount.value, totalMeals.value),
+);
 
 onMounted(() => {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -313,19 +421,20 @@ async function selectOption(optId) {
   if (!currentQuestion.value || mealSolved.value) return;
   selectedId.value = optId;
 
-  let result;
-  if (!recordedFirstAttempt.value[currentQuestion.value.id]) {
-    result = await props.onAnswer(currentQuestion.value.id, optId);
-    recordedFirstAttempt.value[currentQuestion.value.id] = result;
-    if (result?.isCorrect) {
+  const result = await submitFirstAttempt(currentQuestion.value.id, optId);
+  if (result?.isFirstAttempt) {
+    if (result.isCorrect) {
       firstTryCorrectCount.value += 1;
+    } else {
+      const correctOpt = currentQuestion.value.options?.find(
+        (o) => o.id === result.correctOptionId,
+      );
+      firstTryWrongItems.value.push({
+        questionId: currentQuestion.value.id,
+        content: currentQuestion.value.content,
+        correctText: correctOpt?.content ?? result.correctOptionId ?? '',
+      });
     }
-  } else {
-    const first = recordedFirstAttempt.value[currentQuestion.value.id];
-    result = {
-      ...first,
-      isCorrect: optId === first.correctOptionId,
-    };
   }
 
   if (result?.isCorrect) {
@@ -353,6 +462,9 @@ async function selectOption(optId) {
 function nextMeal() {
   prevGameType.value = activeGame.value.interactionType;
   if (currentIndex.value + 1 >= totalMeals.value) {
+    const uid = authStore.user?.id;
+    newlyUnlockedItem.value = unlockNextIglooItem(uid);
+    unlockedIglooIds.value = getUnlockedIglooIds(uid);
     finished.value = true;
     return;
   }
@@ -362,40 +474,140 @@ function nextMeal() {
   selectedId.value = null;
   feedback.value = null;
 }
+
+function resetGame() {
+  currentIndex.value = 0;
+  wrongAttemptsThisMeal.value = 0;
+  mealSolved.value = false;
+  selectedId.value = null;
+  feedback.value = null;
+  finished.value = false;
+}
 </script>
 
 <style scoped>
 .feeding-game-shell {
-  background: #EAF6FF;
+  background: linear-gradient(180deg, #1b1b4b 0%, #3b3b8f 38%, #6866b8 68%, #9b99e8 100%);
+  min-height: 520px;
+  box-shadow: 0 18px 40px rgba(27, 27, 75, 0.25);
 }
 
-.aurora-sky {
-  background: linear-gradient(135deg, #17303D 0%, #1B5E7A 100%);
-  position: relative;
-  overflow: hidden;
+.arctic-moon {
+  position: absolute;
+  top: 28px;
+  right: 72px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffef2 0%, #e7ecff 65%, rgba(231, 236, 255, 0) 100%);
+  box-shadow: 0 0 36px rgba(235, 242, 255, 0.65);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arctic-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 28% 12%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(2px 2px at 48% 24%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 66% 14%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(2px 2px at 84% 28%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 92% 16%, rgba(255, 255, 255, 0.7), transparent);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .aurora-ribbon {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(46, 204, 113, 0.35), rgba(52, 152, 219, 0.45), rgba(155, 89, 182, 0.35));
+  top: -20px;
+  left: -10%;
+  right: -10%;
+  height: 180px;
+  background: linear-gradient(105deg, rgba(64, 224, 208, 0.38) 0%, rgba(114, 239, 221, 0.28) 45%, rgba(167, 139, 250, 0.35) 100%);
+  filter: blur(24px);
+  transform: rotate(-4deg);
   transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.meal-node {
-  width: 32px;
-  height: 32px;
+.arctic-mountains {
+  position: absolute;
+  bottom: 90px;
+  left: 0;
+  width: 100%;
+  height: 190px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arctic-ice-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(196, 198, 245, 0.65) 0%, rgba(226, 229, 255, 0.92) 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hud-avatar {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  overflow: hidden;
 }
 
-.meal-node--done {
-  background: #22B573;
+.diamond-node {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-.meal-node--active {
-  background: #FFD23F;
-  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.35);
+.diamond-node--done {
+  background: #4ade80;
+  border-color: #bbf7d0;
+}
+
+.diamond-node--active {
+  background: #5eead4;
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.9);
+  transform: rotate(45deg) scale(1.18);
+}
+
+.hud-fish-badge {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hud-icon-btn {
+  background: rgba(15, 23, 42, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.question-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 239, 255, 0.94) 100%);
+  border-radius: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 26px rgba(20, 24, 68, 0.24);
+}
+
+.arctic-stage-area {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
 }
 
 .ice-card-btn {
@@ -403,7 +615,8 @@ function nextMeal() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-ribbon {
+  .aurora-ribbon,
+  .diamond-node {
     transition: none;
   }
 }

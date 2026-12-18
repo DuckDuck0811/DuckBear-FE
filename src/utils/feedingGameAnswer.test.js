@@ -52,3 +52,13 @@ test('falls back to ICE_CARDS_2X2 for unknown interactionType', () => {
   assert.equal(resolveGameComponentKey('UNKNOWN_TYPE'), GAME_TYPES.ICE_CARDS_2X2);
   assert.equal(resolveGameComponentKey(null), GAME_TYPES.ICE_CARDS_2X2);
 });
+
+
+import { computeFeedingStars } from './feedingGameAnswer.js';
+
+test('computeFeedingStars returns 3 for 100%, 2 for >= 60%, 1 otherwise', () => {
+  assert.equal(computeFeedingStars(5, 5), 3);
+  assert.equal(computeFeedingStars(3, 5), 2);
+  assert.equal(computeFeedingStars(2, 5), 1);
+  assert.equal(computeFeedingStars(0, 5), 1);
+});

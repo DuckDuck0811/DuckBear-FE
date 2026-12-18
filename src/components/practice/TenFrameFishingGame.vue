@@ -1,82 +1,81 @@
 <template>
   <div class="ten-frame-game">
-    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-      <div class="text-body-2 font-weight-bold" style="color: #17303D">
-        Chạm hoặc kéo từng con cá vào xô 10 ô ({{ placedCount }} / {{ totalFish }})
-      </div>
-      <v-chip size="small" color="primary" variant="tonal" class="font-weight-bold">
+    <!-- 2x5 Ten-Frame Bucket Card -->
+    <div
+      class="ten-frame-card mx-auto mb-4 pa-3 pa-md-4"
+      @dragover.prevent
+      @drop="onDropToBucket"
+    >
+      <div class="text-center text-body-2 font-weight-bold mb-2" style="color: #172B4D">
         Trong xô: {{ placedCount }} con cá
-      </v-chip>
+      </div>
+      <div class="ten-frame-grid">
+        <button
+          v-for="slotIdx in 10"
+          :key="slotIdx"
+          type="button"
+          :class="[
+            'ten-frame-slot',
+            slots[slotIdx - 1] ? 'ten-frame-slot--filled' : '',
+            highlightCount >= slotIdx ? 'ten-frame-slot--highlight' : '',
+          ]"
+          :aria-label="`Ô số ${slotIdx}${slots[slotIdx - 1] ? ', đã có cá' : ', trống'}`"
+          @click="onSlotClick"
+        >
+          <v-icon
+            v-if="slots[slotIdx - 1]"
+            icon="mdi-fish"
+            size="28"
+            :color="slots[slotIdx - 1].group === 'a' ? '#FF9F43' : '#38BDF8'"
+          />
+          <span v-else class="slot-num">{{ slotIdx }}</span>
+        </button>
+      </div>
     </div>
 
-    <!-- Fish Pool (Two groups with distinct brightness) -->
-    <div class="ice-hole pa-3 rounded-xl mb-3 d-flex flex-wrap align-center ga-2">
+    <!-- Glowing Ice Hole Fish Pool -->
+    <div class="ice-hole-oval mx-auto mb-4 px-5 py-3 d-flex flex-wrap align-center justify-center ga-2">
       <button
         v-for="fish in unplacedFish"
         :key="fish.id"
         type="button"
         draggable="true"
-        :class="['fish-btn', fish.group === 'a' ? 'fish-btn--light' : 'fish-btn--dark']"
+        :class="['fish-btn', fish.group === 'a' ? 'fish-btn--orange' : 'fish-btn--blue']"
         :aria-label="`Cá nhóm ${fish.group === 'a' ? '1' : '2'}, chạm để cho vào xô`"
         @dragstart="onDragStart(fish.id)"
         @click="placeFish(fish.id)"
       >
-        <v-icon icon="mdi-fish" size="28" />
+        <v-icon icon="mdi-fish" size="30" />
       </button>
-      <div v-if="unplacedFish.length === 0" class="text-caption font-weight-bold text-primary py-2">
-        Đã câu hết cá vào xô! Hãy chọn tổng số cá bên dưới.
+      <div v-if="unplacedFish.length === 0" class="text-body-2 font-weight-bold text-white py-1">
+        Đã câu hết cá vào xô! Chạm bong bóng có đáp án đúng.
       </div>
     </div>
 
-    <!-- 2x5 Ten-Frame Bucket -->
-    <div
-      class="ten-frame-grid mb-4"
-      @dragover.prevent
-      @drop="onDropToBucket"
-    >
-      <button
-        v-for="slotIdx in 10"
-        :key="slotIdx"
-        type="button"
-        :class="[
-          'ten-frame-slot',
-          slots[slotIdx - 1] ? 'ten-frame-slot--filled' : '',
-          highlightCount >= slotIdx ? 'ten-frame-slot--highlight' : '',
-        ]"
-        :aria-label="`Ô số ${slotIdx}${slots[slotIdx - 1] ? ', đã có cá' : ', trống'}`"
-        @click="onSlotClick"
-      >
-        <v-icon
-          v-if="slots[slotIdx - 1]"
-          icon="mdi-fish"
-          size="26"
-          :color="slots[slotIdx - 1].group === 'a' ? '#0288D1' : '#01579B'"
-        />
-        <span v-else class="text-caption text-medium-emphasis">{{ slotIdx }}</span>
-      </button>
-    </div>
-
-    <!-- Answer Options (shown when all fish are placed) -->
+    <!-- Pastel Bubble Answer Options (shown when all fish are placed) -->
     <template v-if="unplacedFish.length === 0">
-      <div class="d-flex flex-wrap ga-2 mb-3">
-        <v-btn
-          v-for="opt in options"
+      <div class="d-flex flex-wrap justify-center ga-3 mb-3">
+        <button
+          v-for="(opt, idx) in options"
           :key="opt.id"
-          :color="selectedOptionId === opt.id ? (solved ? 'success' : 'primary') : 'primary'"
-          :variant="selectedOptionId === opt.id ? 'flat' : 'outlined'"
-          rounded="xl"
-          size="large"
+          type="button"
           :disabled="solved"
-          class="flex-grow-1 font-weight-bold text-h6"
-          style="min-height: 56px; min-width: 72px"
+          :class="[
+            'bubble-option-btn',
+            `bubble-option-btn--${idx % 4}`,
+            selectedOptionId === opt.id ? 'bubble-option-btn--selected' : '',
+          ]"
           :aria-label="`Chọn tổng là ${opt.content}`"
           @click="selectedOptionId = opt.id"
         >
           {{ opt.content }}
-        </v-btn>
+        </button>
       </div>
 
-      <div class="d-flex justify-end">
+      <div class="d-flex flex-wrap align-center justify-center ga-3">
+        <span class="hint-pill px-4 py-1 text-caption font-weight-bold text-white">
+          Chạm bong bóng có đáp án đúng.
+        </span>
         <v-btn
           color="primary"
           variant="flat"
@@ -168,33 +167,12 @@ function submit() {
 </script>
 
 <style scoped>
-.ice-hole {
-  background: #D8F0FA;
-  border: 2px dashed #81D4FA;
-  min-height: 72px;
-}
-
-.fish-btn {
-  min-width: 56px;
-  min-height: 56px;
-  border-radius: 14px;
-  border: 2px solid transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.fish-btn--light {
-  background: #E1F5FE;
-  color: #0288D1;
-  border-color: #81D4FA;
-}
-
-.fish-btn--dark {
-  background: #B3E5FC;
-  color: #01579B;
-  border-color: #29B6F6;
+.ten-frame-card {
+  max-width: 440px;
+  background: rgba(242, 245, 255, 0.92);
+  border-radius: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px rgba(23, 27, 75, 0.18);
 }
 
 .ten-frame-grid {
@@ -205,20 +183,108 @@ function submit() {
 
 .ten-frame-slot {
   min-height: 56px;
-  border-radius: 12px;
-  border: 2px solid #B0BEC5;
-  background: #FFFFFF;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: #67668a;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.slot-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .ten-frame-slot--filled {
-  background: #E8F5E9;
-  border-color: #66BB6A;
+  background: #4e4d72;
+  border-color: #93c5fd;
 }
 
 .ten-frame-slot--highlight {
-  box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.7);
+  box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.85);
+}
+
+.ice-hole-oval {
+  max-width: 520px;
+  min-height: 76px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, #1b9aaa 0%, #0f6e8c 70%, #0b4f6c 100%);
+  border: 3px solid rgba(186, 230, 253, 0.85);
+  box-shadow: 0 6px 20px rgba(14, 116, 144, 0.45), inset 0 4px 12px rgba(255, 255, 255, 0.25);
+}
+
+.fish-btn {
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  transition: transform 0.15s ease;
+}
+
+.fish-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fish-btn--orange {
+  color: #ff9f43;
+}
+
+.fish-btn--blue {
+  color: #7dd3fc;
+}
+
+.bubble-option-btn {
+  min-width: 68px;
+  min-height: 68px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #172b4d;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 18px rgba(20, 24, 68, 0.22), inset 0 -4px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bubble-option-btn--0 {
+  background: radial-gradient(circle at 30% 30%, #f3e8ff 0%, #c4b5fd 100%);
+}
+
+.bubble-option-btn--1 {
+  background: radial-gradient(circle at 30% 30%, #ffedd5 0%, #fdba74 100%);
+}
+
+.bubble-option-btn--2 {
+  background: radial-gradient(circle at 30% 30%, #ccfbf1 0%, #5eead4 100%);
+}
+
+.bubble-option-btn--3 {
+  background: radial-gradient(circle at 30% 30%, #fef9c3 0%, #fde047 100%);
+}
+
+.bubble-option-btn--selected {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px #ffffff, 0 10px 22px rgba(20, 24, 68, 0.3);
+}
+
+.hint-pill {
+  background: rgba(15, 23, 42, 0.65);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ten-frame-slot,
+  .fish-btn,
+  .bubble-option-btn {
+    transition: none;
+  }
 }
 </style>
