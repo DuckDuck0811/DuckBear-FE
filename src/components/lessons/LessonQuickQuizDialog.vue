@@ -83,6 +83,14 @@
         </div>
 
         <!-- Active question -->
+        <DuckBearFeedingGame
+          v-else-if="enableFeedingGame && questions.length > 0"
+          :questions="questions"
+          :on-answer="submitGameAnswer"
+          @exit="close"
+          @finish="finishQuizFromGame"
+        />
+
         <div v-else-if="currentQuestion">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-caption font-weight-bold text-medium-emphasis">
@@ -169,6 +177,12 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "../../services/api";
 import { useGamificationStore } from "../../stores/gamification";
+import DuckBearFeedingGame from "../practice/DuckBearFeedingGame.vue";
+
+const feedingGameEnvValue = import.meta.env.VITE_ENABLE_FEEDING_GAME;
+const enableFeedingGame = feedingGameEnvValue === "true";
+
+console.info("[LessonQuickQuizDialog] VITE_ENABLE_FEEDING_GAME =", feedingGameEnvValue);
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -216,6 +230,15 @@ async function startQuiz() {
     }
     quizId.value = res.quizId;
     questions.value = res.questions || [];
+    console.info("[LessonQuickQuizDialog] quiz render diagnostic", {
+      feedingGameEnabled: enableFeedingGame,
+      questionCount: questions.value.length,
+      gameWillRender: enableFeedingGame && questions.value.length > 0,
+      questionTypes: [...new Set(questions.value.map((question) => question.type).filter(Boolean))],
+      loading: loading.value,
+      hasError: Boolean(errorMsg.value),
+      finished: finished.value,
+    });
   } catch (err) {
     errorMsg.value =
       err?.status === 429
@@ -265,6 +288,35 @@ async function handleNext() {
     answerResult.value = null;
     return;
   }
+  finishing.value = true;
+  try {
+    const res = await api(`/lessons/${props.lessonId}/quiz/finish`, {
+      method: "POST",
+      body: { quizId: quizId.value },
+    });
+    summary.value = res;
+    finished.value = true;
+    gamificationStore.notifyXp(res.xpAwarded, res.newBadges);
+    gamificationStore.loadMe();
+  } catch (err) {
+    errorMsg.value = err?.message || "Error";
+  } finally {
+    finishing.value = false;
+  }
+}
+
+async function submitGameAnswer(questionId, selectedOptId) {
+  return api(`/lessons/${props.lessonId}/quiz/answer`, {
+    method: "POST",
+    body: {
+      quizId: quizId.value,
+      questionId,
+      selectedOptionId: selectedOptId,
+    },
+  });
+}
+
+async function finishQuizFromGame() {
   finishing.value = true;
   try {
     const res = await api(`/lessons/${props.lessonId}/quiz/finish`, {

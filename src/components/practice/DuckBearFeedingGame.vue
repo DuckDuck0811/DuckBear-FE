@@ -98,8 +98,30 @@
         </v-btn>
       </div>
 
-      <!-- 2x2 Ice Cards -->
-      <v-row dense>
+      <!-- Mini-game by interactionType -->
+      <TenFrameFishingGame
+        v-if="activeGame.interactionType === GAME_TYPES.TEN_FRAME_FISHING && activeGame.operands"
+        :a="activeGame.operands.a"
+        :b="activeGame.operands.b"
+        :options="currentQuestion.options"
+        :solved="mealSolved"
+        :muted="muted"
+        :on-place-sound="() => playTone(440, 0.08)"
+        @submit="selectOption"
+      />
+
+      <NumberLineIceGame
+        v-else-if="activeGame.interactionType === GAME_TYPES.NUMBER_LINE_ICE && activeGame.operands"
+        :a="activeGame.operands.a"
+        :b="activeGame.operands.b"
+        :options="currentQuestion.options"
+        :solved="mealSolved"
+        :show-arc-hint="wrongAttemptsThisMeal >= 1"
+        @submit="selectOption"
+      />
+
+      <!-- 2x2 Ice Cards (Fallback) -->
+      <v-row v-else dense>
         <v-col v-for="opt in currentQuestion.options" :key="opt.id" cols="12" sm="6">
           <v-btn
             block
@@ -175,6 +197,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import DuckBearMascot from '../shared/DuckBearMascot.vue';
+import TenFrameFishingGame from './TenFrameFishingGame.vue';
+import NumberLineIceGame from './NumberLineIceGame.vue';
+import { GAME_TYPES, mapQuestionToGame } from '../../utils/questionToGameMapper';
 
 const props = defineProps({
   questions: { type: Array, required: true },
@@ -201,6 +226,13 @@ let audioCtx = null;
 
 const totalMeals = computed(() => props.questions.length || 1);
 const currentQuestion = computed(() => props.questions[currentIndex.value] || null);
+const prevGameType = ref(null);
+const activeGame = computed(() => {
+  if (!currentQuestion.value) {
+    return { interactionType: GAME_TYPES.ICE_CARDS_2X2, operands: null };
+  }
+  return mapQuestionToGame(currentQuestion.value, prevGameType.value);
+});
 const completedCount = computed(() =>
   mealSolved.value ? currentIndex.value + 1 : currentIndex.value,
 );
@@ -319,6 +351,7 @@ async function selectOption(optId) {
 }
 
 function nextMeal() {
+  prevGameType.value = activeGame.value.interactionType;
   if (currentIndex.value + 1 >= totalMeals.value) {
     finished.value = true;
     return;
