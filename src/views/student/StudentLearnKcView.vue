@@ -150,6 +150,14 @@
                 </div>
               </v-alert>
 
+              <DuckBearFeedingGame
+                v-else-if="enableFeedingGame && session?.questions?.length"
+                :questions="session.questions"
+                :on-answer="submitGameAnswer"
+                @exit="activeTab = 'learn'"
+                @finish="finishPractice"
+              />
+
               <template v-else-if="session && !summary && currentQuestion">
                 <div class="d-flex align-center justify-space-between mb-3">
                   <span class="text-subtitle-2 font-weight-bold">
@@ -216,9 +224,13 @@ import StudentDashboardLayout from '../../layouts/StudentDashboardLayout.vue';
 import { kcService } from '../../services/kc.service';
 import { usePracticeStore } from '../../stores/practice';
 import { useGamificationStore } from '../../stores/gamification';
+import DuckBearFeedingGame from '../../components/practice/DuckBearFeedingGame.vue';
 
 const { locale } = useI18n();
 const isEn = computed(() => locale.value === 'en');
+const feedingGameEnvValue = import.meta.env.VITE_ENABLE_FEEDING_GAME;
+const enableFeedingGame = feedingGameEnvValue === 'true';
+console.info('[StudentLearnKcView] VITE_ENABLE_FEEDING_GAME =', feedingGameEnvValue);
 const route = useRoute();
 const practiceStore = usePracticeStore();
 const gamificationStore = useGamificationStore();
@@ -393,6 +405,10 @@ async function checkAnswer() {
   } catch (err) {
     practiceError.value = err?.message || (isEn.value ? 'Could not submit your answer.' : 'Không gửi được câu trả lời.');
   }
+}
+
+function submitGameAnswer(questionId, selectedOptionId) {
+  return practiceStore.submitAnswer(session.value.sessionId, questionId, selectedOptionId);
 }
 
 function nextQuestion() {
