@@ -17,10 +17,25 @@ test('extracts operands from direct addition expression', () => {
   assert.deepEqual(extractAdditionOperands('2 + 5 = ?'), { a: 2, b: 5 });
 });
 
-test('extracts operands from Vietnamese word problem', () => {
+test('extracts operands from valid Vietnamese addition word problem', () => {
   assert.deepEqual(
-    extractAdditionOperands('Có 2 con cá, DuckBear câu thêm 5 con cá. Hỏi có tất cả bao nhiêu?'),
-    { a: 2, b: 5 },
+    extractAdditionOperands('Có 3 con cá, câu thêm 4 con. Có tất cả mấy con?'),
+    { a: 3, b: 4 },
+  );
+});
+
+test('rejects trap word problems with exclusion cues or standalone "và"', () => {
+  assert.equal(
+    extractAdditionOperands('Hà có 5 kẹo và 3 bánh, ai nhiều hơn?'),
+    null,
+  );
+  assert.equal(
+    extractAdditionOperands('Mai có 5 quả táo, cho bạn 2 quả. Còn lại mấy quả?'),
+    null,
+  );
+  assert.equal(
+    extractAdditionOperands('Có 7 con chim, bay đi 2 con. Còn mấy con?'),
+    null,
   );
 });
 
