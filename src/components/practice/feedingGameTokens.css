@@ -1,0 +1,56 @@
+/* Shared Design Tokens for DuckBear Feeding Game (Arctic Classroom Theme) */
+.feeding-game-shell,
+.feeding-game-tokens {
+  /* Brand & Arctic Palette */
+  --db-teal: #14566f;
+  --db-teal-dark: #0d3b4d;
+  --db-teal-light: #1e7596;
+  --db-amber: #ffb547;
+  --db-amber-dark: #b45309;
+  --db-scarf-blue: #2f7cf6;
+  --db-scarf-blue-dark: #1d5ac4;
+
+  /* Surfaces & High-Contrast Ink */
+  --db-ice-bg: #f0f9ff;
+  --db-ice-surface: #ffffff;
+  --db-ice-frost: rgba(255, 255, 255, 0.94);
+  --db-ice-border: #bae6fd;
+  --db-ink: #0f293a;
+  --db-ink-muted: #334e68;
+
+  /* Distinct Item Groups (Color + Pattern) */
+  --db-group-a: #ffb547;
+  --db-group-a-bg: #fff4e0;
+  --db-group-a-border: #b45309;
+  --db-group-a-ink: #78350f;
+
+  --db-group-b: #2f7cf6;
+  --db-group-b-bg: #dbeafe;
+  --db-group-b-border: #1e40af;
+  --db-group-b-ink: #1e3a8a;
+
+  /* Semantic Feedback (WCAG AA >= 4.5:1) */
+  --db-success: #0f766e;
+  --db-success-bg: #ccfbf1;
+  --db-success-border: #0d9488;
+  --db-warning: #b45309;
+  --db-warning-bg: #fef3c7;
+  --db-warning-border: #d97706;
+
+  /* Geometry & Touch */
+  --db-radius-sm: 12px;
+  --db-radius-md: 18px;
+  --db-radius-lg: 24px;
+  --db-radius-pill: 999px;
+  --db-touch-min: 56px;
+  --db-item-size: 72px;
+
+  /* Elevation & Focus */
+  --db-shadow-card: 0 10px 26px rgba(13, 59, 77, 0.16);
+  --db-shadow-btn: 0 6px 14px rgba(13, 59, 77, 0.18);
+  --db-focus-ring: 0 0 0 4px rgba(47, 124, 246, 0.5);
+
+  /* Motion (transform & opacity only) */
+  --db-anim-fast: 150ms;
+  --db-anim-normal: 260ms;
+}
