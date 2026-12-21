@@ -2,7 +2,10 @@
   <div
     ref="gameRoot"
     class="feeding-game-shell rounded-xl pa-3 pa-md-4 position-relative overflow-hidden"
-    :class="{ 'feeding-game-shell--compact': isLongTextQuestion }"
+    :class="{
+      'feeding-game-shell--compact': isTrueFalseQuestion || isLongTextQuestion,
+      'feeding-game-shell--long': isLongTextQuestion,
+    }"
   >
     <!-- Arctic Ice & Aurora Decorations (No night purple / no moon) -->
     <div
@@ -91,10 +94,7 @@
       <!-- Large White Question Card (>= 56px equation) -->
       <div
         class="question-card d-flex flex-column flex-md-row align-center justify-space-between ga-3 px-4 px-md-6 py-3 mb-3"
-        :class="{
-          'question-card--text': !activeGame.operands,
-          'question-card--long': isLongTextQuestion,
-        }"
+        :class="{ 'question-card--text': !activeGame.operands }"
       >
         <div class="question-card-meta text-center text-md-left">
           <div class="question-kicker">BỮA ĂN CỦA GẤU CON</div>
@@ -110,7 +110,7 @@
             <span class="equation-unknown">?</span>
           </h2>
         </template>
-        <h2 v-else class="question-equation mb-0">
+        <h2 v-else class="question-text mb-0">
           {{ currentQuestion.content }}
         </h2>
 
@@ -131,11 +131,11 @@
       <!-- Stage Content with DuckBear Mascot & Speech Bubble -->
       <div class="arctic-stage-layout">
         <aside class="mascot-companion" aria-live="polite">
-          <div class="mascot-speech-bubble">
-            {{ mascotSpeech }}
-          </div>
           <div :class="['mascot-figure', mascotStateClass]">
             <DuckBearMascot :size="108" />
+          </div>
+          <div class="mascot-speech-bubble">
+            {{ mascotSpeech }}
           </div>
         </aside>
 
@@ -208,121 +208,170 @@
         role="status"
         aria-live="polite"
       >
-        <v-icon
-          :icon="feedback.type === 'success' ? 'mdi-check-circle' : 'mdi-lightbulb-on'"
-          size="26"
-          class="flex-shrink-0"
-        />
-        <div>
-          <div class="font-weight-bold text-body-1">{{ feedback.title }}</div>
-          <div v-if="feedback.detail" class="text-body-2 mt-1">{{ feedback.detail }}</div>
-        </div>
-      </div>
+        <div class="d-flex align-center justify-space-between flex-wrap ga-3 w-100">
+          <div class="d-flex align-center ga-3">
+            <v-icon
+              :icon="feedback.type === 'success' ? 'mdi-check-circle' : 'mdi-refresh'"
+              size="30"
+              class="flex-shrink-0"
+            />
+            <div>
+              <div class="font-weight-bold text-body-1">{{ feedback.title }}</div>
+              <div v-if="feedback.detail" class="text-body-2 mt-1">{{ feedback.detail }}</div>
+            </div>
+          </div>
 
-      <div v-if="mealSolved" class="d-flex justify-center justify-md-end mt-3">
-        <v-btn
-          color="primary"
-          variant="flat"
-          size="large"
-          rounded="pill"
-          class="next-meal-btn"
-          prepend-icon="mdi-arrow-right"
-          @click="nextMeal"
-        >
-          {{ currentIndex + 1 >= totalMeals ? 'Xem kết quả chặng' : 'Bữa tiếp theo' }}
-        </v-btn>
+          <v-btn
+            v-if="feedback.type !== 'success'"
+            color="#ffb547"
+            variant="flat"
+            rounded="pill"
+            size="large"
+            class="retry-meal-btn"
+            prepend-icon="mdi-refresh"
+            @click="feedback = null"
+          >
+            Thử lại
+          </v-btn>
+          <v-btn
+            v-else-if="mealSolved"
+            color="#14566f"
+            variant="flat"
+            size="large"
+            rounded="pill"
+            class="next-meal-btn"
+            append-icon="mdi-arrow-right"
+            @click="nextMeal"
+          >
+            {{ currentIndex + 1 >= totalMeals ? 'Xem kết quả chặng' : 'Bữa tiếp theo' }}
+          </v-btn>
+        </div>
       </div>
         </div>
       </div>
     </div>
 
-    <!-- Stage Summary -->
-    <v-card v-else-if="finished" variant="flat" rounded="xl" class="bg-white pa-6 text-center">
-      <div class="d-flex justify-center align-end ga-2 mb-2">
-        <DuckBearMascot :size="76" />
-        <DuckBearMascot :size="48" />
-      </div>
-      <h2 class="text-h5 font-weight-bold mb-1" style="color: #17303D">
-        Gấu con đã no bụng rồi!
-      </h2>
-      <div class="text-body-1 text-medium-emphasis mb-3">
-        Đúng lần đầu {{ firstTryCorrectCount }} / {{ totalMeals }} bữa · {{ firstTryCorrectCount }} dải cực quang sáng
-        <span v-if="xpAwarded > 0"> · +{{ xpAwarded }} XP</span>
-      </div>
+    <!-- Stage Summary (2-column desktop, stacked mobile) -->
+    <div v-else-if="finished" class="summary-grid position-relative" style="z-index: 3">
+      <!-- Left Summary Card -->
+      <div class="summary-card pa-5 text-center d-flex flex-column align-center justify-center">
+        <div class="summary-kicker mb-1">HẾT CHẶNG BẮC CỰC</div>
+        <h2 class="text-h5 font-weight-black mb-3" style="color: #0f293a">
+          Gấu con no bụng rồi!
+        </h2>
 
-      <v-progress-linear
-        :model-value="Math.round((firstTryCorrectCount / totalMeals) * 100)"
-        color="#FFD23F"
-        height="10"
-        rounded
-        class="mb-4 mx-auto"
-        style="max-width: 360px"
-      />
-
-      <div class="d-flex justify-center ga-1 mb-4">
-        <v-icon
-          v-for="s in 3"
-          :key="s"
-          icon="mdi-star"
-          size="36"
-          :color="s <= stars ? '#FFD23F' : 'grey-lighten-2'"
-        />
-      </div>
-
-      <!-- Newly Unlocked Igloo Item -->
-      <v-alert v-if="newlyUnlockedItem" type="success" variant="tonal" rounded="xl" class="mb-4 text-left">
-        <div class="font-weight-bold">
-          Mở khóa đồ trang trí mới: {{ newlyUnlockedItem.name }}!
+        <div class="d-flex justify-center ga-2 mb-2">
+          <v-icon
+            v-for="s in 3"
+            :key="s"
+            :icon="s <= stars ? 'mdi-star' : 'mdi-star-outline'"
+            size="44"
+            :color="s <= stars ? '#ffb547' : '#94a3b8'"
+          />
         </div>
-      </v-alert>
-
-      <!-- Wrong Answers Review -->
-      <v-card v-if="firstTryWrongItems.length > 0" variant="outlined" rounded="xl" class="pa-4 mb-4 text-left">
-        <div class="text-subtitle-2 font-weight-bold mb-2">
-          Các câu làm sai lần đầu (đã thêm vào Sổ câu sai):
+        <div class="text-body-2 font-weight-bold mb-4" style="color: #14566f">
+          {{ stars }} sao · Đúng {{ firstTryCorrectCount }} trên {{ totalMeals }} bữa ngay lần đầu
         </div>
-        <v-list density="compact" class="pa-0">
-          <v-list-item v-for="w in firstTryWrongItems" :key="w.questionId" class="px-0">
-            <template #title>
-              <span class="text-body-2 font-weight-medium">{{ w.content }}</span>
-            </template>
-            <template #subtitle>
-              Đáp án đúng: <strong>{{ w.correctText }}</strong>
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-card>
 
-      <!-- Igloo Collection -->
-      <v-card variant="outlined" rounded="xl" class="pa-4 mb-5 text-left">
-        <div class="text-subtitle-2 font-weight-bold mb-2">Tổ ấm của DuckBear</div>
-        <div class="d-flex flex-wrap ga-2">
-          <v-chip
-            v-for="item in IGLOO_ITEMS"
-            :key="item.id"
-            size="small"
-            :variant="unlockedIglooIds.includes(item.id) ? 'tonal' : 'outlined'"
-            :color="unlockedIglooIds.includes(item.id) ? 'primary' : 'grey'"
-            :prepend-icon="item.icon"
-            :style="{ opacity: unlockedIglooIds.includes(item.id) ? 1 : 0.45 }"
+        <DuckBearMascot :size="96" class="mb-4" />
+
+        <div class="summary-stats-row w-100">
+          <div class="stat-pill stat-pill--amber">
+            <div class="stat-label">No bụng</div>
+            <div class="stat-value">{{ fullnessPercent }}%</div>
+          </div>
+          <div class="stat-pill stat-pill--green">
+            <div class="stat-label">XP nhận</div>
+            <div class="stat-value">+{{ xpAwarded }}</div>
+          </div>
+          <div class="stat-pill stat-pill--blue">
+            <div class="stat-label">Cực quang</div>
+            <div class="stat-value">{{ firstTryCorrectCount }}/{{ totalMeals }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Review & Igloo Collection -->
+      <div class="d-flex flex-column ga-3">
+        <div v-if="firstTryWrongItems.length > 0" class="summary-card pa-4 text-left">
+          <div class="text-subtitle-1 font-weight-bold mb-2" style="color: #0f293a">
+            Bữa cần đếm lại
+          </div>
+          <div
+            v-for="w in firstTryWrongItems"
+            :key="w.questionId"
+            class="wrong-review-row mb-2"
           >
-            {{ item.name }}
-          </v-chip>
+            <span class="font-weight-black mr-2" style="color: #78350f">{{ w.content }}</span>
+            <span class="text-body-2">Đáp án đúng: <strong>{{ w.correctText }}</strong></span>
+          </div>
+          <div class="text-caption font-weight-bold" style="color: #334e68">
+            <v-icon icon="mdi-notebook-outline" size="15" class="mr-1" />
+            Bữa này đã được thêm vào Sổ câu sai để em ôn lại.
+          </div>
         </div>
-      </v-card>
 
-      <div class="d-flex flex-wrap justify-center ga-3">
-        <v-btn color="primary" variant="flat" rounded="pill" @click="$emit('finish')">
-          Hoàn thành chặng
-        </v-btn>
-        <v-btn variant="tonal" rounded="pill" @click="resetGame">
-          Chơi lại
-        </v-btn>
-        <v-btn variant="outlined" rounded="pill" to="/student/path">
-          Quay lại lộ trình
-        </v-btn>
+        <div class="summary-card pa-4 text-left">
+          <div class="d-flex align-center justify-space-between mb-3">
+            <span class="text-subtitle-1 font-weight-bold" style="color: #0f293a">Tổ ấm của DuckBear</span>
+            <span class="igloo-count-pill">{{ unlockedIglooIds.length }} / {{ IGLOO_ITEMS.length }} món</span>
+          </div>
+          <div class="igloo-grid">
+            <div
+              v-for="item in IGLOO_ITEMS"
+              :key="item.id"
+              :class="[
+                'igloo-item-card',
+                unlockedIglooIds.includes(item.id) ? 'igloo-item-card--owned' : 'igloo-item-card--locked',
+                newlyUnlockedItem && newlyUnlockedItem.id === item.id ? 'igloo-item-card--new' : '',
+              ]"
+            >
+              <span v-if="newlyUnlockedItem && newlyUnlockedItem.id === item.id" class="igloo-new-badge">Mới!</span>
+              <v-icon
+                :icon="unlockedIglooIds.includes(item.id) ? item.icon : 'mdi-help'"
+                size="24"
+                :color="unlockedIglooIds.includes(item.id) ? '#14566f' : '#64748b'"
+              />
+              <div class="igloo-item-name">{{ item.name }}</div>
+              <div class="igloo-item-status">
+                {{
+                  newlyUnlockedItem && newlyUnlockedItem.id === item.id
+                    ? 'Vừa mở khóa'
+                    : unlockedIglooIds.includes(item.id)
+                      ? 'Đã có'
+                      : 'Chưa có'
+                }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-space-between ga-3">
+          <v-btn
+            color="#14566f"
+            variant="flat"
+            rounded="pill"
+            size="large"
+            class="summary-action-btn"
+            prepend-icon="mdi-arrow-left"
+            to="/student/path"
+          >
+            Quay lại lộ trình
+          </v-btn>
+          <v-btn
+            color="#ffb547"
+            variant="flat"
+            rounded="pill"
+            size="large"
+            class="summary-action-btn summary-action-btn--amber"
+            prepend-icon="mdi-refresh"
+            @click="resetGame"
+          >
+            Chơi lại chặng
+          </v-btn>
+        </div>
       </div>
-    </v-card>
+    </div>
   </div>
 </template>
 
@@ -389,10 +438,13 @@ const activeGame = computed(() => {
   const forcedType = import.meta.env.DEV ? route.query.game : null;
   return mapQuestionToGame(currentQuestion.value, prevGameType.value, forcedType);
 });
-const isLongTextQuestion = computed(() =>
-  !activeGame.value.operands &&
-  (currentQuestion.value?.content?.length || 0) > 60 &&
-  (currentQuestion.value?.options?.length || 0) <= 2,
+const isTrueFalseQuestion = computed(
+  () => currentQuestion.value?.type === 'TRUE_FALSE',
+);
+const isLongTextQuestion = computed(
+  () =>
+    !activeGame.value.operands &&
+    (currentQuestion.value?.content?.length || 0) > 60,
 );
 const completedCount = computed(() =>
   mealSolved.value ? currentIndex.value + 1 : currentIndex.value,
@@ -574,7 +626,7 @@ function resetGame() {
   box-shadow: 0 18px 40px rgba(13, 59, 77, 0.2);
 }
 
-.feeding-game-shell--compact {
+.feeding-game-shell--long {
   height: min(690px, calc(100vh - 112px));
   min-height: 0;
   display: flex;
@@ -582,7 +634,7 @@ function resetGame() {
   scroll-margin-top: 96px;
 }
 
-.feeding-game-shell--compact > .position-relative {
+.feeding-game-shell--long > .position-relative {
   flex: 1;
   min-height: 0;
   display: flex;
@@ -717,6 +769,7 @@ function resetGame() {
   letter-spacing: 0.06em;
   color: #0d3b4d;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .question-subtitle {
@@ -727,8 +780,8 @@ function resetGame() {
 }
 
 .question-equation {
-  font-size: clamp(2rem, 3vw, 2.75rem);
-  line-height: 1.05;
+  font-size: 2rem;
+  line-height: 1.25;
   font-weight: 900;
   color: var(--db-ink);
   letter-spacing: 0.5px;
@@ -736,33 +789,41 @@ function resetGame() {
   overflow-wrap: anywhere;
 }
 
-.question-card--text .question-equation {
-  font-size: clamp(1.5rem, 2.2vw + 0.5rem, 2.5rem);
-  line-height: 1.3;
+.question-card--text .question-text {
+  width: 100%;
+  max-width: none;
+  flex: initial;
+  font-size: 2rem;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
-.question-card--long .question-equation {
-  font-size: clamp(1.25rem, 1.7vw, 2rem);
-  line-height: 1.2;
-  max-height: min(35vh, 240px);
-  overflow-wrap: anywhere;
-}
-
 @media (min-width: 960px) {
-  .question-card--long {
+  .question-card--text {
     display: grid !important;
-    grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(180px, 200px) minmax(0, 1fr) auto;
     gap: clamp(10px, 1.2vw, 20px) !important;
   }
 
-  .question-card--long .question-card-meta {
-    min-width: 0;
+  .question-card--text .question-card-meta {
+    min-width: 180px;
+    max-width: 200px;
   }
 
-  .question-card--long .question-speak-btn {
+  .question-card--text .question-speak-btn {
     padding-inline: 14px !important;
   }
+}
+
+.question-text {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  line-height: 1.35;
+  font-weight: 800;
+  color: var(--db-ink);
+  letter-spacing: normal;
+  min-width: 0;
+  flex: 1;
+  max-width: 520px;
 }
 
 .operand-badge {
@@ -821,10 +882,9 @@ function resetGame() {
 }
 
 .feeding-game-shell--compact .arctic-stage-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  align-items: stretch;
-  gap: 10px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
   flex: 1;
   min-height: 0;
 }
@@ -853,22 +913,55 @@ function resetGame() {
 }
 
 .feeding-game-shell--compact .mascot-companion {
-  flex-direction: column-reverse;
-  justify-content: center;
-  gap: 8px;
+  position: relative;
+  z-index: 3;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 90px;
+  max-height: 110px;
+  padding: 0 0 4px;
   min-width: 0;
 }
 
 .feeding-game-shell--compact .mascot-figure :deep(svg) {
   width: 80px !important;
   height: 80px !important;
+  display: block;
 }
 
 .feeding-game-shell--compact .mascot-speech-bubble {
-  max-width: 190px;
+  position: relative;
+  max-width: 240px;
   padding: 8px 12px;
   font-size: 0.85rem;
   text-align: center;
+}
+
+.feeding-game-shell--compact .mascot-speech-bubble::before,
+.feeding-game-shell--compact .mascot-speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+
+.feeding-game-shell--compact .mascot-speech-bubble::before {
+  border-right: 12px solid var(--db-ice-border);
+}
+
+.feeding-game-shell--compact .mascot-speech-bubble::after {
+  left: -9px;
+  border-right: 10px solid var(--db-ice-surface);
+  border-bottom: 9px solid transparent;
+  background: transparent;
 }
 
 .mascot-speech-bubble::after {
@@ -914,7 +1007,9 @@ function resetGame() {
 }
 
 .feeding-game-shell--compact .arctic-stage-area {
+  flex: 1;
   min-width: 0;
+  min-height: 0;
   padding: clamp(8px, 1vh, 14px) clamp(10px, 1vw, 18px);
 }
 
@@ -954,6 +1049,11 @@ function resetGame() {
 }
 
 @media (max-width: 959px) {
+  .question-equation,
+  .question-card--text .question-text {
+    font-size: 1.25rem;
+  }
+
   .arctic-stage-layout {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -964,7 +1064,7 @@ function resetGame() {
     justify-content: center;
   }
 
-  .feeding-game-shell--compact {
+  .feeding-game-shell--long {
     height: auto;
     max-height: none;
   }
@@ -976,7 +1076,10 @@ function resetGame() {
 
   .feeding-game-shell--compact .mascot-companion {
     flex-direction: row;
+    align-items: flex-end;
     justify-content: center;
+    min-height: 90px;
+    max-height: 110px;
   }
 
   .feeding-game-shell--compact .mascot-figure :deep(svg) {
@@ -984,13 +1087,171 @@ function resetGame() {
     height: 80px !important;
   }
 
-  .question-card--long .question-equation {
-    max-height: none;
-  }
-
   .mascot-speech-bubble::after {
     display: none;
   }
+}
+
+.retry-meal-btn,
+.next-meal-btn {
+  min-height: 56px !important;
+  padding: 0 24px !important;
+  font-weight: 800 !important;
+}
+
+.retry-meal-btn {
+  color: #451a03 !important;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 959px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-card {
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: var(--db-shadow-card);
+}
+
+.summary-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #14566f;
+}
+
+.summary-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat-pill {
+  border-radius: 14px;
+  padding: 10px 8px;
+}
+
+.stat-pill--amber {
+  background: #fff4e0;
+  color: #78350f;
+}
+
+.stat-pill--green {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.stat-pill--blue {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.wrong-review-row {
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.igloo-count-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #14566f;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.igloo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 599px) {
+  .igloo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.igloo-item-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.igloo-item-card--owned {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+}
+
+.igloo-item-card--locked {
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+}
+
+.igloo-item-card--new {
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+}
+
+.igloo-new-badge {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  background: #f59e0b;
+  color: #451a03;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.igloo-item-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0f293a;
+}
+
+.igloo-item-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334e68;
+}
+
+.summary-action-btn {
+  min-height: 56px !important;
+  padding: 0 24px !important;
+  font-weight: 800 !important;
+  flex: 1 1 200px;
+}
+
+.summary-action-btn--amber {
+  color: #451a03 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
