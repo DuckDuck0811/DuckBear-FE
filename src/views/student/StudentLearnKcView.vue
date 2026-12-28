@@ -348,9 +348,6 @@ async function markLessonRead() {
   if (!data.value || lessonReadSaved.value) return;
   lessonReadSaved.value = true;
   const now = new Date().toISOString();
-  await kcService.recordPathEvent(data.value.kc.id, 'COMPLETE').catch(() => {
-    lessonReadSaved.value = false;
-  });
   if (data.value.progress) {
     data.value.progress.hasReadLesson = true;
     data.value.progress.lastStudiedAt = now;
@@ -419,6 +416,7 @@ function nextQuestion() {
 async function finishPractice() {
   try {
     const result = await practiceStore.finish(session.value.sessionId);
+    await kcService.recordPathEvent(data.value.kc.id, 'COMPLETE').catch(() => {});
     if (result?.xpAwarded > 0) {
       gamificationStore.pushToast({ type: 'xp', amount: result.xpAwarded });
       gamificationStore.loadMe();
