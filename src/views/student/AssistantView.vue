@@ -31,7 +31,7 @@
                     size="x-small"
                     color="primary"
                     variant="tonal"
-                    prepend-icon="mdi-sparkles"
+                    prepend-icon="mdi-lightbulb-outline"
                   >
                     {{ t("assistant.aiGeneratedLabel") }}
                   </v-chip>

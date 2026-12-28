@@ -72,7 +72,7 @@
       >
         <div class="d-flex align-center ga-3">
           <v-avatar color="primary" variant="tonal" size="44">
-            <v-icon icon="mdi-robot-outline" />
+            <v-icon icon="mdi-compass-outline" />
           </v-avatar>
           <div>
             <div class="text-subtitle-1 font-weight-bold">

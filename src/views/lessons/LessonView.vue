@@ -413,8 +413,8 @@
 
               <!-- Nội dung khối -->
               <div class="section-card-body text-body-1">
-                <!-- Giao diện Thẻ từ vựng (khi >= 3 mục khớp và không ở chế độ danh sách) -->
-                <template v-if="section.vocabCards && section.vocabCards.length >= 3 && !vocabListMode[sIdx]">
+                <!-- Giao diện Thẻ từ vựng (chỉ hiện khi người học chủ động chọn xem dạng thẻ) -->
+                <template v-if="section.vocabCards && section.vocabCards.length >= 3 && vocabListMode[sIdx] === false">
                   <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
                     <div class="d-flex align-center ga-2">
                       <v-chip
@@ -517,9 +517,9 @@
                   </v-row>
                 </template>
 
-                <!-- Nút quay lại dạng thẻ nếu đang ở chế độ danh sách -->
+                <!-- Nút chuyển sang dạng thẻ khi đang ở chế độ đọc danh sách (mặc định) -->
                 <div
-                  v-else-if="section.vocabCards && section.vocabCards.length >= 3 && vocabListMode[sIdx]"
+                  v-else-if="section.vocabCards && section.vocabCards.length >= 3 && vocabListMode[sIdx] !== false"
                   class="d-flex justify-end mb-2"
                 >
                   <v-btn
@@ -533,9 +533,9 @@
                   </v-btn>
                 </div>
 
-                <!-- Nội dung văn bản chuẩn (khi không dùng thẻ, hoặc phần plainLines, hoặc chế độ danh sách) -->
+                <!-- Nội dung văn bản chuẩn (mặc định đọc liền mạch cho mọi môn) -->
                 <template
-                  v-if="!section.vocabCards || section.vocabCards.length < 3 || vocabListMode[sIdx]"
+                  v-if="!section.vocabCards || section.vocabCards.length < 3 || vocabListMode[sIdx] !== false"
                 >
                   <template
                     v-for="(block, pIdx) in section.paragraphs"
