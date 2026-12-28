@@ -9,7 +9,7 @@
       <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-6">
         <div class="d-flex align-center ga-3">
           <div class="path-logo-box d-flex align-center justify-center">
-            <v-icon icon="mdi-school" color="white" size="28" />
+          <v-icon icon="mdi-school" color="primary" size="24" />
           </div>
           <div>
             <div class="d-flex flex-wrap align-center ga-2 mb-1">
@@ -60,179 +60,82 @@
       </v-card>
 
       <template v-else>
-        <div class="path-canvas">
-          <div
-            v-for="(row, rowIdx) in stepRows"
-            :key="`row-${rowIdx}`"
-            class="path-row position-relative mb-4 mb-md-6"
-          >
-            <svg
-              v-if="row.length > 1"
-              class="path-svg-road d-none d-md-block"
-              viewBox="0 0 1000 58"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                :d="roadPath(rowIdx, row.length)"
-                fill="none"
-                stroke="#D7E2FB"
-                stroke-width="14"
-                vector-effect="non-scaling-stroke"
-                stroke-linecap="round"
-              />
-              <path
-                :d="roadPath(rowIdx, row.length)"
-                fill="none"
-                stroke="#FFFFFF"
-                stroke-width="2"
-                stroke-dasharray="4 9"
-                vector-effect="non-scaling-stroke"
-                stroke-linecap="round"
-              />
-            </svg>
-
-            <v-row :class="['position-relative path-step-row', rowIdx % 2 === 1 ? 'flex-md-row-reverse' : '']">
-              <v-col
-                v-for="(step, colIdx) in row"
-                :key="step.kcId"
-                cols="12"
-                md="4"
-                class="d-flex flex-column"
-              >
-                <v-card
-                  variant="flat"
-                  :class="[
-                    'path-step-card flex-grow-1 pa-5 d-flex flex-column justify-space-between',
-                    rowIdx === 0 && colIdx === 0 ? 'path-step-card--primary' : 'path-step-card--normal',
-                  ]"
-                >
-                  <div>
-                    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-                      <v-chip size="x-small" variant="tonal" color="#2F6BEB" class="font-weight-bold">
-                        {{ step.subject }}{{ step.gradeLevel ? ` · ${t('studentPath.grade', { grade: step.gradeLevel })}` : '' }}
-                      </v-chip>
-                      <div class="d-flex flex-wrap ga-1">
-                        <v-chip
-                          v-if="rowIdx === 0 && colIdx === 0"
-                          size="x-small"
-                          color="#2F6BEB"
-                          variant="flat"
-                          class="text-white font-weight-bold"
-                        >
-                          {{ t('studentPath.priority') }}
-                        </v-chip>
-                        <v-chip
-                          v-else
-                          size="x-small"
-                          color="#5B678C"
-                          variant="tonal"
-                          class="font-weight-bold"
-                        >
-                          {{ t('studentPath.next') }}
-                        </v-chip>
-                        <v-chip
-                          v-if="step.wrongCount > 0"
-                          size="x-small"
-                          color="deep-orange"
-                          variant="tonal"
-                          class="font-weight-bold"
-                        >
-                          {{ t('studentPath.wrongCount', { count: step.wrongCount }) }}
-                        </v-chip>
-                        <v-chip
-                          v-if="step.isTeacherPinned"
-                          size="x-small"
-                          color="error"
-                          variant="flat"
-                          prepend-icon="mdi-pin"
-                        >
-                          {{ t('studentPath.teacherAssigned') }}
-                        </v-chip>
-                      </div>
-                    </div>
-
-                    <div class="path-card-title mb-1">{{ step.name }}</div>
-                    <div class="path-card-reason mb-3">{{ step.reason }}</div>
-
-                    <v-alert
-                      v-if="step.softNote"
-                      type="info"
-                      variant="tonal"
-                      density="compact"
-                      rounded="lg"
-                      class="mb-3 text-caption"
-                    >
-                      {{ step.softNote }}
-                    </v-alert>
-                  </div>
-
-                  <div class="d-flex align-center justify-space-between ga-2 pt-3 border-t">
-                    <v-btn
-                      v-if="!step.isTeacherPinned"
-                      size="small"
-                      variant="text"
-                      color="#5B678C"
-                      @click="dismissStep(step)"
-                    >
-                      {{ t('studentPath.dismiss') }}
-                    </v-btn>
-                    <v-spacer v-else />
-                    <v-btn
-                      color="#2F6BEB"
-                      size="small"
-                      variant="flat"
-                      rounded="pill"
-                      class="text-white px-4"
-                      prepend-icon="mdi-play"
-                      :to="`/student/learn/${step.kcId}`"
-                    >
-                      {{ t('studentPath.startPractice') }}
-                    </v-btn>
-                  </div>
-                </v-card>
-
-                <div
-                  :class="[
-                    'path-milestone-node mt-3 d-none d-md-flex align-center justify-center',
-                    rowIdx === 0 && colIdx === 0 ? 'path-milestone-node--active' : '',
-                  ]"
-                >
-                  <v-icon
-                    :icon="rowIdx === 0 && colIdx === 0 ? 'mdi-play' : 'mdi-flag-variant'"
-                    size="15"
-                    color="white"
-                  />
-                </div>
-              </v-col>
-            </v-row>
-
-            <svg
-              v-if="rowIdx < stepRows.length - 1"
-              :class="['path-uturn d-none d-md-block', rowIdx % 2 === 0 ? 'path-uturn--right' : 'path-uturn--left']"
-              viewBox="0 0 80 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                :d="rowIdx % 2 === 0 ? 'M40 0 C76 0 76 100 40 100' : 'M40 0 C4 0 4 100 40 100'"
-                fill="none"
-                stroke="#D7E2FB"
-                stroke-width="12"
-                vector-effect="non-scaling-stroke"
-                stroke-linecap="round"
-              />
-              <path
-                :d="rowIdx % 2 === 0 ? 'M40 0 C76 0 76 100 40 100' : 'M40 0 C4 0 4 100 40 100'"
-                fill="none"
-                stroke="#FFFFFF"
-                stroke-width="2"
-                stroke-dasharray="4 9"
-                vector-effect="non-scaling-stroke"
-                stroke-linecap="round"
-              />
-            </svg>
+        <section class="path-guide mb-4">
+          <v-icon icon="mdi-format-list-numbered" color="primary" size="24" />
+          <div class="flex-grow-1">
+            <div class="font-weight-bold">{{ t('studentPath.pathGuideTitle') }}</div>
+            <div class="text-body-2 text-medium-emphasis">{{ t('studentPath.pathGuide') }}</div>
           </div>
+          <v-chip size="small" variant="tonal" color="primary">
+            {{ t('studentPath.stepCount', { count: allSteps.length }) }}
+          </v-chip>
+        </section>
+
+        <div class="path-list">
+          <v-card
+            v-for="(step, index) in displayedSteps"
+            :key="step.kcId"
+            variant="flat"
+            :class="['path-step-card pa-4 pa-md-5', index === 0 ? 'path-step-card--priority' : '']"
+          >
+            <div class="path-step-layout">
+              <div class="path-step-index">{{ index + 1 }}</div>
+
+              <div class="path-step-content">
+                <div class="d-flex flex-wrap align-center ga-2 mb-2">
+                  <v-chip size="x-small" variant="tonal" color="primary">
+                    {{ step.subject }}{{ step.gradeLevel ? ` / ${t('studentPath.grade', { grade: step.gradeLevel })}` : '' }}
+                  </v-chip>
+                  <v-chip size="x-small" variant="tonal" :color="step.isTeacherPinned ? 'error' : 'secondary'">
+                    {{ stepStatusLabel(step) }}
+                  </v-chip>
+                  <v-chip v-if="index === 0" size="x-small" color="primary" variant="flat">
+                    {{ t('studentPath.startHere') }}
+                  </v-chip>
+                </div>
+
+                <h2 class="path-card-title">{{ step.name }}</h2>
+                <p class="path-card-reason mb-0">{{ step.reason }}</p>
+
+                <v-alert
+                  v-if="step.softNote"
+                  type="info"
+                  variant="tonal"
+                  density="compact"
+                  rounded="lg"
+                  class="mt-3 mb-0 text-body-2"
+                >
+                  {{ step.softNote }}
+                </v-alert>
+
+                <div v-if="step.masteryScore !== null && step.masteryScore !== undefined" class="path-mastery mt-3">
+                  <div class="d-flex align-center justify-space-between text-caption mb-1">
+                    <span>{{ t('studentPath.mastery', { score: step.masteryScore }) }}</span>
+                  </div>
+                  <v-progress-linear :model-value="step.masteryScore" color="primary" height="6" rounded />
+                </div>
+              </div>
+
+              <div class="path-step-actions">
+                <v-btn
+                  v-if="!step.isTeacherPinned"
+                  variant="text"
+                  color="medium-emphasis"
+                  @click="dismissStep(step)"
+                >
+                  {{ t('studentPath.dismiss') }}
+                </v-btn>
+                <v-btn
+                  color="primary"
+                  variant="flat"
+                  prepend-icon="mdi-book-open-page-variant"
+                  :to="`/student/learn/${step.kcId}`"
+                >
+                  {{ t('studentPath.startLearning') }}
+                </v-btn>
+              </div>
+            </div>
+          </v-card>
         </div>
 
         <div v-if="allSteps.length > 3" class="text-center mt-8">
@@ -272,26 +175,15 @@ const displayedSteps = computed(() =>
   showAll.value ? allSteps.value : topSteps.value,
 );
 
-const stepRows = computed(() => {
-  const rows = [];
-  for (let i = 0; i < displayedSteps.value.length; i += 3) {
-    rows.push(displayedSteps.value.slice(i, i + 3));
-  }
-  return rows;
-});
-
-function roadPath(rowIndex, stepCount) {
-  const first = rowIndex % 2 === 0 ? 166 : 834;
-  const direction = rowIndex % 2 === 0 ? 1 : -1;
-  const last = first + direction * 334 * (stepCount - 1);
-
-  if (stepCount === 2) {
-    return `M ${first} 29 Q ${(first + last) / 2} 7 ${last} 29`;
-  }
-
-  return rowIndex % 2 === 0
-    ? 'M 166 29 C 270 7 396 7 500 29 S 730 51 834 29'
-    : 'M 834 29 C 730 7 604 7 500 29 S 270 51 166 29';
+function stepStatusLabel(step) {
+  if (step.isTeacherPinned) return t('studentPath.teacherAssigned');
+  const labels = {
+    WEAK_KC: 'studentPath.needsReview',
+    STALE_REVIEW: 'studentPath.reviewDue',
+    NEW_KC: 'studentPath.newTopic',
+    SOFT_PREREQ: 'studentPath.foundationFirst',
+  };
+  return t(labels[step.source] || 'studentPath.next');
 }
 
 async function loadPath() {
@@ -320,128 +212,146 @@ onMounted(loadPath);
 
 <style scoped>
 .path-page {
-  background-color: #F0F3FD;
-  color: #14245C;
+  min-height: 100%;
+  background: #f4f6fa;
+  color: #202124;
 }
 
 .path-logo-box {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #2F6BEB, #4F86F7);
-  box-shadow: 0 8px 20px rgba(47, 107, 235, 0.28);
-  flex-shrink: 0;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #e8f0fe;
 }
 
 .path-title {
-  font-size: 1.65rem;
-  font-weight: 800;
-  color: #14245C;
+  color: #202124;
+  font-size: 1.55rem;
+  font-weight: 700;
 }
 
 .path-subtitle {
-  color: #5B678C;
+  color: #667085;
   font-size: 0.92rem;
 }
 
-.path-row {
-  --path-row-gap: 24px;
+.path-guide {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid #dce3ec;
+  border-radius: 14px;
+  background: #fff;
 }
 
-.path-step-row {
-  z-index: 2;
-}
-
-.path-svg-road {
-  position: absolute;
-  bottom: -12px;
-  left: 0;
-  width: 100%;
-  height: 58px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.path-milestone-node {
-  position: relative;
-  z-index: 2;
-  align-self: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: #9AA8CD;
-  border: 3px solid #FFFFFF;
-  box-shadow: 0 3px 10px rgba(20, 36, 92, 0.12);
-}
-
-.path-milestone-node--active {
-  background-color: #2F6BEB;
-  box-shadow: 0 0 0 4px rgba(47, 107, 235, 0.14);
-}
-
-.path-uturn {
-  position: absolute;
-  top: calc(100% - 17px);
-  width: 80px;
-  height: calc(100% + var(--path-row-gap));
-  z-index: 1;
-  pointer-events: none;
-}
-
-.path-uturn--right {
-  right: calc(16.6667% - 40px);
-}
-
-.path-uturn--left {
-  left: calc(16.6667% - 40px);
+.path-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .path-step-card {
-  background-color: #FFFFFF !important;
-  min-height: 224px;
-  border-radius: 18px !important;
-  box-shadow: 0 7px 20px rgba(20, 36, 92, 0.07) !important;
-  transition: box-shadow 0.18s ease;
+  border: 1px solid #dce3ec !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 5px rgba(25, 40, 60, 0.08) !important;
 }
 
-.path-step-card--primary {
-  border: 1.5px solid #2F6BEB !important;
-  box-shadow: 0 8px 22px rgba(47, 107, 235, 0.13) !important;
+.path-step-card--priority {
+  border-color: #2f6beb !important;
+  box-shadow: 0 2px 8px rgba(47, 107, 235, 0.12) !important;
 }
 
-.path-step-card--normal {
-  border: 1px solid #E3E8F2 !important;
+.path-step-layout {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
 }
 
-.path-step-card:hover {
-  box-shadow: 0 10px 24px rgba(20, 36, 92, 0.1) !important;
+.path-step-index {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #d0d5dd;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #475467;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.path-step-card--priority .path-step-index {
+  border-color: #2f6beb;
+  background: #2f6beb;
+  color: #fff;
+}
+
+.path-step-content {
+  min-width: 0;
 }
 
 .path-card-title {
-  font-weight: 800;
+  margin: 0 0 4px;
+  color: #202124;
   font-size: 1.05rem;
-  color: #14245C;
+  font-weight: 650;
+  line-height: 1.4;
 }
 
 .path-card-reason {
-  font-size: 0.875rem;
-  color: #5B678C;
+  color: #667085;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-@media (max-width: 600px) {
+.path-mastery {
+  max-width: 420px;
+  color: #667085;
+}
+
+.path-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
   .path-title {
-    font-size: 1.45rem;
+    font-size: 1.3rem;
   }
 
-  .path-logo-box {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+  .path-guide {
+    align-items: flex-start;
   }
 
-  .path-step-card {
-    padding: 16px !important;
-    min-height: 0;
+  .path-guide > .v-chip {
+    display: none;
+  }
+
+  .path-step-layout {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .path-step-index {
+    width: 32px;
+    height: 32px;
+  }
+
+  .path-step-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 }
 </style>

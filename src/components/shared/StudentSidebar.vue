@@ -119,7 +119,7 @@ const items = [
     label: "studentSidebar.learningPath",
     icon: "mdi-map-marker-path",
     to: "/student/path",
-    match: ["student-path"],
+    match: ["student-path", "student-learn-kc"],
   },
   {
     label: "flashcards.sidebarTitle",
@@ -204,7 +204,8 @@ function badgeCount(item) {
 
 function isActive(item) {
   if (item.match?.includes(route.name)) return true;
-  if (item.to && item.to !== "/" && route.path.startsWith(item.to)) return true;
+  if (item.to === "/student") return route.path === "/student";
+  if (item.to && item.to !== "/" && route.path.startsWith(`${item.to}/`)) return true;
   if (item.to === "/" && route.path === "/") return true;
   return false;
 }
