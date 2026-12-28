@@ -53,7 +53,15 @@
           <!-- Left Column: Sticky Note Form -->
           <v-col cols="12" md="5" lg="4" class="pins-left-col">
             <v-card variant="flat" class="pins-note-card pa-5">
-              <div class="pins-note-heading mb-4">Tạo cột mốc mới</div>
+              <div class="d-flex align-center ga-3 mb-4">
+                <div class="pins-note-icon">
+                  <v-icon icon="mdi-flag-variant-outline" size="20" color="#14566f" />
+                </div>
+                <div>
+                  <div class="pins-note-heading">Cắm cột mốc mới</div>
+                  <div class="pins-note-sub">Chọn kiến thức và đối tượng áp dụng</div>
+                </div>
+              </div>
 
               <div class="d-flex flex-column ga-4">
                 <v-btn-toggle
@@ -176,29 +184,38 @@
                 side="end"
                 align="start"
                 density="comfortable"
-                line-color="rgba(255, 255, 255, 0.55)"
+                line-color="#cbd5e1"
                 class="pins-timeline"
               >
                 <v-timeline-item
                   v-for="(p, idx) in filteredPins"
                   :key="p.id"
-                  dot-color="#FFB84D"
+                  :dot-color="p.studentId ? '#14566f' : '#ffb547'"
                   fill-dot
                   :size="40"
                   class="pins-timeline-item"
                 >
                   <template #icon>
-                    <span class="pins-node-number">{{ idx + 1 }}</span>
+                    <span :class="['pins-node-number', p.studentId ? 'pins-node-number--student' : '']">
+                      {{ idx + 1 }}
+                    </span>
                   </template>
 
-                  <v-card variant="flat" rounded="xl" class="pins-item-card pa-4">
+                  <v-card
+                    variant="flat"
+                    rounded="xl"
+                    :class="['pins-item-card pa-4', p.studentId ? 'pins-item-card--student' : 'pins-item-card--class']"
+                  >
                     <div class="d-flex align-start justify-space-between ga-3">
                       <div class="pins-item-content">
                         <div class="d-flex flex-wrap align-center ga-2 mb-2">
+                          <span class="pins-stage-tag">
+                            Chặng {{ String(idx + 1).padStart(2, '0') }}
+                          </span>
                           <v-chip
                             size="small"
                             variant="tonal"
-                            :color="p.studentId ? 'secondary' : 'primary'"
+                            :color="p.studentId ? 'teal' : 'primary'"
                             class="font-weight-bold"
                           >
                             {{ p.studentId ? studentNameById(p.studentId) : 'Cả lớp' }}
@@ -206,7 +223,7 @@
                           <v-chip
                             size="small"
                             variant="tonal"
-                            :color="p.dueDate ? 'warning' : 'orange'"
+                            :color="p.dueDate ? 'warning' : 'grey'"
                             class="font-weight-bold"
                           >
                             {{ p.dueDate ? `Hạn ${formatDueDate(p.dueDate)}` : 'Không có hạn' }}
@@ -219,8 +236,9 @@
                       <v-btn
                         icon="mdi-delete-outline"
                         size="small"
-                        variant="tonal"
+                        variant="text"
                         color="error"
+                        class="pins-delete-btn"
                         aria-label="Xóa ghim"
                         @click="deletePin(p.id)"
                       />
@@ -229,13 +247,13 @@
                 </v-timeline-item>
 
                 <v-timeline-item
-                  dot-color="transparent"
+                  dot-color="#ffffff"
                   icon="mdi-plus"
-                  icon-color="white"
+                  icon-color="#475569"
                   :size="40"
                   class="pins-timeline-end"
                 >
-                  <div class="pins-end-label align-self-center">
+                  <div class="pins-end-card">
                     Chặng tiếp theo đang chờ bạn ghim
                   </div>
                 </v-timeline-item>
@@ -378,7 +396,7 @@ onMounted(init);
 
 .pins-page {
   font-family: 'Nunito', sans-serif;
-  background-color: #F4F8FF;
+  background-color: #f6f9fb;
 }
 
 .pins-title {
@@ -386,11 +404,11 @@ onMounted(init);
   font-weight: 800;
   font-size: 1.85rem;
   line-height: 1.2;
-  color: #1D2939;
+  color: #17303d;
 }
 
 .pins-subtitle {
-  color: #64748B;
+  color: #475569;
   font-size: 0.95rem;
 }
 
@@ -400,9 +418,9 @@ onMounted(init);
 }
 
 .pins-empty-class {
-  color: #1D2939;
-  background-color: #FFFFFF;
-  border: 1px solid #E4ECF7;
+  color: #17303d;
+  background-color: #ffffff;
+  border: 1px solid #e2ecf0;
 }
 
 .pins-left-col {
@@ -410,23 +428,40 @@ onMounted(init);
 }
 
 .pins-note-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFF8E6 100%) !important;
-  border: 1px solid #E4ECF7;
+  background: #ffffff !important;
+  border: 1px solid #dce8ee;
   border-radius: 20px !important;
-  box-shadow: 0 8px 24px rgba(47, 124, 246, 0.07) !important;
+  box-shadow: 0 6px 18px rgba(20, 86, 111, 0.06) !important;
+}
+
+.pins-note-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e6f3f8;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .pins-note-heading {
   font-family: 'Baloo 2', sans-serif;
   font-weight: 700;
   font-size: 1.25rem;
-  color: #1D2939;
+  line-height: 1.15;
+  color: #17303d;
+}
+
+.pins-note-sub {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 600;
 }
 
 .pins-field-label {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #1D2939;
+  color: #17303d;
 }
 
 .pins-toggle {
@@ -436,57 +471,67 @@ onMounted(init);
 
 .pins-toggle :deep(.v-btn) {
   border-radius: 10px !important;
-  border: 1px solid #E4ECF7 !important;
+  border: 1px solid #dce8ee !important;
   font-weight: 700;
-  color: #1D2939;
+  color: #334e68;
 }
 
 .pins-toggle :deep(.v-btn--active) {
-  background: linear-gradient(135deg, #2F7CF6 0%, #1F5FD0 100%) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-  box-shadow: 0 6px 18px rgba(47, 124, 246, 0.22) !important;
+  background: #14566f !important;
+  color: #ffffff !important;
+  border-color: #14566f !important;
+  box-shadow: 0 4px 12px rgba(20, 86, 111, 0.18) !important;
 }
 
 .pins-submit-btn {
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.2px;
+  background-color: #ffb547 !important;
+  color: #451a03 !important;
+}
+
+.pins-submit-btn:disabled {
+  background-color: #e2e8f0 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
 }
 
 .pins-section-heading {
   font-family: 'Baloo 2', sans-serif;
   font-weight: 700;
   font-size: 1.2rem;
-  color: #1D2939;
+  color: #17303d;
 }
 
 .pins-filter-chip {
-  background-color: #FFFFFF !important;
-  color: #64748B !important;
-  border: 1px solid #E4ECF7;
+  background-color: #ffffff !important;
+  color: #475569 !important;
+  border: 1px solid #dce8ee;
   font-weight: 700;
 }
 
 .pins-filter-group :deep(.v-chip--selected) {
-  background: linear-gradient(135deg, #2F7CF6 0%, #1F5FD0 100%) !important;
-  color: #FFFFFF !important;
-  border-color: transparent;
+  background: #14566f !important;
+  color: #ffffff !important;
+  border-color: #14566f;
 }
 
 .pins-path-board {
-  background: linear-gradient(135deg, #22708F 0%, #2F7CF6 100%);
-  border-radius: 32px;
+  background-color: #f3f8fb;
+  background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+  border: 1px solid #d5e6ed;
+  border-radius: 24px;
   min-height: 190px;
-  box-shadow: 0 12px 28px rgba(47, 124, 246, 0.12);
+  box-shadow: 0 6px 18px rgba(20, 86, 111, 0.05);
 }
 
 .pins-empty-path {
-  color: #FFFFFF;
-  opacity: 0.92;
+  color: #334e68;
 }
 
 .pins-timeline {
-  color: #FFFFFF;
+  color: #17303d;
 }
 
 .pins-timeline :deep(.v-timeline-divider__before),
@@ -494,7 +539,7 @@ onMounted(init);
   background-color: transparent !important;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.62) 0 5px,
+    #cbd5e1 0 5px,
     transparent 5px 10px
   ) !important;
 }
@@ -505,16 +550,20 @@ onMounted(init);
 }
 
 .pins-node-number {
-  color: #1D2939;
+  color: #451a03;
   font-family: 'Baloo 2', sans-serif;
   font-weight: 800;
   font-size: 1.05rem;
   line-height: 1;
 }
 
+.pins-node-number--student {
+  color: #ffffff;
+}
+
 .pins-timeline :deep(.pins-timeline-end .v-timeline-divider__dot) {
-  background: transparent !important;
-  border: 2px dashed rgba(255, 255, 255, 0.8);
+  background: #ffffff !important;
+  border: 2px dashed #94a3b8;
   box-shadow: none !important;
 }
 
@@ -523,10 +572,60 @@ onMounted(init);
 }
 
 .pins-item-card {
-  background-color: #FFFFFF !important;
+  background-color: #ffffff !important;
+  border: 1px solid #dce8ee;
+  border-left-width: 5px;
   border-radius: 16px !important;
   width: 100%;
   min-width: 0;
+  box-shadow: 0 4px 12px rgba(20, 86, 111, 0.06) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pins-item-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(20, 86, 111, 0.1) !important;
+}
+
+.pins-item-card--class {
+  border-left-color: #ffb547;
+}
+
+.pins-item-card--student {
+  border-left-color: #14566f;
+}
+
+.pins-stage-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #14566f;
+  background: #e6f3f8;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.pins-delete-btn {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.pins-item-card:hover .pins-delete-btn,
+.pins-delete-btn:focus-visible {
+  opacity: 1;
+}
+
+.pins-end-card {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 2px dashed #94a3b8;
+  background: rgba(255, 255, 255, 0.78);
+  color: #334e68;
+  font-weight: 700;
+  font-size: 0.92rem;
 }
 
 .pins-item-content {
@@ -546,7 +645,7 @@ onMounted(init);
 }
 
 .pins-end-label {
-  color: rgba(255, 255, 255, 0.9);
+  color: #475569;
   font-weight: 700;
   font-size: 0.92rem;
 }

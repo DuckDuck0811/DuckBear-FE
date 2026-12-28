@@ -153,3 +153,18 @@ h6,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Global DuckBear UI Polish — Clean, high-contrast, approachable */
+.v-application {
+  background-color: #f6f9fb !important;
+  color: #17303d !important;
+}
+
+.v-card.v-card--border {
+  border-color: #e2ecf0 !important;
+}
+
+.v-btn {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}

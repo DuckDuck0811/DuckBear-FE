@@ -90,7 +90,7 @@
                     {{ stepStatusLabel(step) }}
                   </v-chip>
                   <v-chip v-if="index === 0" size="x-small" color="primary" variant="flat">
-                    {{ t('studentPath.startHere') }}
+                    {{ t('studentPath.topPriority') }}
                   </v-chip>
                 </div>
 
@@ -247,6 +247,15 @@ onMounted(loadPath);
   border: 1px solid #dce3ec;
   border-radius: 14px;
   background: #fff;
+}
+
+.path-guide > .flex-grow-1 {
+  min-width: 0;
+}
+
+.path-guide > .v-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .path-list {
