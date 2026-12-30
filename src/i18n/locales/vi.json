@@ -2101,7 +2101,9 @@
     "example": "Ví dụ",
     "remember": "Em ghi nhớ",
     "try": "Tự thử",
-    "aiPrompt": "Giải thích kỹ hơn mục “{section}” trong bài “{lesson}” về kiến thức “{topic}” cho học sinh {grade}. Dựa vào đoạn sách sau, nêu một ví dụ mới dễ hiểu rồi hỏi mình một câu ngắn để kiểm tra. Nếu đoạn trích chưa đủ dữ kiện, hãy nói rõ và đừng đoán.\n\nĐoạn sách: {content}"
+    "selectionPrompt": "Trong bài “{lesson}” về kiến thức “{topic}”, giải thích câu sau cho học sinh {grade} bằng lời dễ hiểu, đi từng ý ngắn và nêu một ví dụ gần gũi. Chỉ tập trung vào câu được chọn. Nếu câu chưa đủ dữ kiện, hãy nói rõ, không đoán.\n\nCâu được chọn: “{passage}”",
+    "selectionTooLong": "Câu được chọn dài quá. Em thử chọn một câu ngắn hơn nhé.",
+    "explanationError": "Chưa lấy được lời giải thích. Em thử lại nhé."
   }
   },
   "studentMastery": {

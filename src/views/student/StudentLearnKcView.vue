@@ -93,9 +93,101 @@
                       <v-icon :icon="sectionIcon(currentReadingSection.kind)" size="20" />
                       <h3>{{ readingSectionTitle(currentReadingSection) }}</h3>
                     </div>
-                    <div class="lesson-section__text">{{ currentReadingSection.content }}</div>
+                    <div class="selection-hint">
+                      <v-icon icon="mdi-cursor-text" size="16" />
+                      <span>{{ isEn ? 'Select a sentence to ask for a clearer explanation.' : 'Bôi đen một câu để xem giải thích dễ hiểu hơn.' }}</span>
+                    </div>
+                    <div
+                      ref="readingTextElement"
+                      class="lesson-section__text selectable-lesson-text"
+                      @mouseup="captureReadingSelection"
+                      @touchend="captureReadingSelection"
+                      @keyup="captureReadingSelection"
+                    >
+                      <template v-if="selectedRange?.key === currentReadingSection.key">
+                        <span>{{ currentReadingSection.content.slice(0, selectedRange.start) }}</span><mark class="reading-selection">{{ currentReadingSection.content.slice(selectedRange.start, selectedRange.end) }}</mark><span>{{ currentReadingSection.content.slice(selectedRange.end) }}</span>
+                      </template>
+                      <template v-else>{{ currentReadingSection.content }}</template>
+                    </div>
                   </section>
                 </article>
+
+                <v-card v-if="selectedText" class="selection-explainer mt-5 pa-4 pa-md-5" variant="flat" rounded="xl" aria-live="polite">
+                  <div class="selection-explainer__top">
+                    <div class="selection-explainer__heading">
+                      <v-icon icon="mdi-text-box-search-outline" color="primary" size="22" />
+                      <div>
+                        <div class="font-weight-bold">{{ isEn ? 'About the sentence you selected' : 'Câu em đang muốn hiểu rõ hơn' }}</div>
+                        <div class="text-caption text-medium-emphasis">{{ isEn ? 'The selected text stays marked in the lesson.' : 'Câu này vẫn được đánh dấu ngay trong bài.' }}</div>
+                      </div>
+                    </div>
+                    <v-btn color="primary" variant="tonal" rounded="lg" prepend-icon="mdi-lightbulb-on-outline" :loading="explanationLoading" :disabled="explanationLoading" @click="explainSelectedText">
+                      {{ isEn ? 'Explain more' : 'Giải thích thêm' }}
+                    </v-btn>
+                  </div>
+
+                  <v-progress-linear v-if="explanationLoading" indeterminate color="primary" rounded class="mt-4" />
+                  <v-alert v-if="explanationError" type="error" variant="tonal" density="compact" rounded="lg" class="mt-4 mb-0">
+                    {{ explanationError }}
+                  </v-alert>
+
+                  <div v-if="explanationAnswer" class="inline-explanation mt-4">
+                    <div class="inline-explanation__title">
+                      <v-icon icon="mdi-school-outline" color="primary" size="20" />
+                      <span>{{ isEn ? 'A clearer explanation' : 'Giải thích dễ hiểu hơn' }}</span>
+                    </div>
+                    <div class="inline-explanation__answer">
+                      <template v-for="(block, blockIndex) in explanationBlocks" :key="blockIndex">
+                        <h4 v-if="block.type === 'heading'" class="inline-explanation__subheading">
+                          <template v-for="(part, partIndex) in block.parts" :key="partIndex">
+                            <strong v-if="part.type === 'strong'">{{ part.text }}</strong>
+                            <em v-else-if="part.type === 'em'">{{ part.text }}</em>
+                            <span v-else>{{ part.text }}</span>
+                          </template>
+                        </h4>
+                        <p v-else-if="block.type === 'paragraph'" class="inline-explanation__paragraph">
+                          <template v-for="(part, partIndex) in block.parts" :key="partIndex">
+                            <strong v-if="part.type === 'strong'">{{ part.text }}</strong>
+                            <em v-else-if="part.type === 'em'">{{ part.text }}</em>
+                            <span v-else>{{ part.text }}</span>
+                          </template>
+                        </p>
+                        <ol v-else-if="block.type === 'ordered-list'" class="inline-explanation__list">
+                          <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+                            <template v-for="(part, partIndex) in item" :key="partIndex">
+                              <strong v-if="part.type === 'strong'">{{ part.text }}</strong>
+                              <em v-else-if="part.type === 'em'">{{ part.text }}</em>
+                              <span v-else>{{ part.text }}</span>
+                            </template>
+                          </li>
+                        </ol>
+                        <ul v-else-if="block.type === 'unordered-list'" class="inline-explanation__list">
+                          <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+                            <template v-for="(part, partIndex) in item" :key="partIndex">
+                              <strong v-if="part.type === 'strong'">{{ part.text }}</strong>
+                              <em v-else-if="part.type === 'em'">{{ part.text }}</em>
+                              <span v-else>{{ part.text }}</span>
+                            </template>
+                          </li>
+                        </ul>
+                        <blockquote v-else class="inline-explanation__quote">
+                          <template v-for="(part, partIndex) in block.parts" :key="partIndex">
+                            <strong v-if="part.type === 'strong'">{{ part.text }}</strong>
+                            <em v-else-if="part.type === 'em'">{{ part.text }}</em>
+                            <span v-else>{{ part.text }}</span>
+                          </template>
+                        </blockquote>
+                      </template>
+                    </div>
+                    <div v-if="explanationSources.length" class="inline-explanation__sources mt-4">
+                      <div class="text-caption font-weight-bold mb-2">{{ isEn ? 'References' : 'Nguồn tham khảo' }}</div>
+                      <div v-for="source in explanationSources" :key="`${source.bookTitle}-${source.chapterTitle}-${source.title}`" class="inline-explanation__source">
+                        <v-icon icon="mdi-book-open-variant" size="16" color="primary" />
+                        <span>{{ source.title }}<span v-if="source.bookTitle || source.chapterTitle"> · {{ [source.bookTitle, source.chapterTitle].filter(Boolean).join(' · ') }}</span></span>
+                      </div>
+                    </div>
+                  </div>
+                </v-card>
 
                 <v-card class="reading-pause mt-6 pa-4 pa-md-5" variant="tonal" color="primary" rounded="xl">
                   <div class="d-flex align-start ga-3">
@@ -108,13 +200,10 @@
                 </v-card>
 
                 <div class="lesson-footer lesson-footer--guided mt-6">
-                  <v-btn variant="outlined" rounded="lg" prepend-icon="mdi-arrow-left" :disabled="readingIndex === 0" @click="readingIndex -= 1">
+                  <v-btn variant="outlined" rounded="lg" prepend-icon="mdi-arrow-left" :disabled="readingIndex === 0" @click="moveReadingBy(-1)">
                     {{ isEn ? 'Previous part' : 'Phần trước' }}
                   </v-btn>
-                  <v-btn color="primary" variant="tonal" rounded="lg" prepend-icon="mdi-chat-question-outline" @click="askAiAboutCurrentSection">
-                    {{ isEn ? 'Explain this part' : 'Giải thích thêm phần này' }}
-                  </v-btn>
-                  <v-btn v-if="readingIndex < readingSections.length - 1" color="primary" rounded="lg" append-icon="mdi-arrow-right" @click="readingIndex += 1">
+                  <v-btn v-if="readingIndex < readingSections.length - 1" color="primary" rounded="lg" append-icon="mdi-arrow-right" @click="moveReadingBy(1)">
                     {{ isEn ? 'Next part' : 'Phần tiếp theo' }}
                   </v-btn>
                   <v-btn v-else color="primary" rounded="lg" append-icon="mdi-arrow-right" @click="openPractice">
@@ -239,6 +328,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import StudentDashboardLayout from '../../layouts/StudentDashboardLayout.vue';
+import { api } from '../../services/api';
 import { kcService } from '../../services/kc.service';
 import { usePracticeStore } from '../../stores/practice';
 import { useGamificationStore } from '../../stores/gamification';
@@ -262,6 +352,15 @@ const practiceLoaded = ref(false);
 const questionIndex = ref(0);
 const selectedOptionId = ref(null);
 const readingIndex = ref(0);
+const readingTextElement = ref(null);
+const selectedText = ref('');
+const selectedRange = ref(null);
+const explanationLoading = ref(false);
+const explanationError = ref('');
+const explanationAnswer = ref('');
+const explanationSources = ref([]);
+const explanationRequestId = ref(0);
+const explanationBlocks = computed(() => parseAiAnswer(explanationAnswer.value));
 
 const lessonSectionKinds = {
   'MUC TIEU': { title: 'Mục tiêu', kind: 'goal' },
@@ -362,6 +461,83 @@ function sectionIcon(kind) {
   }[kind] || 'mdi-book-open-page-variant';
 }
 
+function parseInlineFormatting(text) {
+  const parts = [];
+  const tokens = String(text || '').split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g).filter(Boolean);
+  for (const token of tokens) {
+    if ((token.startsWith('**') && token.endsWith('**')) || (token.startsWith('__') && token.endsWith('__'))) {
+      parts.push({ type: 'strong', text: token.slice(2, -2) });
+    } else if ((token.startsWith('*') && token.endsWith('*')) || (token.startsWith('_') && token.endsWith('_'))) {
+      parts.push({ type: 'em', text: token.slice(1, -1) });
+    } else {
+      parts.push({ type: 'text', text: token });
+    }
+  }
+  return parts;
+}
+
+function parseAiAnswer(value) {
+  const blocks = [];
+  let paragraphLines = [];
+  let listBlock = null;
+
+  const flushParagraph = () => {
+    const text = paragraphLines.join(' ').trim();
+    if (text) blocks.push({ type: 'paragraph', parts: parseInlineFormatting(text) });
+    paragraphLines = [];
+  };
+  const flushList = () => {
+    if (listBlock?.items.length) blocks.push(listBlock);
+    listBlock = null;
+  };
+  const flushText = () => {
+    flushParagraph();
+    flushList();
+  };
+
+  for (const rawLine of String(value || '').replace(/\r/g, '').split('\n')) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushText();
+      continue;
+    }
+
+    const markdownHeading = line.match(/^#{1,4}\s+(.+)$/);
+    const boldHeading = line.match(/^\*\*(.+?)\*\*:?\s*$/);
+    if (markdownHeading || boldHeading) {
+      flushText();
+      blocks.push({ type: 'heading', parts: parseInlineFormatting(markdownHeading?.[1] || boldHeading[1].replace(/:$/, '')) });
+      continue;
+    }
+
+    const listItem = line.match(/^(\d+)[.)]\s+(.+)$/) || line.match(/^[-*+]\s+(.+)$/);
+    if (listItem) {
+      flushParagraph();
+      const ordered = /^\d/.test(line);
+      const type = ordered ? 'ordered-list' : 'unordered-list';
+      if (!listBlock || listBlock.type !== type) {
+        flushList();
+        listBlock = { type, items: [] };
+      }
+      listBlock.items.push(parseInlineFormatting(ordered ? listItem[2] : listItem[1]));
+      continue;
+    }
+
+    const quote = line.match(/^>\s?(.*)$/);
+    if (quote) {
+      flushText();
+      blocks.push({ type: 'quote', parts: parseInlineFormatting(quote[1]) });
+      continue;
+    }
+
+    flushList();
+    paragraphLines.push(line);
+  }
+
+  flushText();
+  return blocks;
+}
+
 function readingSectionTitle(section) {
   const keys = {
     goal: 'studentPath.reader.goal',
@@ -373,20 +549,92 @@ function readingSectionTitle(section) {
   return keys[section.kind] ? t(keys[section.kind]) : section.title || section.lessonTitle;
 }
 
-function askAiAboutCurrentSection() {
+function clearSelectionExplanation() {
+  explanationRequestId.value += 1;
+  selectedText.value = '';
+  selectedRange.value = null;
+  explanationLoading.value = false;
+  explanationError.value = '';
+  explanationAnswer.value = '';
+  explanationSources.value = [];
+  window.getSelection()?.removeAllRanges();
+}
+
+function captureReadingSelection() {
+  const container = readingTextElement.value;
+  const selection = window.getSelection();
+  if (!container || !selection || selection.isCollapsed || selection.rangeCount === 0) return;
+
+  const range = selection.getRangeAt(0);
+  if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) return;
+
+  const rawText = selection.toString();
+  const text = rawText.trim();
+  if (!text) return;
+
+  const prefixRange = range.cloneRange();
+  prefixRange.selectNodeContents(container);
+  prefixRange.setEnd(range.startContainer, range.startOffset);
+  const leadingWhitespace = rawText.length - rawText.trimStart().length;
+  const start = prefixRange.toString().length + leadingWhitespace;
+
+  selectedText.value = text;
+  selectedRange.value = {
+    key: currentReadingSection.value?.key,
+    start,
+    end: start + text.length,
+  };
+  explanationRequestId.value += 1;
+  explanationLoading.value = false;
+  explanationError.value = '';
+  explanationAnswer.value = '';
+  explanationSources.value = [];
+}
+
+function moveReadingBy(delta) {
+  clearSelectionExplanation();
+  readingIndex.value = Math.max(0, Math.min(readingSections.value.length - 1, readingIndex.value + delta));
+}
+
+async function explainSelectedText() {
   const section = currentReadingSection.value;
-  if (!section) return;
-  const excerpt = section.content.slice(0, 850);
-  const prompt = t('studentPath.reader.aiPrompt', {
+  const passage = selectedText.value;
+  if (!section || !passage || explanationLoading.value) return;
+
+  const prompt = t('studentPath.reader.selectionPrompt', {
     topic: data.value.kc.name,
+    lesson: section.lessonTitle,
     grade: data.value.kc.gradeLevel
       ? (isEn.value ? `grade ${data.value.kc.gradeLevel}` : `lớp ${data.value.kc.gradeLevel}`)
       : (isEn.value ? 'their current level' : 'đúng trình độ của em'),
-    section: readingSectionTitle(section),
-    lesson: section.lessonTitle,
-    content: excerpt,
+    passage,
   });
-  window.dispatchEvent(new CustomEvent('open-learning-chatbot', { detail: { prompt } }));
+  if (prompt.length > 1500) {
+    explanationError.value = t('studentPath.reader.selectionTooLong');
+    return;
+  }
+
+  explanationLoading.value = true;
+  const requestId = ++explanationRequestId.value;
+  const sectionKey = section.key;
+  explanationError.value = '';
+  explanationAnswer.value = '';
+  explanationSources.value = [];
+  try {
+    const result = await api('/chatbot/ask', {
+      method: 'POST',
+      body: { message: prompt, history: [] },
+    });
+    if (requestId !== explanationRequestId.value || currentReadingSection.value?.key !== sectionKey || selectedText.value !== passage) return;
+    explanationAnswer.value = result.answer || '';
+    explanationSources.value = result.sources || [];
+  } catch (err) {
+    if (requestId === explanationRequestId.value) {
+      explanationError.value = err?.message || t('studentPath.reader.explanationError');
+    }
+  } finally {
+    if (requestId === explanationRequestId.value) explanationLoading.value = false;
+  }
 }
 
 async function loadKc() {
@@ -394,6 +642,7 @@ async function loadKc() {
   loadError.value = '';
   data.value = null;
   readingIndex.value = 0;
+  clearSelectionExplanation();
   practiceLoaded.value = false;
   lessonReadSaved.value = false;
   activeTab.value = 'learn';
@@ -726,7 +975,10 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
 }
 
 .lesson-section {
-  padding: 0;
+  padding: 18px 20px;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  background: #f7f8fa;
 }
 
 .lesson-section__heading {
@@ -743,6 +995,15 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   font-weight: 700;
 }
 
+.selection-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 13px 0 9px;
+  color: #63748b;
+  font-size: 0.88rem;
+}
+
 .lesson-section__text {
   max-width: 82ch;
   color: rgb(var(--v-theme-on-surface));
@@ -751,40 +1012,154 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   white-space: pre-line;
 }
 
+.selectable-lesson-text {
+  user-select: text;
+}
+
+.reading-selection {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #fff0bc;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #ad7921;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.selection-explainer {
+  border: 1px solid #d8e2f0;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(35, 55, 82, 0.06);
+}
+
+.selection-explainer__top,
+.selection-explainer__heading {
+  display: flex;
+  align-items: center;
+}
+
+.selection-explainer__top {
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.selection-explainer__heading {
+  min-width: 0;
+  gap: 11px;
+}
+
+.inline-explanation {
+  padding-top: 16px;
+  border-top: 1px solid #e9edf3;
+}
+
+.inline-explanation__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #294b7a;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.inline-explanation__answer {
+  display: grid;
+  gap: 12px;
+  color: #27374c;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.inline-explanation__subheading {
+  margin: 2px 0 -4px;
+  color: #294b7a;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.inline-explanation__paragraph {
+  margin: 0;
+}
+
+.inline-explanation__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.inline-explanation__list li {
+  padding-left: 3px;
+}
+
+.inline-explanation__quote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #9eb4d3;
+  border-radius: 0 10px 10px 0;
+  background: #f3f6fa;
+  color: #536783;
+}
+
+.inline-explanation__sources {
+  padding-top: 12px;
+  border-top: 1px solid #edf0f5;
+  color: #64748b;
+}
+
+.inline-explanation__source {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .lesson-section--goal .lesson-section__heading {
-  color: rgb(var(--v-theme-primary));
+  color: #315e9b;
+}
+
+.lesson-section--goal {
+  border-color: #dce7f5;
+  background: #f1f5fb;
+}
+
+.lesson-section--learn {
+  border-color: #e2e8ef;
+  background: #f8f9fb;
 }
 
 .lesson-section--example {
-  padding: 14px 18px;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  border-radius: 4px 12px 12px 4px;
-  background: rgba(var(--v-theme-primary), 0.055);
+  border-color: #eee3cc;
+  border-left: 4px solid #c99a4a;
+  background: #fbf7ee;
 }
 
 .lesson-section--remember {
-  padding: 14px 18px;
-  border-left: 3px solid rgb(var(--v-theme-success));
-  border-radius: 4px 12px 12px 4px;
-  background: rgba(var(--v-theme-success), 0.055);
+  border-color: #dceadf;
+  border-left: 4px solid #6b9876;
+  background: #f1f7f2;
 }
 
 .lesson-section--try {
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: rgba(var(--v-theme-warning), 0.07);
+  border-color: #e5e0f0;
+  border-left: 4px solid #8878ad;
+  background: #f5f3f9;
 }
 
 .lesson-section--example .lesson-section__heading {
-  color: rgb(var(--v-theme-primary));
+  color: #8a6527;
 }
 
 .lesson-section--remember .lesson-section__heading {
-  color: rgb(var(--v-theme-success));
+  color: #477653;
 }
 
 .lesson-section--try .lesson-section__heading {
-  color: rgb(var(--v-theme-warning));
+  color: #655681;
 }
 
 .lesson-content__eyebrow {
@@ -849,6 +1224,20 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
 
   .memory-panel__top {
     align-items: flex-start;
+  }
+
+  .lesson-section {
+    padding: 15px 16px;
+  }
+
+  .selection-explainer__top {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .selection-explainer__top :deep(.v-btn) {
+    min-height: 44px;
+    width: 100%;
   }
 }
 </style>
