@@ -2094,7 +2094,15 @@
     "nextStepsHint": "Một vài gợi ý phù hợp để học tiếp",
     "viewPath": "Khám phá lộ trình",
     "dismissError": "Chưa thể bỏ qua gợi ý này. Vui lòng thử lại.",
-    "priorityNumber": "Ưu tiên {number}"
+  "priorityNumber": "Ưu tiên {number}",
+  "reader": {
+    "goal": "Mục tiêu",
+    "learn": "Cùng học",
+    "example": "Ví dụ",
+    "remember": "Em ghi nhớ",
+    "try": "Tự thử",
+    "aiPrompt": "Giải thích kỹ hơn mục “{section}” trong bài “{lesson}” về kiến thức “{topic}” cho học sinh {grade}. Dựa vào đoạn sách sau, nêu một ví dụ mới dễ hiểu rồi hỏi mình một câu ngắn để kiểm tra. Nếu đoạn trích chưa đủ dữ kiện, hãy nói rõ và đừng đoán.\n\nĐoạn sách: {content}"
+  }
   },
   "studentMastery": {
     "title": "Năng lực kiến thức",

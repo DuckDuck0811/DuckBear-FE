@@ -22,9 +22,18 @@ Vite sẽ in ra URL local khi khởi chạy. Mặc định ứng dụng dùng `h
 ```dotenv
 VITE_API_BASE_URL=http://localhost:3000
 VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+VITE_ENABLE_FEEDING_GAME=false
 ```
 
-Với đăng nhập Google, dùng OAuth client ID giống giá trị `GOOGLE_CLIENT_ID` trong backend. Khởi động lại Vite sau khi thay đổi biến môi trường. Backend phải cho phép yêu cầu từ frontend origin qua CORS.
+| Biến | Bắt buộc | Mục đích |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Không | Base URL của backend và origin Socket.IO; mặc định `http://localhost:3000` |
+| `VITE_GOOGLE_CLIENT_ID` | Với Google login | OAuth client ID dùng chung với backend |
+| `VITE_ENABLE_FEEDING_GAME` | Không | Bật/tắt tính năng feeding game; mặc định tắt |
+
+Với đăng nhập Google, dùng OAuth client ID giống giá trị `GOOGLE_CLIENT_ID` trong backend. Khởi động lại Vite sau khi thay đổi biến môi trường. Backend phải cho phép frontend origin qua `CORS_ORIGINS`.
+
+Đừng commit `.env.local` hoặc OAuth/client secret thật. File `.env.example` là mẫu cấu hình an toàn.
 
 ## Các lệnh
 
@@ -35,8 +44,33 @@ Chạy tại `FE/FE`:
 | `npm run dev` | Khởi chạy Vite development server |
 | `npm run build` | Tạo production build trong `dist/` |
 | `npm run preview` | Xem trước production build ở local |
-| `npm test` | Chạy bộ test Node.js |
-| `npm run test:e2e` | Chạy end-to-end test bằng Playwright |
+| `npm test` | Chạy unit test Node.js bằng `node --test` |
+| `npm run test:e2e` | Chạy E2E với Playwright |
+
+## Kiểm thử E2E
+
+Playwright sẽ tự khởi backend test và frontend tại các cổng cố định:
+
+- Backend test: `http://127.0.0.1:3301`
+- Frontend test: `http://127.0.0.1:4173`
+- PostgreSQL test: `127.0.0.1:5433`
+
+Chạy từ thư mục `BE`, tạo và migrate database test:
+
+```powershell
+Copy-Item .env.test.example .env.test
+# Đặt POSTGRES_TEST_PASSWORD và dùng cùng password trong E2E_DATABASE_URL.
+docker compose --env-file .env.test -f docker-compose.test.yml up -d
+npm run db:test:migrate
+```
+
+Sau đó chạy Playwright từ `FE/FE`:
+
+```powershell
+npm run test:e2e
+```
+
+Playwright đọc `BE/.env.test`, kiểm tra `E2E_DATABASE_URL` phải trỏ tới database/user `duckbear_test` trên `127.0.0.1:5433` và tự khởi server bằng `npm run start:e2e`. Không chấp nhận database ứng dụng hoặc database production.
 
 ## Tài liệu
 

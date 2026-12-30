@@ -27,8 +27,8 @@ Các lựa chọn dưới đây được suy ra từ implementation hiện có; 
 
 ### Tính nhất quán API
 
-- API dùng hai biến base URL: `VITE_API_BASE_URL` cho client chung và `VITE_API_URL` cho một request keepalive trong `LessonView.vue`.
-- Request keepalive đó đọc `localStorage.token`, trong khi auth store/API client lưu và đọc `accessToken`. Vì vậy header Authorization của request này có thể thiếu sau khi đăng nhập theo luồng thông thường.
+- API client và Socket.IO dùng `VITE_API_BASE_URL`, với fallback `http://localhost:3000` trong source hiện tại.
+- Các request API cần cùng cơ chế bearer token; không tạo một cơ chế auth riêng nếu không được đồng bộ với auth store/API client.
 - `practice` store chuyển lỗi khi tải gợi ý/session thành mảng rỗng; `notebook` store bỏ qua lỗi tải summary và `notifications.refresh()` giữ dữ liệu cache. Trong các luồng này UI có thể không phân biệt được lỗi với danh sách rỗng/dữ liệu cũ.
 - **TODO(BE): cần xác nhận từ repo backend** hợp đồng token, role, các endpoint đang dùng và Socket.IO event/auth contract.
 

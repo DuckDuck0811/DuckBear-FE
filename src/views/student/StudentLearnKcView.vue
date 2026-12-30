@@ -35,7 +35,7 @@
             <span class="lesson-heading__code">{{ data.kc.code }}</span>
           </div>
           <h1 class="text-h4 font-weight-bold mb-2">{{ data.kc.name }}</h1>
-          <p class="text-body-1 text-medium-emphasis mb-0">{{ activeTab === 'learn' ? (isEn ? 'Read the lesson, then continue to a short practice made for this topic.' : 'Đọc bài học bên dưới, rồi chuyển sang bài tập được tạo riêng cho kiến thức này.') : (isEn ? 'Answer each question and review the explanation.' : 'Trả lời từng câu và xem giải thích sau mỗi lượt.') }}</p>
+          <p class="text-body-1 text-medium-emphasis mb-0">{{ activeTab === 'learn' ? (isEn ? 'Read one idea at a time, pause to recall it, and ask for another explanation whenever you need.' : 'Đọc từng ý một, dừng lại tự nhớ lại, và hỏi giải thích thêm khi em cần.') : (isEn ? 'Answer each question and review the explanation.' : 'Trả lời từng câu và xem giải thích sau mỗi lượt.') }}</p>
         </header>
 
         <section class="memory-panel mb-5" aria-live="polite">
@@ -73,64 +73,82 @@
         <v-window v-model="activeTab">
           <v-window-item value="learn">
             <v-card variant="flat" rounded="xl" class="lesson-sheet pa-5 pa-md-8">
-              <template v-if="data.lessons.length">
-                <article
-                  v-for="(lesson, index) in data.lessons"
-                  :key="lesson.id"
-                  class="lesson-content"
-                  :class="{ 'lesson-content--separated': index > 0 }"
-                >
+              <template v-if="currentReadingSection">
+                <div class="reader-progress mb-6">
+                  <div class="d-flex align-center justify-space-between ga-3 mb-2">
+                    <span class="reader-progress__label">{{ isEn ? `Part ${readingIndex + 1} of ${readingSections.length}` : `Phần ${readingIndex + 1}/${readingSections.length}` }}</span>
+                    <span class="reader-progress__hint">{{ isEn ? 'Take your time' : 'Cứ học từ từ nhé' }}</span>
+                  </div>
+                  <v-progress-linear :model-value="((readingIndex + 1) / readingSections.length) * 100" color="primary" height="6" rounded />
+                </div>
+
+                <article class="lesson-content">
                   <div class="lesson-content__eyebrow mb-2">
                     <v-icon icon="mdi-book-open-page-variant" size="16" />
-                    <span>{{ lesson.bookTitle }}<span v-if="lesson.chapterTitle"> · {{ lesson.chapterTitle }}</span></span>
+                    <span>{{ currentReadingSection.bookTitle }}<span v-if="currentReadingSection.chapterTitle"> · {{ currentReadingSection.chapterTitle }}</span></span>
                   </div>
-                  <h2 class="text-h5 font-weight-bold mb-5">{{ lesson.title }}</h2>
-                  <div class="lesson-sections">
-                    <section
-                      v-for="(section, sectionIndex) in parseLessonSections(lesson.content)"
-                      :key="`${lesson.id}-${sectionIndex}`"
-                      class="lesson-section"
-                      :class="`lesson-section--${section.kind}`"
-                    >
-                      <div v-if="section.title" class="lesson-section__heading">
-                        <v-icon :icon="sectionIcon(section.kind)" size="20" />
-                        <h3>{{ section.title }}</h3>
-                      </div>
-                      <div class="lesson-section__text">{{ section.content }}</div>
-                    </section>
-                  </div>
+                  <h2 class="text-h5 font-weight-bold mb-5">{{ currentReadingSection.lessonTitle }}</h2>
+                  <section class="lesson-section" :class="`lesson-section--${currentReadingSection.kind}`">
+                    <div class="lesson-section__heading">
+                      <v-icon :icon="sectionIcon(currentReadingSection.kind)" size="20" />
+                      <h3>{{ readingSectionTitle(currentReadingSection) }}</h3>
+                    </div>
+                    <div class="lesson-section__text">{{ currentReadingSection.content }}</div>
+                  </section>
                 </article>
+
+                <v-card class="reading-pause mt-6 pa-4 pa-md-5" variant="tonal" color="primary" rounded="xl">
+                  <div class="d-flex align-start ga-3">
+                    <v-icon icon="mdi-thought-bubble-outline" size="22" class="mt-1" />
+                    <div>
+                      <div class="font-weight-bold">{{ isEn ? 'Pause and recall' : 'Dừng lại một chút' }}</div>
+                      <p class="reading-pause__text mb-0 mt-1">{{ reflectionPrompt }}</p>
+                    </div>
+                  </div>
+                </v-card>
+
+                <div class="lesson-footer lesson-footer--guided mt-6">
+                  <v-btn variant="outlined" rounded="lg" prepend-icon="mdi-arrow-left" :disabled="readingIndex === 0" @click="readingIndex -= 1">
+                    {{ isEn ? 'Previous part' : 'Phần trước' }}
+                  </v-btn>
+                  <v-btn color="primary" variant="tonal" rounded="lg" prepend-icon="mdi-chat-question-outline" @click="askAiAboutCurrentSection">
+                    {{ isEn ? 'Explain this part' : 'Giải thích thêm phần này' }}
+                  </v-btn>
+                  <v-btn v-if="readingIndex < readingSections.length - 1" color="primary" rounded="lg" append-icon="mdi-arrow-right" @click="readingIndex += 1">
+                    {{ isEn ? 'Next part' : 'Phần tiếp theo' }}
+                  </v-btn>
+                  <v-btn v-else color="primary" rounded="lg" append-icon="mdi-arrow-right" @click="openPractice">
+                    {{ isEn ? 'Ready to practice' : 'Sang phần luyện tập' }}
+                  </v-btn>
+                </div>
               </template>
-              <div v-else class="lesson-empty-state">
-                <v-icon icon="mdi-book-alert-outline" size="32" color="warning" />
-                <div class="lesson-empty-state__title">
-                  {{ isEn ? 'No textbook lesson is linked yet' : 'Chưa có bài giáo trình được gắn cho kiến thức này' }}
-                </div>
-                <p v-if="data.kc.description" class="lesson-empty-state__summary">
-                  <strong>{{ isEn ? 'Topic summary:' : 'Mô tả kiến thức:' }}</strong>
-                  {{ data.kc.description }}
-                </p>
-              </div>
 
-              <v-alert
-                v-if="!data.lessons.length && data.kc.description"
-                type="info"
-                variant="tonal"
-                rounded="lg"
-                class="mt-5"
-              >
-                {{ isEn ? 'Ask your teacher or an administrator to link the relevant lesson from an available textbook.' : 'Giáo viên hoặc quản trị viên cần gắn bài học phù hợp từ giáo trình đã có và được cấp quyền truy cập.' }}
-              </v-alert>
-
-              <div class="lesson-footer mt-8">
-                <div class="lesson-footer__copy">
-                  <v-icon icon="mdi-check-circle-outline" color="success" size="22" />
-                  <span>{{ isEn ? 'Ready to check what you learned?' : 'Em đã đọc xong bài học chưa?' }}</span>
+              <template v-else>
+                <div class="lesson-empty-state">
+                  <v-icon icon="mdi-book-alert-outline" size="32" color="warning" />
+                  <div class="lesson-empty-state__title">
+                    {{ isEn ? 'No textbook lesson is linked yet' : 'Chưa có bài giáo trình được gắn cho kiến thức này' }}
+                  </div>
+                  <p v-if="data.kc.description" class="lesson-empty-state__summary">
+                    <strong>{{ isEn ? 'Topic summary:' : 'Mô tả kiến thức:' }}</strong>
+                    {{ data.kc.description }}
+                  </p>
                 </div>
-                <v-btn color="primary" rounded="lg" append-icon="mdi-arrow-right" size="large" @click="openPractice">
-                  {{ isEn ? 'I’m done learning · Go to practice' : 'Em học xong · Sang bài tập' }}
-                </v-btn>
-              </div>
+
+                <v-alert v-if="data.kc.description" type="info" variant="tonal" rounded="lg" class="mt-5">
+                  {{ isEn ? 'Ask your teacher or an administrator to link the relevant lesson from an available textbook.' : 'Giáo viên hoặc quản trị viên cần gắn bài học phù hợp từ giáo trình đã có và được cấp quyền truy cập.' }}
+                </v-alert>
+
+                <div class="lesson-footer mt-8">
+                  <div class="lesson-footer__copy">
+                    <v-icon icon="mdi-check-circle-outline" color="success" size="22" />
+                    <span>{{ isEn ? 'Ready to check what you learned?' : 'Sẵn sàng thử xem em đã hiểu đến đâu chưa?' }}</span>
+                  </div>
+                  <v-btn color="primary" rounded="lg" append-icon="mdi-arrow-right" size="large" @click="openPractice">
+                    {{ isEn ? 'Go to practice' : 'Sang phần luyện tập' }}
+                  </v-btn>
+                </div>
+              </template>
             </v-card>
           </v-window-item>
 
@@ -226,7 +244,7 @@ import { usePracticeStore } from '../../stores/practice';
 import { useGamificationStore } from '../../stores/gamification';
 import DuckBearFeedingGame from '../../components/practice/DuckBearFeedingGame.vue';
 
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const isEn = computed(() => locale.value === 'en');
 const feedingGameEnvValue = import.meta.env.VITE_ENABLE_FEEDING_GAME;
 const enableFeedingGame = feedingGameEnvValue === 'true';
@@ -243,6 +261,7 @@ const activeTab = ref('learn');
 const practiceLoaded = ref(false);
 const questionIndex = ref(0);
 const selectedOptionId = ref(null);
+const readingIndex = ref(0);
 
 const lessonSectionKinds = {
   'MUC TIEU': { title: 'Mục tiêu', kind: 'goal' },
@@ -254,10 +273,31 @@ const lessonSectionKinds = {
 };
 const lessonReadSaved = ref(false);
 
+const readingSections = computed(() => (data.value?.lessons || []).flatMap((lesson) =>
+  parseLessonSections(lesson.content).map((section, index) => ({
+    ...section,
+    key: `${lesson.id}-${index}`,
+    lessonTitle: lesson.title,
+    bookTitle: lesson.bookTitle,
+    chapterTitle: lesson.chapterTitle,
+  })),
+));
+const currentReadingSection = computed(() => readingSections.value[readingIndex.value] || null);
 const session = computed(() => practiceStore.currentSession);
 const summary = computed(() => practiceStore.summary);
 const currentQuestion = computed(() => session.value?.questions?.[questionIndex.value] ?? null);
 const currentAnswer = computed(() => currentQuestion.value ? practiceStore.answers[currentQuestion.value.id] ?? null : null);
+const reflectionPrompt = computed(() => {
+  const kind = currentReadingSection.value?.kind;
+  const prompts = {
+    goal: isEn.value ? 'What do you think you will be able to explain after this lesson?' : 'Em thử đoán xem học xong bài này mình sẽ giải thích được điều gì nhé.',
+    learn: isEn.value ? 'Try explaining the main idea in your own words before moving on.' : 'Trước khi đọc tiếp, em thử nói lại ý chính bằng lời của mình nhé.',
+    example: isEn.value ? 'Which idea from the explanation helped make this example work?' : 'Ý nào trong phần giải thích đã giúp mình làm được ví dụ này?',
+    remember: isEn.value ? 'Look away for a moment: what is the one thing you want to remember?' : 'Em thử nhìn sang chỗ khác một chút: điều quan trọng nhất em muốn nhớ là gì?',
+    try: isEn.value ? 'Try this step yourself first. It is okay to be unsure; practice comes next.' : 'Em thử tự làm phần này trước nhé. Chưa chắc cũng không sao, phần luyện tập sẽ giúp mình củng cố.',
+  };
+  return prompts[kind] || (isEn.value ? 'Pause and summarize this part in one sentence.' : 'Em thử tóm tắt phần này bằng một câu nhé.');
+});
 const progressLabel = computed(() => {
   if (data.value?.progress.status === 'REVIEW') return isEn.value ? 'Ready for review' : 'Đến lúc ôn lại';
   if (data.value?.progress.status === 'MASTERED') return isEn.value ? 'Strongly remembered' : 'Đã ghi nhớ tốt';
@@ -322,10 +362,38 @@ function sectionIcon(kind) {
   }[kind] || 'mdi-book-open-page-variant';
 }
 
+function readingSectionTitle(section) {
+  const keys = {
+    goal: 'studentPath.reader.goal',
+    learn: 'studentPath.reader.learn',
+    example: 'studentPath.reader.example',
+    remember: 'studentPath.reader.remember',
+    try: 'studentPath.reader.try',
+  };
+  return keys[section.kind] ? t(keys[section.kind]) : section.title || section.lessonTitle;
+}
+
+function askAiAboutCurrentSection() {
+  const section = currentReadingSection.value;
+  if (!section) return;
+  const excerpt = section.content.slice(0, 850);
+  const prompt = t('studentPath.reader.aiPrompt', {
+    topic: data.value.kc.name,
+    grade: data.value.kc.gradeLevel
+      ? (isEn.value ? `grade ${data.value.kc.gradeLevel}` : `lớp ${data.value.kc.gradeLevel}`)
+      : (isEn.value ? 'their current level' : 'đúng trình độ của em'),
+    section: readingSectionTitle(section),
+    lesson: section.lessonTitle,
+    content: excerpt,
+  });
+  window.dispatchEvent(new CustomEvent('open-learning-chatbot', { detail: { prompt } }));
+}
+
 async function loadKc() {
   loading.value = true;
   loadError.value = '';
   data.value = null;
+  readingIndex.value = 0;
   practiceLoaded.value = false;
   lessonReadSaved.value = false;
   activeTab.value = 'learn';
@@ -564,6 +632,38 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   box-shadow: 0 8px 28px rgba(30, 55, 95, 0.06);
 }
 
+.reader-progress__label {
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.reader-progress__hint {
+  color: rgb(var(--v-theme-on-surface-variant));
+  font-size: 0.9rem;
+}
+
+.reading-pause {
+  border: 1px solid rgba(var(--v-theme-primary), 0.12);
+}
+
+.reading-pause__text {
+  max-width: 72ch;
+  line-height: 1.6;
+}
+
+.lesson-footer--guided {
+  flex-wrap: wrap;
+}
+
+.lesson-footer--guided :deep(.v-btn) {
+  min-height: 44px;
+}
+
+.lesson-footer--guided :deep(.v-btn:last-child) {
+  margin-left: auto;
+}
+
 .question-prompt {
   padding: 20px 22px;
   border-radius: 16px;
@@ -733,6 +833,14 @@ watch(() => route.params.kcId, loadKc, { immediate: true });
   .lesson-footer {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .lesson-footer--guided :deep(.v-btn:last-child) {
+    margin-left: 0;
+  }
+
+  .lesson-footer--guided :deep(.v-btn) {
+    width: 100%;
   }
 
   .lesson-footer :deep(.v-btn) {
