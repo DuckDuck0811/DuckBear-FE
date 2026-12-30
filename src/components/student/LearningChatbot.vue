@@ -112,7 +112,12 @@ import { api } from "../../services/api";
 const auth = useAuthStore();
 const open = ref(false);
 
-function handleOpenEvent() {
+function handleOpenEvent(event) {
+  const prompt = event?.detail?.prompt;
+  if (typeof prompt === 'string' && prompt.trim()) {
+    draft.value = prompt.trim().slice(0, 1500);
+    error.value = '';
+  }
   open.value = true;
 }
 

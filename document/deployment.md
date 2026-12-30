@@ -10,11 +10,11 @@ Giá trị được nhúng vào client khi chạy Vite/build; không đưa secre
 
 | Tên | Mục đích | Bắt buộc? |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | Base URL của API dùng bởi `services/api.js` và origin Socket.IO. Code có fallback local; cần đặt URL production trước khi build để gọi đúng backend. | Không bắt buộc với code hiện tại; cần cấu hình cho production. |
-| `VITE_GOOGLE_CLIENT_ID` | Client ID dùng để khởi tạo Google Identity Services trên trang đăng nhập. Nếu để trống, client bỏ qua việc tải/khởi tạo nút Google. | Không; chỉ cần khi bật đăng nhập Google. |
-| `VITE_API_URL` | Base URL riêng được `views/lessons/LessonView.vue` dùng khi gửi tiến độ đọc bằng `fetch` với keepalive. Code có fallback local. | Không bắt buộc với code hiện tại; phải đặt cùng API production nếu cần chức năng này. |
+| `VITE_API_BASE_URL` | Base URL của API dùng bởi `services/api.js` và origin Socket.IO. Code có fallback local `http://localhost:3000`; đặt URL production trước khi build để gọi đúng backend. | Không bắt buộc với code local; bắt buộc cấu hình cho production. |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID dùng để khởi tạo Google Identity Services trên trang đăng nhập. Nếu để trống, client không khởi tạo nút Google. | Không; chỉ cần khi bật đăng nhập Google. |
+| `VITE_ENABLE_FEEDING_GAME` | Bật/tắt feeding game. | Không; mặc định tắt. |
 
-`VITE_API_URL` không có trong `.env.example`; hiện có hai biến API base URL khác nhau trong source. Kiểm tra cả hai trước khi phát hành.
+Chỉ các biến `VITE_*` được liệt kê trong `.env.example` và source hiện tại mới nên được dùng làm contract môi trường. Không thêm secret vào các biến này vì giá trị được nhúng vào JavaScript chạy ở trình duyệt.
 
 ## Build và preview
 
@@ -38,7 +38,7 @@ Build production được tạo trong `dist/`. `npm run preview` phục vụ bui
 ## Checklist trước production
 
 - [ ] Dùng phiên bản Node.js được Vite 8 hỗ trợ và cài dependency bằng `npm ci`.
-- [ ] Đặt `VITE_API_BASE_URL` và `VITE_API_URL` đúng với API production trước khi build.
+- [ ] Đặt `VITE_API_BASE_URL` đúng với API production trước khi build.
 - [ ] Chỉ cấu hình `VITE_GOOGLE_CLIENT_ID` nếu cần Google sign-in; không đưa secret vào client bundle.
 - [ ] Chạy `npm test` và `npm run test:e2e` trong môi trường có đủ dịch vụ cần thiết.
 - [ ] Chạy `npm run build`, kiểm tra `dist/` và thử deep link trên static host.
