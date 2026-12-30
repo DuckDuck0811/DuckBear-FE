@@ -99,6 +99,48 @@
       </v-card>
 
       <!-- ③ Question list: tabs + chapter filter -->
+      <v-card v-if="bookGroups.length" rounded="xl" border elevation="0" class="pa-4 mb-5">
+        <div class="d-flex align-center ga-2 mb-1">
+          <v-icon color="primary">mdi-bookshelf</v-icon>
+          <h2 class="text-subtitle-1 font-weight-bold">Câu cần ôn theo sách</h2>
+        </div>
+        <p class="text-body-2 text-medium-emphasis mb-3">
+          Xem sách nào còn nhiều câu cần củng cố, rồi chọn chương để bắt đầu ôn.
+        </p>
+        <v-expansion-panels multiple variant="accordion">
+          <v-expansion-panel v-for="book in bookGroups" :key="book.title" rounded="lg">
+            <v-expansion-panel-title>
+              <div class="d-flex flex-wrap align-center justify-space-between ga-2 w-100 pr-3">
+                <span class="font-weight-medium">{{ book.title }}</span>
+                <div class="d-flex flex-wrap ga-2">
+                  <v-chip size="small" color="warning" variant="tonal">{{ book.active }} câu cần ôn</v-chip>
+                  <v-chip size="small" color="error" variant="tonal">{{ book.dueCount }} đến hạn</v-chip>
+                  <v-chip size="small" color="success" variant="tonal">{{ book.mastered }} đã vững</v-chip>
+                </div>
+              </div>
+            </v-expansion-panel-title>
+            <v-expansion-panel-text>
+              <v-list density="compact" class="pa-0">
+                <v-list-item v-for="chapter in book.chapters" :key="chapter.chapterId" class="px-0">
+                  <v-list-item-title>{{ chapter.title }}</v-list-item-title>
+                  <v-list-item-subtitle>
+                    {{ chapter.active }} câu cần ôn · {{ chapter.dueCount }} đến hạn · {{ chapter.mastered }} đã vững
+                  </v-list-item-subtitle>
+                  <template #append>
+                    <v-btn
+                      size="small"
+                      variant="tonal"
+                      color="primary"
+                      :to="`/student/notebook/review?mode=chapter&chapterId=${chapter.chapterId}`"
+                    >Ôn chương</v-btn>
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </v-card>
+
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
         <FilterChips v-model="activeTab" :items="tabItems" />
         <v-select
@@ -298,42 +340,6 @@
                   </div>
                 </v-card>
 
-                <!-- Weak chapters -->
-                <div v-if="stats.weakChapters?.length" class="mb-2">
-                  <div class="text-subtitle-2 font-weight-bold mb-3">{{ t('notebook.weakChapters.title') }}</div>
-                  <div class="d-flex flex-column ga-3">
-                    <div
-                      v-for="ch in stats.weakChapters"
-                      :key="ch.chapterId"
-                      class="d-flex flex-wrap align-center justify-space-between ga-3"
-                    >
-                      <div class="flex-grow-1" style="min-width: 220px">
-                        <div class="d-flex align-center justify-space-between mb-1">
-                          <span class="text-body-2 font-weight-medium">{{ ch.title }}</span>
-                          <span class="text-caption text-medium-emphasis">
-                            {{ ch.mastered }}/{{ ch.active + ch.mastered }} {{ t('notebook.tabs.mastered') }}
-                          </span>
-                        </div>
-                        <v-progress-linear
-                          :model-value="chapterProgress(ch)"
-                          color="success"
-                          bg-color="grey-lighten-3"
-                          height="6"
-                          rounded
-                        />
-                      </div>
-                      <v-btn
-                        size="small"
-                        variant="tonal"
-                        color="primary"
-                        rounded="lg"
-                        :to="`/student/notebook/review?mode=chapter&chapterId=${ch.chapterId}`"
-                      >
-                        {{ t('notebook.weakChapters.reviewChapter') }}
-                      </v-btn>
-                    </div>
-                  </div>
-                </div>
               </template>
 
               <v-alert v-if="statsError" type="error" variant="tonal" density="compact">
@@ -398,6 +404,22 @@ const dueToday = computed(() => notebookStore.summary.dueToday ?? 0);
 
 const chapterOptions = computed(() => chapters.value);
 
+const bookGroups = computed(() => {
+  const groups = new Map();
+  for (const chapter of chapters.value) {
+    const title = chapter.bookTitle || 'Sách chưa phân loại';
+    if (!groups.has(title)) {
+      groups.set(title, { title, active: 0, mastered: 0, dueCount: 0, chapters: [] });
+    }
+    const book = groups.get(title);
+    book.active += Number(chapter.active || 0);
+    book.mastered += Number(chapter.mastered || 0);
+    book.dueCount += Number(chapter.dueCount || 0);
+    book.chapters.push(chapter);
+  }
+  return [...groups.values()].sort((a, b) => b.active - a.active || a.title.localeCompare(b.title, 'vi'));
+});
+
 const tabItems = computed(() => [
   { value: 'due',      label: `${t('notebook.tabs.due')} (${notebookStore.summary.dueToday})` },
   { value: 'active',   label: `${t('notebook.tabs.active')} (${notebookStore.summary.active})` },
@@ -441,11 +463,6 @@ function formatNextReview(item) {
   if (diffMs <= 0) return t('notebook.dueNow');
   const days = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
   return t('notebook.reviewInDays', { days });
-}
-
-function chapterProgress(ch) {
-  const total = ch.active + ch.mastered;
-  return total > 0 ? Math.round((ch.mastered / total) * 100) : 0;
 }
 
 function openDetail(questionId) {

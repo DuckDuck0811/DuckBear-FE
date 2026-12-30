@@ -6,7 +6,7 @@
       <div>
         <h1 class="text-h5 font-weight-bold mb-1">Năng lực kiến thức</h1>
         <p class="text-body-2 text-medium-emphasis mb-0">
-          Theo dõi điểm mạnh, lỗ hổng kiến thức và gợi ý ôn tập
+          Theo dõi kết quả làm bài theo từng kiến thức, kèm số câu đúng và nguồn ghi nhận.
         </p>
       </div>
       <v-btn
@@ -48,8 +48,8 @@
               <v-icon icon="mdi-chart-arc" />
             </v-avatar>
             <div>
-              <div class="text-caption text-medium-emphasis">Đã đánh giá</div>
-              <div class="text-h6 font-weight-bold">{{ evaluatedCount }} / {{ items.length }}</div>
+              <div class="text-caption text-medium-emphasis">Đã có đánh giá sơ bộ</div>
+              <div class="text-h6 font-weight-bold">{{ evaluatedCount }} / {{ summary.totalItems }}</div>
             </div>
           </v-card>
         </v-col>
@@ -90,7 +90,8 @@
               <v-chip size="x-small" class="ml-2" variant="tonal" color="primary">{{ kc.subject }}</v-chip>
             </template>
             <template #subtitle>
-              Mức đạt: <strong>{{ kc.masteryScore ?? 0 }}%</strong> · {{ kc.attemptCount }} lượt làm
+              {{ kc.correctCount }} / {{ kc.attemptCount }} câu đúng ·
+              {{ kc.masteryScore ?? 0 }}% mức nắm vững
             </template>
             <template #append>
               <div class="d-flex ga-2">
@@ -108,7 +109,7 @@
                   size="small"
                   variant="flat"
                   rounded="pill"
-                  to="/student/notebook"
+                  :to="practiceLink(kc)"
                 >
                   Luyện tập
                 </v-btn>
@@ -188,8 +189,35 @@
                 </v-chip>
               </div>
               <div class="text-subtitle-2 font-weight-bold mb-1">{{ kc.name }}</div>
-              <div class="text-caption text-medium-emphasis mb-3">
-                {{ kc.code }} · {{ kc.attemptCount }} lượt làm
+              <div class="text-caption text-medium-emphasis mb-2">
+                {{ kc.code }} · {{ kc.attemptCount }} câu đã ghi nhận
+              </div>
+
+              <div class="mastery-evidence mb-3">
+                <div class="d-flex align-center justify-space-between text-body-2">
+                  <span class="text-medium-emphasis">Trả lời đúng</span>
+                  <strong>{{ kc.correctCount }} / {{ kc.attemptCount }} câu</strong>
+                </div>
+                <div class="d-flex flex-wrap ga-1 mt-2">
+                  <v-chip v-if="kc.sourceCounts?.practice" size="x-small" variant="tonal" color="primary">
+                    Luyện tập · {{ kc.sourceCounts.practice }} câu
+                  </v-chip>
+                  <v-chip v-if="kc.sourceCounts?.assignment" size="x-small" variant="tonal" color="secondary">
+                    Bài tập · {{ kc.sourceCounts.assignment }} câu
+                  </v-chip>
+                  <v-chip v-if="kc.sourceCounts?.mockExam" size="x-small" variant="tonal" color="info">
+                    Thi thử · {{ kc.sourceCounts.mockExam }} câu
+                  </v-chip>
+                  <v-chip v-if="kc.sourceCounts?.wrongReview" size="x-small" variant="tonal" color="warning">
+                    Ôn câu sai · {{ kc.sourceCounts.wrongReview }} câu
+                  </v-chip>
+                  <span v-if="kc.attemptCount === 0" class="text-caption text-medium-emphasis">
+                    Chưa có câu trả lời được ghi nhận
+                  </span>
+                </div>
+                <div v-if="kc.lastPracticedAt" class="text-caption text-medium-emphasis mt-2">
+                  Gần nhất: {{ formatDate(kc.lastPracticedAt) }}
+                </div>
               </div>
 
               <template v-if="kc.confidenceLevel !== 'INSUFFICIENT_DATA'">
@@ -203,15 +231,33 @@
                   height="8"
                   rounded
                 />
+                <div class="text-caption text-medium-emphasis mt-1">
+                  Điểm này ưu tiên câu trả lời gần đây; số câu đúng phía trên là kết quả thô.
+                </div>
               </template>
-              <div v-else class="text-caption text-medium-emphasis font-italic">
-                Cần tối thiểu 3 lượt làm để đánh giá sơ bộ
+              <div v-else class="mastery-confidence text-caption text-medium-emphasis">
+                Cần thêm {{ Math.max(0, 3 - kc.attemptCount) }} câu để có đánh giá sơ bộ. Từ 6 câu, kết quả mới được xem là đủ tin cậy.
+              </div>
+              <div v-if="kc.confidenceLevel === 'LOW_CONFIDENCE'" class="mastery-confidence text-caption text-info mt-2">
+                Đánh giá sơ bộ từ {{ kc.attemptCount }} câu; cần {{ Math.max(0, 6 - kc.attemptCount) }} câu nữa để tăng độ tin cậy.
+              </div>
+              <div v-else-if="kc.confidenceLevel === 'RELIABLE'" class="mastery-confidence text-caption text-success mt-2">
+                Đủ {{ kc.attemptCount }} câu trả lời để phân loại mức độ nắm vững.
               </div>
             </div>
 
-            <div class="d-flex justify-end mt-3 pt-2 border-t">
+            <div class="d-flex flex-wrap justify-end ga-1 mt-3 pt-2 border-t">
               <v-btn
-                size="x-small"
+                size="small"
+                variant="tonal"
+                color="primary"
+                prepend-icon="mdi-pencil-outline"
+                :to="practiceLink(kc)"
+              >
+                Luyện kiến thức này
+              </v-btn>
+              <v-btn
+                size="small"
                 variant="text"
                 color="primary"
                 prepend-icon="mdi-book-open-outline"
@@ -258,6 +304,14 @@ const filterStatus = ref(null);
 const onlyPracticed = ref(false);
 const page = ref(1);
 const pageSize = 10;
+
+function practiceLink(kc) {
+  return { path: '/student/practice', query: { kcId: String(kc.kcId), kcName: kc.name } };
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value));
+}
 
 const evaluatedCount = computed(
   () => summary.value.evaluatedCount,

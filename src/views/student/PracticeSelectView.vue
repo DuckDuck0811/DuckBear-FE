@@ -97,7 +97,7 @@
               block
               rounded="lg"
               :loading="store.generating"
-              :disabled="!selectedLessonId"
+              :disabled="!selectedLessonId || store.generating"
               @click="route.query.kcId ? startKcPractice(selectedLessonId) : startWithLesson(selectedLessonId, 'LESSON')"
             >
               <v-icon start>mdi-lightning-bolt</v-icon>
@@ -228,13 +228,14 @@ async function startWithLesson(lessonId, mode) {
   } catch (err) {
     const status = err?.status;
     if (status === 403) errorMsg.value = t("practice.error403");
-    else if (status === 429) errorMsg.value = t("practice.error429");
+    else if (status === 429) errorMsg.value = err?.message || t("practice.error429");
     else if (status === 503) errorMsg.value = t("practice.error503");
     else errorMsg.value = err?.message || t("practice.error503");
   }
 }
 
 async function startKcPractice(fallbackLessonId) {
+  if (store.generating) return;
   const kcId = Number(route.query.kcId);
   if (!Number.isInteger(kcId) || kcId < 1) return;
 
@@ -248,7 +249,9 @@ async function startKcPractice(fallbackLessonId) {
   } catch (err) {
     errorMsg.value = err?.status === 400
       ? t("practice.kcNoQuestions")
-      : err?.message || t("practice.error503");
+      : err?.status === 429
+        ? err?.message || t("practice.error429")
+        : err?.message || t("practice.error503");
   }
 }
 
