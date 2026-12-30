@@ -255,13 +255,13 @@
           <!-- Action row -->
           <div class="d-flex align-center justify-end flex-wrap ga-3">
             <v-btn
-              v-if="reviewResult && !reviewResult.isCorrect && !current.answerLocked"
+              v-if="reviewResult && !reviewResult.isCorrect && !currentItem.answerLocked"
               variant="tonal"
               color="secondary"
               size="large"
               rounded="lg"
               :loading="practiceStarting"
-              @click="startPractice({ mode: 'SIMILAR', questionId: current.questionId, count: 3 })"
+              @click="startPractice({ mode: 'SIMILAR', questionId: currentItem.questionId, count: 3 })"
             >
               <v-icon start>mdi-lightning-bolt-outline</v-icon>
               {{ t("notebook.practice.similarBtn") }}
@@ -440,7 +440,7 @@ function openDetail(questionId) {
 }
 
 async function handleExplainCurrent() {
-  const q = currentQuestion.value;
+  const q = currentItem.value;
   if (!q || explainLoading.value) return;
   const cacheKey = `${q.questionId}:${reviewResult.value?.selectedOptionId ?? ""}`;
   if (explainSessionCache.has(cacheKey)) {
