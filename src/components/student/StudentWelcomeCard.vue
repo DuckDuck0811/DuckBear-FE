@@ -1,5 +1,5 @@
 <template>
-  <v-card class="student-welcome pa-6 pa-md-8 mb-7" rounded="xl">
+  <v-card class="student-welcome pa-6 pa-md-8 h-100" rounded="xl">
     <div
       class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between ga-5"
     >

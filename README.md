@@ -76,31 +76,64 @@ Playwright đọc `BE/.env.test`, kiểm tra `E2E_DATABASE_URL` phải trỏ t�
 
 Xem [mục lục tài liệu frontend](./document/README.md) về kiến trúc, routing và quyền truy cập, state và dữ liệu, i18n và UI, kiểm thử, triển khai và quyết định kỹ thuật.
 
+## Tóm tắt đầy đủ chức năng frontend
+
+| Nhóm màn hình | Chức năng chính | Vai trò |
+| --- | --- | --- |
+| Auth | Login thường/admin, đăng ký theo role, Google login, quên/đặt lại mật khẩu, profile | Tất cả; route role-specific |
+| Thư viện | Danh sách môn/sách/chương/bài, tìm bài, xem chi tiết, hoàn thành, lưu vị trí đọc, quiz nhanh | Tất cả khi được backend cấp quyền |
+| Ghi chú | Highlight/annotation trong LessonView và quản lý ghi chú trong `/student/notes` | Học sinh |
+| Dashboard học sinh | Tiến độ, XP/streak/huy hiệu, bài tập và điều hướng nhóm học tập | Học sinh |
+| Lớp | Danh sách lớp, tham gia bằng mã, chi tiết lớp, thành viên/sơ đồ chỗ ngồi và request | Học sinh, Giáo viên, Admin |
+| Bài tập | Danh sách, tạo/chọn đề, làm bài, kiểm tra đáp án, nộp bài và lịch sử kết quả | Học sinh, Giáo viên, Admin |
+| Bài tự luận | Tạo/lịch/bài nộp, upload/tệp, xem chi tiết và chấm | Học sinh, Giáo viên, Admin |
+| Ngân hàng | Question bank, public/copy/import, exam bank và tạo đề | Giáo viên, Admin |
+| Thi thử | Setup, countdown, lưu đáp án, sự kiện màn hình, submit và trang kết quả | Học sinh |
+| Practice | Chọn nguồn luyện, tạo session, trả lời câu, finish và xem kết quả | Học sinh |
+| Notebook | Lọc câu sai, ôn, tạo session, practice, stats và đổi ngôn ngữ | Học sinh |
+| Flashcard | List deck, tạo deck, tạo từ lesson, quản lý card và review Leitner | Học sinh |
+| AI | Assistant dashboard/coach, refresh gợi ý và chatbot nội dung học tập | Học sinh, Giáo viên |
+| Gamification | XP, streak, huy hiệu, leaderboard và tùy chọn ẩn danh | Học sinh |
+| KC/mastery | Dashboard mastery, lộ trình, trang học theo KC, quản lý KC/prerequisite và ghim pin | Học sinh, Giáo viên, Admin |
+| Lịch | Lịch học/lịch dạy, deadline và chi tiết bài tập/bài tự luận | Học sinh, Giáo viên |
+| Báo cáo | Tiến độ lớp, từng học sinh và activity log | Giáo viên, Admin |
+| Quản trị | Tài khoản, môn học/chương trình, curriculum và KC | Admin |
+| Thông báo realtime | Nhận sự kiện Socket.IO và hiển thị thông báo/phản hồi UI | Theo role đã đăng nhập |
+
 ## Các route
 
 Router yêu cầu người dùng đã đăng nhập cho các trang ứng dụng và chuyển hướng người dùng không đủ role. Các route tài khoản công khai gồm đăng nhập, đăng ký và khôi phục mật khẩu.
 
 | Route | Mục đích | Quyền truy cập |
 | --- | --- | --- |
-| `/login`, `/ops/7f3a9c/entry` | Đăng nhập, gồm cả cổng admin | Công khai |
-| `/register`, `/register/:role` | Chọn role hoặc đăng ký | Công khai |
-| `/forgot-password`, `/reset-password` | Khôi phục tài khoản | Công khai |
-| `/` và `/books/:id`, `/lessons/:id` | Duyệt sách và học bài | Người dùng đã đăng nhập |
-| `/student`, `/results` | Bảng điều khiển học sinh và lịch sử lượt làm | Học sinh |
-| `/student/notebook`, `/student/notebook/review` | Ôn câu hỏi đã lưu | Học sinh |
-| `/student/leaderboard`, `/student/assistant` | Bảng xếp hạng và trợ lý học tập | Học sinh |
-| `/student/practice`, `/student/practice/session/:id` | Phiên luyện tập | Học sinh |
-| `/student/mastery`, `/student/path`, `/student/learn/:kcId` | Mức độ thành thạo, lộ trình học và nội dung/luyện tập theo kiến thức | Học sinh |
-| `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Cấu hình thi thử có giờ, làm bài và xem kết quả | Học sinh |
-| `/classes`, `/classes/:id` | Danh sách lớp và chi tiết lớp | Người dùng đã đăng nhập; chi tiết dành cho giáo viên/admin |
-| `/manual-assignments`, `/classes/:id/manual-assignments` | Bài tập thủ công trong lớp | Học sinh, giáo viên, admin |
-| `/assignments`, `/assignments/:id/do` | Danh sách bài tập và làm bài | Người dùng đã đăng nhập; làm bài dành cho học sinh |
-| `/submissions`, `/submissions/:assignmentId` | Xem bài nộp | Giáo viên/admin; chi tiết dành cho giáo viên |
-| `/question-bank`, `/exam-bank` | Quản lý câu hỏi và đề thi | Giáo viên/admin |
-| `/schedule`, `/teacher/progress`, `/activity-log` | Lịch, tiến độ và hoạt động bài tập | Giới hạn theo role |
-| `/teacher/pins` | Ghim cột mốc học tập cho lớp hoặc từng học sinh | Giáo viên, admin |
-| `/teacher/kc`, `/admin/kc`, `/teacher/mastery` | Quản lý KC, gắn kiến thức và xem mức độ thành thạo của lớp/học sinh | Giáo viên, admin |
-| `/profile`, `/admin/accounts` | Hồ sơ và quản lý tài khoản | Người dùng đã đăng nhập; quản lý tài khoản dành cho admin |
+| `/login`, `/ops/7f3a9c/entry` | Đăng nhập thường và cổng admin riêng | Công khai |
+| `/register`, `/register/:role` | Chọn role và đăng ký tài khoản | Công khai |
+| `/forgot-password`, `/reset-password` | Yêu cầu OTP và đặt lại mật khẩu | Công khai |
+| `/profile` | Xem và cập nhật hồ sơ | Người dùng đã đăng nhập |
+| `/` và `/books/:id` | Thư viện môn học/sách, catalog và tiến độ đọc | Người dùng đã đăng nhập |
+| `/lessons/:id` | Nội dung bài học, quiz, ghi chú/annotation và đọc vị trí | Người dùng đã đăng nhập |
+| `/student` và `/results` | Dashboard học sinh, XP/streak, bài đã làm và lịch sử kết quả | Học sinh |
+| `/student/notebook`, `/student/notebook/review`, `/student/notebook/practice/:sessionId` | Sổ câu sai, ôn tập, phiên luyện và thống kê | Học sinh |
+| `/student/flashcards`, `/student/flashcards/decks/:id`, `/student/flashcards/decks/:id/review` | Danh sách deck, quản lý card và phiên ôn Leitner | Học sinh |
+| `/student/leaderboard` | Bảng xếp hạng và thống kê gamification | Học sinh |
+| `/student/assistant` | AI coach: tổng quan, gợi ý học tập và làm mới đề xuất | Học sinh |
+| `/student/practice`, `/student/practice/session/:id` | Gợi ý luyện tập và phiên trả lời theo bài học/KC | Học sinh |
+| `/student/mastery`, `/student/path`, `/student/learn/:kcId` | Mastery, lộ trình thích ứng, nội dung và bài luyện theo KC | Học sinh |
+| `/student/mock-exam`, `/student/mock-exam/:id`, `/student/mock-exam/:id/result` | Thi thử có giờ, màn làm bài, lưu đáp án và xem phân tích kết quả | Học sinh |
+| `/student/notes` | Quản lý ghi chú/annotation học sinh | Học sinh |
+| `/classes`, `/classes/:id` | Danh sách, tạo/tham gia lớp và chi tiết lớp | Người dùng đã đăng nhập; thao tác theo role |
+| `/manual-assignments`, `/classes/:id/manual-assignments` | Bài tập thủ công cá nhân/lớp, nộp và chấm bài | Học sinh, Giáo viên |
+| `/assignments`, `/assignments/:id/do` | Danh sách bài tập và màn làm bài | Người dùng đã đăng nhập; làm bài dành cho học sinh |
+| `/submissions`, `/submissions/:assignmentId` | Danh sách bài nộp và chi tiết bài nộp | Giáo viên/Admin |
+| `/question-bank`, `/exam-bank` | Ngân hàng câu hỏi, tạo/import câu hỏi và đề thi | Giáo viên/Admin |
+| `/schedule` | Lịch học/lịch dạy theo vai trò | Học sinh, Giáo viên |
+| `/activity-log` | Nhật ký hoạt động lớp và bài tập | Giới hạn theo role |
+| `/teacher/progress` | Tổng quan tiến độ lớp và từng học sinh | Giáo viên |
+| `/teacher/pins` | Ghim cột mốc KC cho lớp/học sinh | Giáo viên |
+| `/teacher/kc`, `/admin/kc` | Quản lý KC, quan hệ phụ thuộc và gắn KC vào nội dung/câu hỏi | Giáo viên/Admin |
+| `/teacher/mastery` | Mastery của lớp/học sinh theo Knowledge Component | Giáo viên |
+| `/admin/subjects`, `/admin/curriculum` | Quản lý môn học, sách, chương, bài học và câu hỏi | Admin |
+| `/admin/accounts` | Quản lý tài khoản, role và trạng thái kích hoạt | Admin |
 
 ## Cấu trúc dự án
 
@@ -121,6 +154,23 @@ src/
 ├── App.vue
 └── main.js       # Khởi tạo Vue, router, Pinia, Vuetify và i18n
 ```
+
+## Chức năng mới và hạng mục chưa triển khai
+
+| Hạng mục | Trạng thái FE | Ghi chú |
+| --- | --- | --- |
+| Dashboard mastery và lộ trình | Đã có | `/student/mastery`, `/student/path`, `/student/learn/:kcId`. |
+| Quản lý/gắn KC | Đã có | `/teacher/kc`, `/admin/kc`, `/teacher/mastery`. |
+| Ghim cột mốc | Đã có | Tạo/xóa pin cho lớp/học sinh tại `/teacher/pins`; sửa pin chưa có UI. |
+| Thi thử Student | Đã có | Setup, phòng thi và trang kết quả. |
+| Flashcard | Đã có | Danh sách deck, tạo deck, ôn card và review. |
+| Ghi chú bài học | Đã có | Highlight/ghi chú trong LessonView và trang `/student/notes`. |
+| Live Kahoot/quiz realtime | Chưa thấy | Chưa thấy route hoặc component phiên quiz trực tiếp. |
+| Tìm kiếm toàn văn bài học | Chưa thấy | Tìm kiếm UI hiện dựa trên tiêu đề/bộ lọc, chưa thấy tìm trong thân bài. |
+| Push notification ngoài trình duyệt | Chưa xác minh | Socket.IO và notification DB đã có; chưa thấy PWA push/service worker. |
+| Chuyển đổi dark/light theme | Chưa thấy luồng | Vuetify có dark theme nhưng chưa thấy action đổi theme trong UI. |
+
+Chi tiết: [roadmap frontend](./document/features/99-roadmap.md).
 
 ## Bản build production
 
