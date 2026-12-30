@@ -23,7 +23,8 @@ const route = useRoute();
 const chatbotEnabled = computed(
   () =>
     ["STUDENT", "TEACHER"].includes(authStore.user?.role) &&
-    route.name !== "assignment-take",
+    route.name !== "assignment-take" &&
+    route.name !== "student-learn-kc",
 );
 const questionBankStore = useQuestionBankStore();
 const notificationsStore = useNotificationsStore();

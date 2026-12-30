@@ -2106,7 +2106,9 @@
       "example": "Worked example",
       "remember": "Remember this",
       "try": "Try it yourself",
-      "aiPrompt": "Explain “{section}” from “{lesson}” about “{topic}” for a student at {grade}. Use this textbook excerpt, add one different simple example, then ask me one short question to check understanding. If the excerpt lacks enough information, say so rather than guessing.\n\nTextbook excerpt: {content}"
+      "selectionPrompt": "In the lesson “{lesson}” about “{topic}”, explain this sentence to a student at {grade} in clear, short steps and give one familiar example. Focus only on the selected sentence. If it does not provide enough information, say so instead of guessing.\n\nSelected sentence: “{passage}”",
+      "selectionTooLong": "That selection is too long. Please select a shorter sentence.",
+      "explanationError": "Could not get an explanation. Please try again."
     }
   },
   "studentMastery": {
