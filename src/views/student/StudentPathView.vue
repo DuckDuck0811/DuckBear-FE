@@ -71,6 +71,29 @@
           </v-chip>
         </section>
 
+        <div v-if="availableSubjects.length > 1" class="d-flex flex-wrap align-center ga-2 mb-4">
+          <v-chip
+            size="small"
+            :color="selectedSubject === 'ALL' ? '#14566f' : 'grey'"
+            :variant="selectedSubject === 'ALL' ? 'flat' : 'tonal'"
+            class="cursor-pointer font-weight-bold"
+            @click="selectedSubject = 'ALL'"
+          >
+            Tất cả ({{ allSteps.length }})
+          </v-chip>
+          <v-chip
+            v-for="subj in availableSubjects"
+            :key="subj"
+            size="small"
+            :color="selectedSubject === subj ? '#14566f' : 'grey'"
+            :variant="selectedSubject === subj ? 'flat' : 'tonal'"
+            class="cursor-pointer font-weight-bold"
+            @click="selectedSubject = subj"
+          >
+            {{ subj }}
+          </v-chip>
+        </div>
+
         <div class="path-list">
           <v-card
             v-for="(step, index) in displayedSteps"
@@ -170,10 +193,23 @@ const enabled = ref(true);
 const topSteps = ref([]);
 const allSteps = ref([]);
 const showAll = ref(false);
+const selectedSubject = ref('ALL');
 
-const displayedSteps = computed(() =>
-  showAll.value ? allSteps.value : topSteps.value,
+const availableSubjects = computed(() => {
+  const set = new Set(allSteps.value.map((s) => s.subject).filter(Boolean));
+  return Array.from(set);
+});
+
+const filteredSteps = computed(() =>
+  selectedSubject.value === 'ALL'
+    ? allSteps.value
+    : allSteps.value.filter((s) => s.subject === selectedSubject.value),
 );
+
+const displayedSteps = computed(() => {
+  if (selectedSubject.value !== 'ALL') return filteredSteps.value;
+  return showAll.value ? allSteps.value : topSteps.value;
+});
 
 function stepStatusLabel(step) {
   if (step.isTeacherPinned) return t('studentPath.teacherAssigned');
