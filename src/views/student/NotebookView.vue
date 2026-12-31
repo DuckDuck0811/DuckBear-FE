@@ -1,161 +1,59 @@
 <template>
   <StudentDashboardLayout>
+    <div class="notebook-backdrop">
     <v-container class="py-6 px-4 px-md-8" style="max-width: 1120px">
 
-      <!-- ① Compact banner -->
-      <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-5">
+      <div class="notebook-heading mb-5">
         <div>
           <div class="text-overline text-medium-emphasis">{{ t('notebook.eyebrow') }}</div>
-          <h1 class="text-h6 font-weight-bold">{{ t('notebook.title') }}</h1>
+          <h1 class="text-h4 font-weight-black notebook-title">{{ t('notebook.title') }}</h1>
+          <p class="text-body-2 text-medium-emphasis mb-0 mt-1">{{ t('notebook.subtitle') }}</p>
         </div>
       </div>
 
-      <!-- ② Hero card: "Hôm nay cần ôn X câu" + nút chính + menu + chuỗi ngày -->
-      <v-card rounded="xl" border elevation="0" class="pa-4 mb-5 hero-card" color="surface">
+      <v-card rounded="0" variant="flat" class="pa-4 pa-md-5 mb-5 hero-card">
         <div class="d-flex flex-wrap align-center justify-space-between ga-4">
-
-          <!-- Left: summary text + streak -->
-          <div>
-            <div class="text-h5 font-weight-black">
-              <template v-if="dueToday > 0">
-                {{ t('notebook.hero.dueCount', { count: dueToday }) }}
-              </template>
-              <template v-else>
-                {{ t('notebook.hero.allDone') }}
-              </template>
+          <div class="hero-copy">
+            <div class="text-h5 font-weight-black hero-title">
+              <template v-if="dueToday > 0">{{ t('notebook.hero.dueCount', { count: dueToday }) }}</template>
+              <template v-else>{{ t('notebook.hero.allDone') }}</template>
             </div>
-            <div class="text-body-2 text-medium-emphasis mt-1">
+            <div class="text-body-2 mt-1 hero-hint">
               <template v-if="dueToday > 0">{{ t('notebook.hero.dueHint') }}</template>
               <template v-else>{{ t('notebook.hero.allDoneHint') }}</template>
             </div>
-            <div v-if="stats?.streakDays > 0" class="d-flex align-center ga-1 mt-2 text-caption text-medium-emphasis">
-              <v-icon size="14" color="warning">mdi-fire</v-icon>
-              {{ t('notebook.hero.streak', { days: stats.streakDays }) }}
+            <div v-if="stats?.streakDays > 0" class="d-inline-flex align-center ga-1 mt-2 hero-streak-pill">
+              <v-icon size="15" color="#d97706">mdi-fire</v-icon>{{ t('notebook.hero.streak', { days: stats.streakDays }) }}
             </div>
           </div>
-
-          <!-- Right: action buttons -->
-          <div class="d-flex flex-wrap align-center ga-2">
-            <!-- Primary CTA -->
-            <v-btn
-              color="primary"
-              rounded="lg"
-              size="large"
-              prepend-icon="mdi-play-circle-outline"
-              :to="dueToday > 0 ? '/student/notebook/review?mode=due' : '/student/notebook/review?mode=free'"
-            >
+          <div class="d-flex flex-wrap align-center ga-2 hero-actions">
+            <v-btn rounded="0" size="large" class="hero-cta-btn" prepend-icon="mdi-play-circle-outline"
+              :to="dueToday > 0 ? '/student/notebook/review?mode=due' : '/student/notebook/review?mode=free'">
               {{ dueToday > 0 ? t('notebook.quickReview.reviewDue', { count: dueToday }) : t('notebook.quickReview.reviewFree') }}
             </v-btn>
-
-            <!-- "Chế độ khác" dropdown -->
             <v-menu>
               <template #activator="{ props: menuProps }">
-                <v-btn
-                  v-bind="menuProps"
-                  variant="tonal"
-                  rounded="lg"
-                  append-icon="mdi-chevron-down"
-                >
-                  {{ t('notebook.hero.otherModes') }}
-                </v-btn>
+                <v-btn v-bind="menuProps" variant="tonal" color="#14566f" rounded="0" append-icon="mdi-chevron-down">{{ t('notebook.hero.otherModes') }}</v-btn>
               </template>
-              <v-list density="compact" rounded="lg">
-                <v-list-item
-                  prepend-icon="mdi-repeat"
-                  :title="t('notebook.quickReview.reviewFrequent')"
-                  to="/student/notebook/review?mode=frequent"
-                />
-                <v-list-item
-                  prepend-icon="mdi-lightning-bolt-outline"
-                  :title="t('notebook.practice.practiceAllBtn')"
-                  :disabled="practiceStarting"
-                  @click="startPractice({ mode: 'ALL' })"
-                />
+              <v-list density="compact" rounded="0">
+                <v-list-item prepend-icon="mdi-repeat" :title="t('notebook.quickReview.reviewFrequent')" to="/student/notebook/review?mode=frequent" />
+                <v-list-item prepend-icon="mdi-lightning-bolt-outline" :title="t('notebook.practice.practiceAllBtn')" :disabled="practiceStarting" @click="startPractice({ mode: 'ALL' })" />
                 <v-divider v-if="chapters.length" />
-                <v-list-subheader v-if="chapters.length">
-                  {{ t('notebook.quickReview.reviewByChapter') }}
-                </v-list-subheader>
-                <v-list-item
-                  v-for="ch in chapters"
-                  :key="ch.chapterId"
-                  :title="ch.title"
+                <v-list-subheader v-if="chapters.length">{{ t('notebook.quickReview.reviewByChapter') }}</v-list-subheader>
+                <v-list-item v-for="ch in chapters" :key="ch.chapterId" :title="ch.title"
                   :subtitle="`${ch.dueCount > 0 ? ch.dueCount + ' ' + t('notebook.tabs.due') + ' · ' : ''}${ch.active} ${t('notebook.tabs.active')}`"
-                  :to="`/student/notebook/review?mode=chapter&chapterId=${ch.chapterId}`"
-                />
+                  :to="`/student/notebook/review?mode=chapter&chapterId=${ch.chapterId}`" />
               </v-list>
             </v-menu>
-            <v-btn
-              variant="outlined"
-              color="secondary"
-              rounded="lg"
-              prepend-icon="mdi-lightning-bolt-outline"
-              :loading="practiceStarting"
-              @click="startPractice({ mode: 'ALL' })"
-            >
-              {{ t('notebook.practice.practiceAllBtn') }}
-            </v-btn>
           </div>
         </div>
       </v-card>
 
-      <!-- ③ Question list: tabs + chapter filter -->
-      <v-card v-if="bookGroups.length" rounded="xl" border elevation="0" class="pa-4 mb-5">
-        <div class="d-flex align-center ga-2 mb-1">
-          <v-icon color="primary">mdi-bookshelf</v-icon>
-          <h2 class="text-subtitle-1 font-weight-bold">Câu cần ôn theo sách</h2>
-        </div>
-        <p class="text-body-2 text-medium-emphasis mb-3">
-          Xem sách nào còn nhiều câu cần củng cố, rồi chọn chương để bắt đầu ôn.
-        </p>
-        <v-expansion-panels multiple variant="accordion">
-          <v-expansion-panel v-for="book in bookGroups" :key="book.title" rounded="lg">
-            <v-expansion-panel-title>
-              <div class="d-flex flex-wrap align-center justify-space-between ga-2 w-100 pr-3">
-                <span class="font-weight-medium">{{ book.title }}</span>
-                <div class="d-flex flex-wrap ga-2">
-                  <v-chip size="small" color="warning" variant="tonal">{{ book.active }} câu cần ôn</v-chip>
-                  <v-chip size="small" color="error" variant="tonal">{{ book.dueCount }} đến hạn</v-chip>
-                  <v-chip size="small" color="success" variant="tonal">{{ book.mastered }} đã vững</v-chip>
-                </div>
-              </div>
-            </v-expansion-panel-title>
-            <v-expansion-panel-text>
-              <v-list density="compact" class="pa-0">
-                <v-list-item v-for="chapter in book.chapters" :key="chapter.chapterId" class="px-0">
-                  <v-list-item-title>{{ chapter.title }}</v-list-item-title>
-                  <v-list-item-subtitle>
-                    {{ chapter.active }} câu cần ôn · {{ chapter.dueCount }} đến hạn · {{ chapter.mastered }} đã vững
-                  </v-list-item-subtitle>
-                  <template #append>
-                    <v-btn
-                      size="small"
-                      variant="tonal"
-                      color="primary"
-                      :to="`/student/notebook/review?mode=chapter&chapterId=${chapter.chapterId}`"
-                    >Ôn chương</v-btn>
-                  </template>
-                </v-list-item>
-              </v-list>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
-      </v-card>
-
-      <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
+      <div class="notebook-list-toolbar mb-4">
         <FilterChips v-model="activeTab" :items="tabItems" />
-        <v-select
-          v-model="selectedChapterId"
-          :items="chapterOptions"
-          item-title="title"
-          item-value="chapterId"
-          :label="t('notebook.chapterFilter')"
-          clearable
-          density="compact"
-          variant="outlined"
-          hide-details
-          style="min-width: 220px; max-width: 300px"
-          @update:model-value="onFilterChange"
-        />
+        <v-select v-model="selectedChapterId" :items="chapterOptions" item-title="title" item-value="chapterId"
+          :label="t('notebook.chapterFilter')" clearable density="compact" variant="outlined" hide-details
+          class="chapter-filter" @update:model-value="onFilterChange" />
       </div>
 
       <v-alert v-if="errorMessage" type="error" variant="tonal" class="mb-4">
@@ -168,7 +66,7 @@
       </v-alert>
 
       <div v-if="loading" class="d-flex flex-column ga-3">
-        <v-skeleton-loader v-for="n in 3" :key="n" type="article" rounded="xl" />
+        <v-skeleton-loader v-for="n in 3" :key="n" type="article" rounded="0" />
       </div>
 
       <EmptyState
@@ -178,73 +76,117 @@
         :description="emptyState.description"
       />
 
-      <div v-else class="d-flex flex-column ga-3">
+      <div v-else class="notebook-questions-grid">
         <v-card
           v-for="item in items"
           :key="item.id"
-          rounded="xl"
-          border
-          elevation="0"
-          class="pa-4 cursor-pointer"
+          rounded="0"
+          variant="flat"
+          :class="[
+            'notebook-item-card pa-4 cursor-pointer',
+            item.status === 'MASTERED'
+              ? 'notebook-item-card--mastered'
+              : isDue(item)
+                ? 'notebook-item-card--due'
+                : 'notebook-item-card--active',
+          ]"
           @click="openDetail(item.questionId)"
         >
-          <div class="d-flex flex-wrap align-start justify-space-between ga-3">
-            <div class="flex-grow-1" style="min-width: 240px">
-              <div class="d-flex align-center flex-wrap ga-2 mb-2">
-                <v-chip size="small" color="primary" variant="tonal">
+          <div class="d-flex flex-column h-100 justify-space-between ga-3">
+            <div>
+              <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                <v-chip size="x-small" color="#14566f" variant="tonal" class="font-weight-bold">
                   {{ t(`notebook.questionTypes.${item.question?.type}`, item.question?.type) }}
                 </v-chip>
-                <span
-                  v-if="item.question?.lesson"
-                  class="text-caption text-medium-emphasis"
-                >
-                  {{ item.question.lesson.chapter?.title }} · {{ item.question.lesson.title }}
-                </span>
+                <div class="d-flex align-center ga-1" :aria-label="t('notebook.boxLabel', { box: item.box })">
+                  <span class="text-caption text-medium-emphasis mr-1">
+                    {{ t('notebook.boxLabel', { box: item.box }) }}
+                  </span>
+                  <span
+                    v-for="dot in 5"
+                    :key="dot"
+                    class="leitner-dot"
+                    :class="{ 'leitner-dot-active': dot <= item.box }"
+                  />
+                </div>
               </div>
-              <div class="text-body-1 font-weight-medium">
+
+              <div class="notebook-item-question mb-1">
                 {{ truncate(item.question?.content) }}
+              </div>
+              <div
+                v-if="item.question?.lesson"
+                class="text-caption text-medium-emphasis"
+              >
+                {{ item.question.lesson.chapter?.title }} · {{ item.question.lesson.title }}
               </div>
             </div>
 
-            <div class="d-flex flex-column align-end ga-2">
-              <div class="d-flex align-center ga-1" :aria-label="t('notebook.boxLabel', { box: item.box })">
-                <span class="text-caption text-medium-emphasis mr-1">
-                  {{ t('notebook.boxLabel', { box: item.box }) }}
-                </span>
-                <span
-                  v-for="dot in 5"
-                  :key="dot"
-                  class="leitner-dot"
-                  :class="{ 'leitner-dot-active': dot <= item.box }"
-                />
-              </div>
-              <div class="d-flex align-center ga-2 text-caption text-medium-emphasis">
-                <span>{{ t('notebook.wrongCount', { count: item.wrongCount }) }}</span>
-                <span>·</span>
-                <v-chip
-                  size="x-small"
-                  :color="isDue(item) ? 'warning' : 'default'"
-                  variant="tonal"
-                >
-                  {{ formatNextReview(item) }}
-                </v-chip>
-              </div>
+            <div class="notebook-item-footer d-flex align-center justify-space-between ga-2 pt-2">
+              <span class="text-caption font-weight-bold" style="color: #64748b">
+                {{ t('notebook.wrongCount', { count: item.wrongCount }) }}
+              </span>
+              <v-chip
+                size="x-small"
+                :color="item.status === 'MASTERED' ? 'success' : isDue(item) ? 'warning' : 'default'"
+                variant="tonal"
+                class="font-weight-bold"
+              >
+                {{ formatNextReview(item) }}
+              </v-chip>
             </div>
           </div>
         </v-card>
 
         <ListPagination
-          v-if="totalPages > 1"
-          v-model:page="page"
-          :length="totalPages"
-          class="mt-4"
-          @update:page="loadItems"
+          v-model="page"
+          :total="total"
+          :page-size="limit"
+          class="notebook-pagination mt-2"
+          @update:model-value="loadItems"
         />
       </div>
 
+      <v-expansion-panels v-if="bookGroups.length" class="mt-6" flat>
+        <v-expansion-panel rounded="0" elevation="0" class="stats-panel">
+          <v-expansion-panel-title class="font-weight-bold text-subtitle-2">
+            <v-icon class="mr-2" size="18">mdi-bookshelf</v-icon>{{ t('notebook.booksSection.title') }}
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <p class="text-body-2 text-medium-emphasis mt-2 mb-3">{{ t('notebook.booksSection.description') }}</p>
+            <v-expansion-panels multiple variant="accordion">
+              <v-expansion-panel v-for="book in bookGroups" :key="book.title" rounded="0">
+                <v-expansion-panel-title>
+                  <div class="w-100 pr-3">
+                    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
+                      <span class="font-weight-bold">{{ book.title }}</span>
+                      <div class="d-flex flex-wrap ga-2">
+                        <v-chip size="x-small" color="warning" variant="tonal" class="font-weight-bold">{{ t('notebook.booksSection.active', { count: book.active }) }}</v-chip>
+                        <v-chip size="x-small" color="error" variant="tonal" class="font-weight-bold">{{ t('notebook.booksSection.due', { count: book.dueCount }) }}</v-chip>
+                        <v-chip size="x-small" color="success" variant="tonal" class="font-weight-bold">{{ t('notebook.booksSection.mastered', { count: book.mastered }) }}</v-chip>
+                      </div>
+                    </div>
+                    <v-progress-linear :model-value="book.active + book.mastered > 0 ? Math.round((book.mastered / (book.active + book.mastered)) * 100) : 0" color="#0f766e" bg-color="#e2e8f0" height="6" rounded />
+                  </div>
+                </v-expansion-panel-title>
+                <v-expansion-panel-text>
+                  <v-list density="compact" class="pa-0">
+                    <v-list-item v-for="chapter in book.chapters" :key="chapter.chapterId" class="px-0">
+                      <v-list-item-title>{{ chapter.title }}</v-list-item-title>
+                      <v-list-item-subtitle>{{ t('notebook.booksSection.chapterSummary', { active: chapter.active, due: chapter.dueCount, mastered: chapter.mastered }) }}</v-list-item-subtitle>
+                      <template #append><v-btn size="small" variant="tonal" color="primary" :to="`/student/notebook/review?mode=chapter&chapterId=${chapter.chapterId}`">{{ t('notebook.weakChapters.reviewChapter') }}</v-btn></template>
+                    </v-list-item>
+                  </v-list>
+                </v-expansion-panel-text>
+              </v-expansion-panel>
+            </v-expansion-panels>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
+
       <!-- ④ Statistics section — collapsed by default -->
       <v-expansion-panels class="mt-6" flat>
-        <v-expansion-panel rounded="xl" elevation="0" class="stats-panel">
+        <v-expansion-panel rounded="0" elevation="0" class="stats-panel">
           <v-expansion-panel-title class="font-weight-bold text-subtitle-2">
             <v-icon class="mr-2" size="18">mdi-chart-bar</v-icon>
             {{ t('notebook.statsSection.title') }}
@@ -256,20 +198,20 @@
               <template v-if="statsLoading">
                 <v-row dense class="mb-4">
                   <v-col v-for="n in 4" :key="n" cols="6" md="3">
-                    <v-skeleton-loader type="list-item-two-line" rounded="xl" />
+                    <v-skeleton-loader type="list-item-two-line" rounded="0" />
                   </v-col>
                 </v-row>
               </template>
               <template v-else-if="stats">
                 <v-row dense class="mb-4">
                   <v-col cols="6" md="3">
-                    <v-card rounded="xl" border elevation="0" class="pa-4 h-100">
+                    <v-card rounded="0" border elevation="0" class="pa-4 h-100">
                       <div class="text-caption text-medium-emphasis">{{ t('notebook.stats.totalWrong') }}</div>
                       <div class="text-h5 font-weight-black mt-1">{{ stats.totalWrong }}</div>
                     </v-card>
                   </v-col>
                   <v-col cols="6" md="3">
-                    <v-card rounded="xl" border elevation="0" class="pa-4 h-100">
+                    <v-card rounded="0" border elevation="0" class="pa-4 h-100">
                       <div class="text-caption text-medium-emphasis">{{ t('notebook.stats.mastered') }}</div>
                       <div class="text-h5 font-weight-black text-success mt-1">
                         {{ stats.mastered }}
@@ -278,7 +220,7 @@
                     </v-card>
                   </v-col>
                   <v-col cols="6" md="3">
-                    <v-card rounded="xl" border elevation="0" class="pa-4 h-100">
+                    <v-card rounded="0" border elevation="0" class="pa-4 h-100">
                       <div class="text-caption text-medium-emphasis">{{ t('notebook.stats.reviewedThisWeek') }}</div>
                       <div class="text-h5 font-weight-black text-primary mt-1">
                         {{ stats.reviewedThisWeek }}
@@ -289,7 +231,7 @@
                     </v-card>
                   </v-col>
                   <v-col cols="6" md="3">
-                    <v-card rounded="xl" border elevation="0" class="pa-4 h-100">
+                    <v-card rounded="0" border elevation="0" class="pa-4 h-100">
                       <div class="text-caption text-medium-emphasis">{{ t('notebook.stats.streakDays') }}</div>
                       <div class="text-h5 font-weight-black text-warning mt-1">
                         {{ stats.streakDays }} {{ t('notebook.stats.daysUnit') }}
@@ -299,7 +241,7 @@
                 </v-row>
 
                 <!-- 14-day chart: only when >= 3 days have data -->
-                <v-card rounded="xl" border elevation="0" class="pa-4 mb-4">
+                <v-card rounded="0" border elevation="0" class="pa-4 mb-4">
                   <div class="d-flex align-center justify-space-between mb-3">
                     <span class="text-subtitle-2 font-weight-bold">{{ t('notebook.stats.chartTitle') }}</span>
                     <div class="d-flex align-center ga-3 text-caption text-medium-emphasis">
@@ -354,6 +296,7 @@
       </v-expansion-panels>
 
     </v-container>
+    </div>
 
     <NotebookDetailDialog
       v-model="detailOpen"
@@ -383,7 +326,7 @@ const notebookStore = useNotebookStore();
 const activeTab = ref('due');
 const selectedChapterId = ref(null);
 const page = ref(1);
-const limit = 20;
+const limit = 8;
 const total = ref(0);
 const items = ref([]);
 const loading = ref(false);
@@ -407,7 +350,7 @@ const chapterOptions = computed(() => chapters.value);
 const bookGroups = computed(() => {
   const groups = new Map();
   for (const chapter of chapters.value) {
-    const title = chapter.bookTitle || 'Sách chưa phân loại';
+    const title = chapter.bookTitle || t('notebook.booksSection.uncategorized');
     if (!groups.has(title)) {
       groups.set(title, { title, active: 0, mastered: 0, dueCount: 0, chapters: [] });
     }
@@ -613,12 +556,125 @@ onMounted(async () => {
   display: inline-block;
 }
 
-/* Mobile: hero card sticky at top inside scroll container */
+.notebook-backdrop {
+  min-height: calc(100vh - 64px);
+  background-color: #eef5f9;
+  background-image:
+    radial-gradient(circle at 10% 12%, rgba(20, 86, 111, 0.08), transparent 36%),
+    radial-gradient(circle at 90% 85%, rgba(255, 181, 71, 0.12), transparent 34%),
+    radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+  background-size: auto, auto, 22px 22px;
+}
+
+.hero-card {
+  background: #ffffff !important;
+  border: 1px solid #dce8ee !important;
+  border-left: 5px solid #14566f !important;
+  box-shadow: 0 6px 18px rgba(20, 86, 111, 0.06) !important;
+}
+
+.notebook-heading { display: flex; align-items: end; justify-content: space-between; }
+.notebook-title { color: #0f293a; letter-spacing: -0.025em; }
+.notebook-list-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.chapter-filter { flex: 0 1 280px; }
+.hero-copy { min-width: min(100%, 280px); }
+.hero-actions { flex: 0 0 auto; }
+
+.notebook-backdrop :deep(.v-card),
+.notebook-backdrop :deep(.v-alert),
+.notebook-backdrop :deep(.v-expansion-panel) {
+  border-radius: 12px !important;
+}
+
+.notebook-backdrop :deep(.v-btn),
+.notebook-backdrop :deep(.v-field),
+.notebook-pagination :deep(.v-btn) {
+  border-radius: 8px !important;
+}
+
+.notebook-backdrop :deep(.v-chip),
+.notebook-backdrop :deep(.v-progress-linear) {
+  border-radius: 6px !important;
+}
+
+.hero-title {
+  color: #0f293a !important;
+}
+
+.hero-hint {
+  color: #475569;
+}
+
+.hero-streak-pill {
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.hero-cta-btn {
+  background-color: #14566f !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  padding: 0 24px !important;
+}
+
+.notebook-questions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 959px) {
+  .notebook-questions-grid { grid-template-columns: 1fr; }
+}
+
+.notebook-pagination { grid-column: 1 / -1; width: 100%; }
+
 @media (max-width: 599px) {
-  .hero-card {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+  .notebook-title { font-size: 1.65rem !important; }
+  .notebook-list-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+  .chapter-filter { flex: 1 1 auto; width: 100%; }
+  .hero-copy, .hero-actions { width: 100%; }
+  .hero-actions > * { flex: 1 1 auto; }
+  .hero-cta-btn { min-height: 44px; }
+}
+
+.notebook-item-card {
+  background: #ffffff !important;
+  border: 1px solid #dce8ee !important;
+  border-left-width: 4px !important;
+  box-shadow: 0 3px 10px rgba(20, 86, 111, 0.05) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.notebook-item-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(20, 86, 111, 0.1) !important;
+}
+
+.notebook-item-card--due {
+  border-left-color: #ffb547 !important;
+}
+
+.notebook-item-card--active {
+  border-left-color: #14566f !important;
+}
+
+.notebook-item-card--mastered {
+  border-left-color: #0f766e !important;
+}
+
+.notebook-item-question {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #0f293a;
+}
+
+.notebook-item-footer {
+  border-top: 1px solid #eef2f6;
 }
 </style>
