@@ -124,6 +124,7 @@ export function useStudentSchedule({
   const anchorDate = ref(startOfLocalDay(now()));
   const selectedClassId = ref(null);
   const selectedType = ref("ALL");
+  const selectedDayKey = ref(null);
   const events = computed(() => {
     const fromCalendar = unref(calendarEvents);
     if (Array.isArray(fromCalendar)) {
@@ -175,6 +176,14 @@ export function useStudentSchedule({
     groupUpcomingEvents(visibleEvents.value, now()),
   );
   const byDay = computed(() => groupEventsByDate(visibleEvents.value));
+  const activityByDay = computed(() => {
+    const map = new Map();
+    const list = unref(activityDays) || [];
+    for (const item of list) {
+      if (item?.date) map.set(item.date, item);
+    }
+    return map;
+  });
   const classOptions = computed(() => unref(classes) || []);
   const calendarDays = computed(() => {
     const dates =
@@ -183,13 +192,37 @@ export function useStudentSchedule({
         : getMonthGrid(anchorDate.value);
     const todayKey = getLocalDateKey(now());
     const currentMonth = anchorDate.value.getMonth();
-    return dates.map((date) => ({
-      date,
-      key: getLocalDateKey(date),
-      isToday: getLocalDateKey(date) === todayKey,
-      isCurrentMonth: date.getMonth() === currentMonth,
-      events: byDay.value.get(getLocalDateKey(date)) || [],
-    }));
+    return dates.map((date) => {
+      const key = getLocalDateKey(date);
+      return {
+        date,
+        key,
+        isToday: key === todayKey,
+        isCurrentMonth: date.getMonth() === currentMonth,
+        events: byDay.value.get(key) || [],
+        activity: activityByDay.value.get(key) || null,
+      };
+    });
+  });
+  const selectedDay = computed(
+    () =>
+      calendarDays.value.find((day) => day.key === selectedDayKey.value) || null,
+  );
+  const summaryStats = computed(() => {
+    const totalXp = (unref(activityDays) || []).reduce(
+      (sum, item) => sum + Number(item?.xp || 0),
+      0,
+    );
+    const completedCount = visibleEvents.value.filter(
+      (event) => event.status === "submitted" || event.status === "done",
+    ).length;
+    return {
+      overdueCount: upcoming.value.overdue.length,
+      todayCount: upcoming.value.today.length,
+      nextThreeDaysCount: upcoming.value.nextThreeDays.length,
+      completedCount,
+      totalXp,
+    };
   });
 
   function setViewMode(mode) {
@@ -219,6 +252,9 @@ export function useStudentSchedule({
     anchorDate,
     selectedClassId,
     selectedType,
+    selectedDayKey,
+    selectedDay,
+    summaryStats,
     events,
     visibleEvents,
     upcoming,
