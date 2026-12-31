@@ -40,45 +40,65 @@
     </v-card>
 
     <template v-else>
-      <!-- KPI Summary Strip -->
-      <v-row dense class="mb-5">
-        <v-col cols="12" sm="4">
-          <v-card variant="flat" rounded="xl" class="bg-surface border pa-4 d-flex align-center ga-3">
-            <v-avatar color="primary" variant="tonal" rounded="lg" size="44">
-              <v-icon icon="mdi-chart-arc" />
-            </v-avatar>
-            <div>
-              <div class="text-caption text-medium-emphasis">Đã có đánh giá sơ bộ</div>
-              <div class="text-h6 font-weight-bold">{{ evaluatedCount }} / {{ summary.totalItems }}</div>
+      <!-- Bento Hero Summary Strip -->
+      <div class="mastery-bento mb-5">
+        <div class="mastery-hero-card pa-5 d-flex align-center justify-space-between ga-4">
+          <div>
+            <div class="mastery-eyebrow mb-1">TỔNG QUAN NĂNG LỰC</div>
+            <div class="text-h5 font-weight-black mb-1" style="color: #0f293a">
+              {{ masteredCount }} / {{ summary.totalItems }} kiến thức vững
             </div>
-          </v-card>
-        </v-col>
-        <v-col cols="6" sm="4">
-          <v-card variant="flat" rounded="xl" class="bg-surface border pa-4 d-flex align-center ga-3">
-            <v-avatar color="success" variant="tonal" rounded="lg" size="44">
-              <v-icon icon="mdi-check-decagram-outline" />
-            </v-avatar>
-            <div>
-              <div class="text-caption text-medium-emphasis">Vững</div>
-              <div class="text-h6 font-weight-bold text-success">{{ masteredCount }}</div>
+            <div class="text-body-2" style="color: #475569">
+              {{ needsReviewCount > 0 ? `Ưu tiên ôn ${needsReviewCount} mục đang yếu để tăng điểm nhanh.` : 'Tuyệt vời! Bạn đang nắm rất chắc các kiến thức đã học.' }}
             </div>
-          </v-card>
-        </v-col>
-        <v-col cols="6" sm="4">
-          <v-card variant="flat" rounded="xl" class="bg-surface border pa-4 d-flex align-center ga-3">
-            <v-avatar color="warning" variant="tonal" rounded="lg" size="44">
-              <v-icon icon="mdi-alert-circle-outline" />
-            </v-avatar>
-            <div>
-              <div class="text-caption text-medium-emphasis">Cần ôn</div>
-              <div class="text-h6 font-weight-bold text-warning">{{ needsReviewCount }}</div>
+          </div>
+          <v-progress-circular
+            :model-value="masteryPercent"
+            :size="92"
+            :width="10"
+            color="#14566f"
+            bg-color="#e0f2fe"
+            class="flex-shrink-0"
+          >
+            <span class="text-subtitle-1 font-weight-black" style="color: #14566f">{{ masteryPercent }}%</span>
+          </v-progress-circular>
+        </div>
+
+        <div class="mastery-kpi-grid">
+          <div class="mastery-kpi-card pa-4 d-flex align-center ga-3">
+            <div class="kpi-icon kpi-icon--teal">
+              <v-icon icon="mdi-chart-arc" size="22" color="#14566f" />
             </div>
-          </v-card>
-        </v-col>
-      </v-row>
+            <div>
+              <div class="text-caption font-weight-bold" style="color: #64748b">Đã đánh giá</div>
+              <div class="text-h6 font-weight-black" style="color: #0f293a">{{ evaluatedCount }} / {{ summary.totalItems }}</div>
+            </div>
+          </div>
+
+          <div class="mastery-kpi-card pa-4 d-flex align-center ga-3">
+            <div class="kpi-icon kpi-icon--green">
+              <v-icon icon="mdi-check-decagram-outline" size="22" color="#0f766e" />
+            </div>
+            <div>
+              <div class="text-caption font-weight-bold" style="color: #64748b">Vững</div>
+              <div class="text-h6 font-weight-black" style="color: #0f766e">{{ masteredCount }}</div>
+            </div>
+          </div>
+
+          <div class="mastery-kpi-card pa-4 d-flex align-center ga-3">
+            <div class="kpi-icon kpi-icon--amber">
+              <v-icon icon="mdi-alert-circle-outline" size="22" color="#b45309" />
+            </div>
+            <div>
+              <div class="text-caption font-weight-bold" style="color: #64748b">Cần ôn</div>
+              <div class="text-h6 font-weight-black" style="color: #b45309">{{ needsReviewCount }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Top KC cần ôn -->
-      <v-card v-if="weakestKcs.length > 0" variant="flat" rounded="xl" class="bg-surface border mb-5 overflow-hidden">
+      <v-card v-if="weakestKcs.length > 0" variant="flat" rounded="xl" class="weak-kc-card bg-surface mb-5 overflow-hidden">
         <div class="px-5 py-3 bg-amber-lighten-5 d-flex align-center ga-2 border-b">
           <v-icon icon="mdi-alert-circle-outline" color="warning" size="20" />
           <span class="text-subtitle-2 font-weight-bold">Kiến thức cần ưu tiên ôn tập</span>
@@ -301,7 +321,7 @@ const pagination = ref({ page: 1, limit: 10, total: 0, totalPages: 0 });
 const search = ref('');
 const filterSubject = ref(null);
 const filterStatus = ref(null);
-const onlyPracticed = ref(false);
+const onlyPracticed = ref(true);
 const page = ref(1);
 const pageSize = 10;
 
@@ -321,6 +341,11 @@ const masteredCount = computed(
 );
 const needsReviewCount = computed(
   () => summary.value.needsReviewCount,
+);
+const masteryPercent = computed(() =>
+  summary.value.totalItems > 0
+    ? Math.round((masteredCount.value / summary.value.totalItems) * 100)
+    : 0,
 );
 
 const subjectOptions = computed(() => summary.value.subjectOptions);
@@ -386,3 +411,72 @@ async function loadDashboard() {
 
 onMounted(loadDashboard);
 </script>
+
+<style scoped>
+.mastery-bento {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mastery-hero-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #d5e6ed;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(20, 86, 111, 0.06);
+}
+
+.mastery-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #14566f;
+}
+
+.mastery-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 599px) {
+  .mastery-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mastery-kpi-card {
+  background: #ffffff;
+  border: 1px solid #dce8ee;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(20, 86, 111, 0.04);
+  white-space: nowrap;
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.kpi-icon--teal {
+  background: #e6f3f8;
+}
+
+.kpi-icon--green {
+  background: #dcfce7;
+}
+
+.kpi-icon--amber {
+  background: #fef3c7;
+}
+
+.weak-kc-card {
+  border: 1px solid #fde68a !important;
+  border-left: 5px solid #ffb547 !important;
+  box-shadow: 0 6px 16px rgba(180, 83, 9, 0.06) !important;
+}
+</style>
