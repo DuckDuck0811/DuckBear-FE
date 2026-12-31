@@ -1605,6 +1605,15 @@
       "chartTitle": "Last 14 days review activity",
       "chartNeedMoreDays": "Review for a few more days to see the chart"
     },
+    "booksSection": {
+      "title": "Review by book",
+      "uncategorized": "Uncategorized",
+      "description": "Choose a chapter to check progress and start a review.",
+      "active": "{count} active",
+      "due": "{count} due",
+      "mastered": "{count} mastered",
+      "chapterSummary": "{active} active \u00b7 {due} due \u00b7 {mastered} mastered"
+    },
     "statsSection": {
       "title": "Statistics & Progress"
     },

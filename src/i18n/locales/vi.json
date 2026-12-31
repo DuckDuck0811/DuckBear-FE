@@ -1600,6 +1600,15 @@
       "chartTitle": "Lịch sử ôn 14 ngày gần nhất",
       "chartNeedMoreDays": "Ôn thêm vài ngày để xem biểu đồ"
     },
+    "booksSection": {
+      "title": "\u00d4n t\u1eadp theo s\u00e1ch",
+      "uncategorized": "Ch\u01b0a ph\u00e2n lo\u1ea1i",
+      "description": "Ch\u1ecdn ch\u01b0\u01a1ng trong s\u00e1ch \u0111\u1ec3 xem ti\u1ebfn \u0111\u1ed9 v\u00e0 b\u1eaft \u0111\u1ea7u \u00f4n.",
+      "active": "{count} c\u00e2u \u0111ang h\u1ecdc",
+      "due": "{count} \u0111\u1ebfn h\u1ea1n",
+      "mastered": "{count} \u0111\u00e3 thu\u1ed9c",
+      "chapterSummary": "{active} c\u00e2u \u0111ang h\u1ecdc \u00b7 {due} \u0111\u1ebfn h\u1ea1n \u00b7 {mastered} \u0111\u00e3 thu\u1ed9c"
+    },
     "statsSection": {
       "title": "Thống kê & Tiến độ"
     },
