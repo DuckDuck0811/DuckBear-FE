@@ -1,6 +1,7 @@
 <template>
   <StudentDashboardLayout>
-    <v-container class="py-6 px-4 px-md-8" style="max-width: 800px">
+    <div class="practice-backdrop">
+    <v-container class="py-8 px-4 px-md-8" style="max-width: 1120px">
       <!-- Missing session state (e.g., direct URL or hard refresh without state) -->
       <v-card v-if="!session && !store.summary" rounded="xl" border elevation="0" class="pa-6 text-center">
         <v-icon size="48" color="warning" class="mb-3">mdi-alert-circle-outline</v-icon>
@@ -65,10 +66,22 @@
 
       <!-- Active Question View -->
       <template v-else-if="currentQuestion">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <span class="text-subtitle-2 font-weight-bold">
-            {{ t("practice.progressLabel", { current: currentIndex + 1, total: session.questions.length }) }}
-          </span>
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
+          <div class="d-flex align-center ga-2">
+            <v-btn
+              variant="text"
+              size="small"
+              color="#475569"
+              prepend-icon="mdi-arrow-left"
+              to="/student/practice"
+              class="px-2"
+            >
+              Thoát
+            </v-btn>
+            <span class="practice-progress-label">
+              {{ t("practice.progressLabel", { current: currentIndex + 1, total: session.questions.length }) }}
+            </span>
+          </div>
           <v-chip size="small" variant="tonal" color="info">
             {{ t("practice.aiDisclaimer") }}
           </v-chip>
@@ -76,32 +89,38 @@
 
         <v-progress-linear
           :model-value="((currentIndex + 1) / session.questions.length) * 100"
-          color="primary"
-          height="8"
+          color="#14566f"
+          bg-color="#e0f2fe"
+          height="10"
           rounded
           class="mb-5"
         />
 
-        <v-card rounded="xl" border elevation="0" class="pa-5">
-          <h2 class="text-h6 font-weight-bold mb-4">
+        <div class="practice-workspace">
+        <v-card rounded="xl" variant="flat" class="practice-card pa-5 pa-md-6">
+          <h2 class="practice-question-title mb-5">
             {{ currentQuestion.content }}
           </h2>
 
-          <div class="d-flex flex-column ga-3 mb-5">
-            <v-btn
-              v-for="opt in currentQuestion.options"
+          <div class="practice-options-grid mb-5">
+            <button
+              v-for="(opt, idx) in currentQuestion.options"
               :key="opt.id"
-              :color="optionColor(opt.id)"
-              :variant="optionVariant(opt.id)"
-              size="large"
-              rounded="lg"
-              class="justify-start text-none py-3 px-4"
-              style="height: auto; white-space: normal; text-align: left"
+              type="button"
               :disabled="Boolean(currentAnswer) || store.loading"
+              :class="[
+                'practice-option-card',
+                {
+                  'practice-option-card--selected': !currentAnswer && selectedOptionId === opt.id,
+                  'practice-option-card--correct': currentAnswer && optionColor(opt.id) === 'success',
+                  'practice-option-card--wrong': currentAnswer && optionColor(opt.id) === 'error',
+                },
+              ]"
               @click="selectedOptionId = opt.id"
             >
-              {{ opt.content }}
-            </v-btn>
+              <span class="practice-option-badge">{{ String.fromCharCode(65 + idx) }}</span>
+              <span class="practice-option-text">{{ opt.content }}</span>
+            </button>
           </div>
 
           <!-- Feedback after answering -->
@@ -136,9 +155,9 @@
 
             <v-btn
               v-if="!currentAnswer"
-              color="primary"
               size="large"
-              rounded="lg"
+              rounded="pill"
+              class="practice-check-btn"
               :disabled="!selectedOptionId"
               :loading="store.loading"
               @click="checkAnswer"
@@ -169,8 +188,54 @@
             </v-btn>
           </div>
         </v-card>
+
+        <!-- Right Sidebar: Progress Map -->
+        <aside class="practice-sidebar">
+          <div class="practice-side-card pa-4">
+            <div class="practice-side-title mb-3">Tiến độ phiên học</div>
+            <div class="practice-dot-grid mb-4">
+              <span
+                v-for="(q, qIdx) in session.questions"
+                :key="q.id"
+                :class="[
+                  'practice-step-dot',
+                  qIdx === currentIndex ? 'practice-step-dot--active' : '',
+                  store.answers[q.id]?.isCorrect === true ? 'practice-step-dot--correct' : '',
+                  store.answers[q.id]?.isCorrect === false ? 'practice-step-dot--wrong' : '',
+                ]"
+              >
+                {{ qIdx + 1 }}
+              </span>
+            </div>
+
+            <div class="practice-stats-grid">
+              <div class="practice-stat-box">
+                <div class="practice-stat-label">Đã làm</div>
+                <div class="practice-stat-val">{{ Object.keys(store.answers).length }} / {{ session.questions.length }}</div>
+              </div>
+              <div class="practice-stat-box practice-stat-box--green">
+                <div class="practice-stat-label">Đúng</div>
+                <div class="practice-stat-val">
+                  {{ Object.values(store.answers).filter((a) => a.isCorrect).length }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="practice-side-card practice-tip-card pa-4">
+            <div class="d-flex align-center ga-2 mb-1">
+              <v-icon icon="mdi-duck" size="20" color="#14566f" />
+              <span class="practice-side-title">Gợi ý nhỏ</span>
+            </div>
+            <p class="text-body-2 mb-0" style="color: #475569">
+              Đọc kỹ đề và chọn đáp án chắc chắn nhất rồi bấm <strong>Kiểm tra</strong> nhé!
+            </p>
+          </div>
+        </aside>
+        </div>
       </template>
     </v-container>
+    </div>
   </StudentDashboardLayout>
 </template>
 
@@ -242,3 +307,241 @@ async function finishSession() {
   }
 }
 </script>
+
+<style scoped>
+.practice-backdrop {
+  min-height: calc(100vh - 64px);
+  background-color: #eef5f9;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(20, 86, 111, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(255, 181, 71, 0.12), transparent 34%),
+    radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+  background-size: auto, auto, 22px 22px;
+}
+
+.practice-progress-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #17303d;
+}
+
+.practice-card {
+  background: #ffffff;
+  border: 1px solid #dce8ee;
+  box-shadow: 0 8px 24px rgba(20, 86, 111, 0.06);
+}
+
+.practice-question-title {
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.4;
+  color: #0f293a;
+}
+
+.practice-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 599px) {
+  .practice-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.practice-option-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 60px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #dce8ee;
+  color: #0f293a;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.practice-option-card:hover:not(:disabled) {
+  border-color: #14566f;
+  background: #f0f9ff;
+  transform: translateY(-1px);
+}
+
+.practice-option-card:disabled {
+  cursor: default;
+}
+
+.practice-option-card--selected {
+  border-color: #14566f;
+  background: #e6f3f8;
+}
+
+.practice-option-card--correct {
+  border-color: #0f766e;
+  background: #ccfbf1;
+  color: #134e4a;
+}
+
+.practice-option-card--wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.practice-option-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #334e68;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.practice-option-card--selected .practice-option-badge {
+  background: #14566f;
+  color: #ffffff;
+}
+
+.practice-option-card--correct .practice-option-badge {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.practice-option-card--wrong .practice-option-badge {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.practice-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 959px) {
+  .practice-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.practice-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.practice-side-card {
+  background: #ffffff;
+  border: 1px solid #dce8ee;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(20, 86, 111, 0.05);
+}
+
+.practice-side-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #17303d;
+}
+
+.practice-dot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.practice-step-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #cbd5e1;
+}
+
+.practice-step-dot--active {
+  background: #ffb547;
+  color: #451a03;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(255, 181, 71, 0.28);
+}
+
+.practice-step-dot--correct {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+
+.practice-step-dot--wrong {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.practice-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.practice-stat-box {
+  background: #f0f9ff;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  color: #14566f;
+}
+
+.practice-stat-box--green {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.practice-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.practice-stat-val {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.practice-tip-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.practice-check-btn {
+  min-height: 48px !important;
+  padding: 0 28px !important;
+  font-weight: 800 !important;
+  background-color: #ffb547 !important;
+  color: #451a03 !important;
+}
+
+.practice-check-btn:disabled {
+  background-color: #e2e8f0 !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+.practice-option-text {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+</style>
