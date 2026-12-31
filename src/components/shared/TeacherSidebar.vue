@@ -146,6 +146,12 @@ const teacherGroups = [
         match: ["teacher-progress"],
       },
       {
+        label: "sidebar.practiceReports",
+        icon: "mdi-flag-checkered",
+        to: "/teacher/reports",
+        match: ["teacher-reports"],
+      },
+      {
         label: "Năng lực kiến thức",
         icon: "mdi-brain",
         to: "/teacher/mastery",
@@ -234,6 +240,12 @@ const adminGroups = [
         icon: "mdi-chart-box-outline",
         to: "/teacher/progress",
         match: ["teacher-progress"],
+      },
+      {
+        label: "sidebar.practiceReports",
+        icon: "mdi-flag-checkered",
+        to: "/teacher/reports",
+        match: ["teacher-reports"],
       },
       {
         label: "Năng lực kiến thức",

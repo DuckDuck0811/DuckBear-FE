@@ -143,7 +143,7 @@
               variant="text"
               size="small"
               color="medium-emphasis"
-              @click="reportCurrent"
+              @click="reportDialogOpen = true"
             >
               <v-icon start size="16">mdi-flag-outline</v-icon>
               {{ t("notebook.practice.reportBtn") }}
@@ -190,6 +190,12 @@
         </v-card>
       </template>
     </v-container>
+    <PracticeQuestionReportDialog
+      v-model="reportDialogOpen"
+      :loading="reportSubmitting"
+      :error="reportError"
+      @submit="reportCurrent"
+    />
   </StudentDashboardLayout>
 </template>
 
@@ -198,6 +204,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import StudentDashboardLayout from "../../layouts/StudentDashboardLayout.vue";
+import PracticeQuestionReportDialog from "../../components/practice/PracticeQuestionReportDialog.vue";
 import EmptyState from "../../components/shared/EmptyState.vue";
 import {
   answerNotebookPractice,
@@ -220,6 +227,9 @@ const selectedOptionId = ref(null);
 const loadingSession = ref(true);
 const loadError = ref("");
 const submitting = ref(false);
+const reportDialogOpen = ref(false);
+const reportSubmitting = ref(false);
+const reportError = ref("");
 
 const currentQuestion = computed(
   () => session.value?.questions?.[currentIndex.value] ?? null,
@@ -328,16 +338,25 @@ async function finish() {
   }
 }
 
-async function reportCurrent() {
+async function reportCurrent(reason) {
   if (!currentQuestion.value) return;
-  await reportNotebookPracticeQuestion(currentQuestion.value.id);
-  answers.value = {
-    ...answers.value,
-    [currentQuestion.value.id]: {
-      ...answers.value[currentQuestion.value.id],
-      reported: true,
-    },
-  };
+  reportSubmitting.value = true;
+  reportError.value = "";
+  try {
+    await reportNotebookPracticeQuestion(currentQuestion.value.id, reason);
+    answers.value = {
+      ...answers.value,
+      [currentQuestion.value.id]: {
+        ...answers.value[currentQuestion.value.id],
+        reported: true,
+      },
+    };
+    reportDialogOpen.value = false;
+  } catch {
+    reportError.value = t("questionReport.error");
+  } finally {
+    reportSubmitting.value = false;
+  }
 }
 
 onMounted(loadSession);

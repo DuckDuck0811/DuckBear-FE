@@ -94,8 +94,9 @@ export function getNotebookPracticeSessions(limit = 10) {
   return api(`/notebook/practice?limit=${encodeURIComponent(String(limit))}`);
 }
 
-export function reportNotebookPracticeQuestion(questionId) {
+export function reportNotebookPracticeQuestion(questionId, reason) {
   return api(`/notebook/practice/questions/${encodeURIComponent(String(questionId))}/report`, {
     method: "POST",
+    body: JSON.stringify(reason ? { reason } : {}),
   });
 }

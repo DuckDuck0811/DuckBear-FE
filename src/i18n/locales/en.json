@@ -380,6 +380,7 @@
     "submissions": "Manual assignments",
     "studentWork": "Student submissions",
     "results": "Learning results",
+    "practiceReports": "Reported questions",
     "activityLog": "Activity log",
     "profile": "Profile",
     "adminContent": "CONTENT MANAGEMENT",
@@ -1800,6 +1801,41 @@
     "dashboardCardTitle": "What to do today?",
     "dashboardCardDesc": "{count} tasks waiting for you today",
     "dashboardCardAction": "View plan"
+  },
+  "questionReport": {
+    "title": "Report a question",
+    "description": "Choose the reason that best describes the problem.",
+    "cancel": "Cancel",
+    "submit": "Send report",
+    "error": "Could not send the report. Please try again.",
+    "reasons": {
+      "WRONG_ANSWER": "The correct answer seems wrong",
+      "UNCLEAR_QUESTION": "The question is unclear",
+      "TYPO_OR_FORMATTING": "Spelling or formatting issue",
+      "EXPLANATION_INCORRECT": "The explanation is incorrect",
+      "OTHER": "Other reason"
+    }
+  },
+  "practiceReportsPage": {
+    "eyebrow": "CONTENT REVIEW",
+    "title": "Reported questions",
+    "subtitle": "Review student reports and record the outcome.",
+    "pending": "Pending",
+    "resolved": "Resolved",
+    "reason": "Reason",
+    "noReason": "No reason provided",
+    "questionDetails": "View choices and explanation",
+    "explanation": "Explanation",
+    "practiceSession": "Practice session",
+    "resolution": "Outcome",
+    "confirmed": "Issue confirmed",
+    "dismissed": "Report dismissed",
+    "confirm": "Confirm issue",
+    "dismiss": "Dismiss report",
+    "emptyPending": "There are no pending reports",
+    "emptyResolved": "No reports have been resolved yet",
+    "loadError": "Could not load reported questions.",
+    "updateError": "Could not update this report."
   },
   "practice": {
     "sidebarTitle": "Practice",

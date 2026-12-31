@@ -380,6 +380,7 @@
     "submissions": "Bài tập thủ công",
     "studentWork": "Bài nộp học sinh",
     "results": "Kết quả học tập",
+    "practiceReports": "Câu hỏi bị báo lỗi",
     "activityLog": "Nhật ký hoạt động",
     "profile": "Hồ sơ cá nhân",
     "adminContent": "QUẢN LÝ NỘI DUNG",
@@ -1795,6 +1796,41 @@
     "dashboardCardTitle": "Hôm nay nên làm gì?",
     "dashboardCardDesc": "Có {count} việc đang chờ em hoàn thành hôm nay",
     "dashboardCardAction": "Xem gợi ý"
+  },
+  "questionReport": {
+    "title": "Báo câu hỏi bị lỗi",
+    "description": "Chọn lý do phù hợp để giáo viên kiểm tra.",
+    "cancel": "Huỷ",
+    "submit": "Gửi báo lỗi",
+    "error": "Chưa gửi được báo lỗi. Vui lòng thử lại.",
+    "reasons": {
+      "WRONG_ANSWER": "Đáp án đúng có vẻ sai",
+      "UNCLEAR_QUESTION": "Câu hỏi chưa rõ",
+      "TYPO_OR_FORMATTING": "Lỗi chính tả hoặc định dạng",
+      "EXPLANATION_INCORRECT": "Giải thích sai",
+      "OTHER": "Lý do khác"
+    }
+  },
+  "practiceReportsPage": {
+    "eyebrow": "KIỂM DUYỆT NỘI DUNG",
+    "title": "Quản lý câu hỏi bị báo lỗi",
+    "subtitle": "Xem báo cáo từ học sinh và đánh dấu kết quả kiểm tra.",
+    "pending": "Chờ xử lý",
+    "resolved": "Đã xử lý",
+    "reason": "Lý do",
+    "noReason": "Không có lý do được cung cấp",
+    "questionDetails": "Xem lựa chọn và giải thích",
+    "explanation": "Giải thích",
+    "practiceSession": "Phiên luyện tập",
+    "resolution": "Kết quả",
+    "confirmed": "Đã xác nhận lỗi",
+    "dismissed": "Báo cáo không chính xác",
+    "confirm": "Xác nhận lỗi",
+    "dismiss": "Bỏ qua",
+    "emptyPending": "Không có báo cáo nào đang chờ xử lý",
+    "emptyResolved": "Chưa có báo cáo nào được xử lý",
+    "loadError": "Không tải được danh sách báo lỗi.",
+    "updateError": "Không cập nhật được báo cáo."
   },
   "practice": {
     "sidebarTitle": "Luyện tập",

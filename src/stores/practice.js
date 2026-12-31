@@ -101,8 +101,8 @@ export const usePracticeStore = defineStore("practice", () => {
     }
   }
 
-  async function reportQuestion(questionId) {
-    await reportPracticeQuestion(questionId);
+  async function reportQuestion(questionId, reason) {
+    await reportPracticeQuestion(questionId, reason);
     if (answers.value[questionId]) {
       answers.value = {
         ...answers.value,
