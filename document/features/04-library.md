@@ -19,6 +19,10 @@ Có danh sách sách, lọc môn/lớp, tìm tên bài, xem chương/bài, reade
 
 - Route: `/`, `/books/:id`, `/lessons/:id`.
 - View/component: `BooksView.vue`, `BookDetailView.vue`, `LessonView.vue`, `BookCard.vue`, `LessonQuickQuizDialog.vue`.
+- `BookDetailView.vue` hiển thị hero sách, tổng số chương, danh sách chương dạng expansion panel và tiến độ/tiếp tục học cho Student.
+- Mỗi trang hiển thị tối đa 10 chương hoặc 10 bài trong một chương; thứ tự đọc từ `orderIndex`.
+- Giáo viên sở hữu sách và Admin có thể thêm/sửa/xóa chương/bài. Form chương lưu `title` và `orderIndex`; form bài lưu `title`, `orderIndex`, `scheduledDate` và `content`.
+- Từng bài có liên kết đọc bài, biểu tượng hoàn thành và `QuestionBankSection` để quản lý câu hỏi theo bài.
 - Reader hiển thị TOC, block nội dung, tiến độ cuộn và prompt đọc tiếp.
 - Lesson reader có thể trích thẻ từ vựng/khái niệm theo cấu trúc bài, cho phép Student xem trước và tạo flashcard deck.
 - Khi tạo deck từ bài học, môn mặc định là `Book.subject`; học sinh có thể chọn môn khác hoặc không chọn trước khi lưu.
