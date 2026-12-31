@@ -82,6 +82,7 @@ Xem [mục lục tài liệu frontend](./document/README.md) về kiến trúc, 
 | --- | --- | --- |
 | Auth | Login thường/admin, đăng ký theo role, Google login, quên/đặt lại mật khẩu, profile | Tất cả; route role-specific |
 | Thư viện | Danh sách môn/sách/chương/bài, tìm bài, xem chi tiết, hoàn thành, lưu vị trí đọc, quiz nhanh | Tất cả khi được backend cấp quyền |
+| Chi tiết sách | Chương/bài phân trang 10 mục, tiếp tục học, CRUD chương/bài, ngày lịch và quản lý câu hỏi theo bài | Học sinh; Giáo viên/Admin quản trị |
 | Ghi chú | Highlight/annotation trong LessonView và quản lý ghi chú trong `/student/notes` | Học sinh |
 | Dashboard học sinh | Tiến độ, XP/streak/huy hiệu, bài tập và điều hướng nhóm học tập | Học sinh |
 | Lớp | Danh sách lớp, tham gia bằng mã, chi tiết lớp, thành viên/sơ đồ chỗ ngồi và request | Học sinh, Giáo viên, Admin |
