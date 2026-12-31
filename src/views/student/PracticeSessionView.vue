@@ -143,7 +143,7 @@
               variant="text"
               size="small"
               color="medium-emphasis"
-              @click="store.reportQuestion(currentQuestion.id)"
+              @click="reportDialogOpen = true"
             >
               <v-icon start size="16">mdi-flag-outline</v-icon>
               {{ t("practice.reportBtn") }}
@@ -236,6 +236,12 @@
       </template>
     </v-container>
     </div>
+    <PracticeQuestionReportDialog
+      v-model="reportDialogOpen"
+      :loading="reportSubmitting"
+      :error="reportError"
+      @submit="submitReport"
+    />
   </StudentDashboardLayout>
 </template>
 
@@ -244,6 +250,7 @@ import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import StudentDashboardLayout from "../../layouts/StudentDashboardLayout.vue";
+import PracticeQuestionReportDialog from "../../components/practice/PracticeQuestionReportDialog.vue";
 import { usePracticeStore } from "../../stores/practice";
 import { useGamificationStore } from "../../stores/gamification";
 
@@ -255,6 +262,9 @@ const gamificationStore = useGamificationStore();
 const sessionId = Number(route.params.id);
 const currentIndex = ref(0);
 const selectedOptionId = ref(null);
+const reportDialogOpen = ref(false);
+const reportSubmitting = ref(false);
+const reportError = ref("");
 
 const session = computed(() =>
   store.currentSession?.sessionId === sessionId ? store.currentSession : null,
@@ -287,6 +297,20 @@ function optionVariant(optId) {
   if (!ans) return selectedOptionId.value === optId ? "tonal" : "outlined";
   if (optId === ans.correctOptionId || optId === ans.selectedOptionId) return "tonal";
   return "outlined";
+}
+
+async function submitReport(reason) {
+  if (!currentQuestion.value) return;
+  reportSubmitting.value = true;
+  reportError.value = "";
+  try {
+    await store.reportQuestion(currentQuestion.value.id, reason);
+    reportDialogOpen.value = false;
+  } catch {
+    reportError.value = t("questionReport.error");
+  } finally {
+    reportSubmitting.value = false;
+  }
 }
 
 async function checkAnswer() {
