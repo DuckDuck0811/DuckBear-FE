@@ -6,29 +6,33 @@
     :aria-label="t('schedule.filterByClass')"
   >
     <span class="class-filter-label">{{ t("schedule.filterByClass") }}</span>
-    <v-btn
-      :variant="selectedClassId === null ? 'flat' : 'outlined'"
-      :color="selectedClassId === null ? 'primary' : undefined"
-      size="small"
-      :aria-pressed="selectedClassId === null"
-      @click="emit('update:selected-class-id', null)"
-      >{{ t("schedule.allClasses") }}</v-btn
-    >
-    <v-btn
-      v-for="schoolClass in classes"
-      :key="schoolClass.id"
-      :variant="isSelected(schoolClass) ? 'flat' : 'outlined'"
-      :color="isSelected(schoolClass) ? 'primary' : undefined"
-      size="small"
-      :aria-pressed="isSelected(schoolClass)"
-      @click="
-        emit(
-          'update:selected-class-id',
-          isSelected(schoolClass) ? null : schoolClass.id,
-        )
-      "
-      >{{ schoolClass.name }}</v-btn
-    >
+    <div class="class-filter-track">
+      <button
+        type="button"
+        class="class-pill"
+        :class="{ 'class-pill--active': selectedClassId === null }"
+        :aria-pressed="selectedClassId === null"
+        @click="emit('update:selected-class-id', null)"
+      >
+        {{ t("schedule.allClasses") }}
+      </button>
+      <button
+        v-for="schoolClass in classes"
+        :key="schoolClass.id"
+        type="button"
+        class="class-pill"
+        :class="{ 'class-pill--active': isSelected(schoolClass) }"
+        :aria-pressed="isSelected(schoolClass)"
+        @click="
+          emit(
+            'update:selected-class-id',
+            isSelected(schoolClass) ? null : schoolClass.id,
+          )
+        "
+      >
+        {{ schoolClass.name }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -41,6 +45,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:selected-class-id"]);
 const { t } = useI18n();
+
 function isSelected(schoolClass) {
   return (
     props.selectedClassId !== null &&
@@ -52,19 +57,65 @@ function isSelected(schoolClass) {
 <style scoped>
 .student-class-filter {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
 }
+
 .class-filter-label {
-  margin-right: 4px;
-  color: rgba(var(--v-theme-on-surface), 0.7);
-  font-size: 13px;
+  flex: 0 0 auto;
+  color: #64748b;
+  font-size: 12px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
-.student-class-filter :deep(.v-btn:focus-visible) {
-  outline: 3px solid rgb(var(--v-theme-primary));
+
+.class-filter-track {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.class-filter-track::-webkit-scrollbar {
+  display: none;
+}
+
+.class-pill {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border: 1px solid #d5e2ea;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.class-pill:hover {
+  border-color: #14566f;
+  color: #14566f;
+}
+
+.class-pill--active {
+  border-color: #14566f;
+  background: #14566f;
+  color: #ffffff;
+}
+
+.class-pill--active:hover {
+  color: #ffffff;
+}
+
+.class-pill:focus-visible {
+  outline: 3px solid #14566f;
   outline-offset: 2px;
 }
 </style>
